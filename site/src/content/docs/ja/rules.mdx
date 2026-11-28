@@ -14,7 +14,7 @@ Claude Code のプラグインは、それだけでは毎回のセッション�
 | [`core`](https://github.com/receptron/centaur/blob/main/rules/core.md) | 有効 | 「完了」の前に証拠。新旧両方を動かす、外部の正解と照らし合わせる、直す前に再現する、指摘に証拠を付ける |
 | [`git`](https://github.com/receptron/centaur/blob/main/rules/git.md) | 有効 | 最新の土台から機能ブランチを切る、取り込みは merge commit だけ、rebase しない、強制プッシュしない、`git add .` を決して使わない |
 | [`issues-prs`](https://github.com/receptron/centaur/blob/main/rules/issues-prs.md) | 有効 | 作業の前に範囲を記録する、計画ファイルを置く、PR 本文に Summary / Items to Confirm / User Prompt を書く、すべてのレビューボットに対応する |
-| [`testing`](https://github.com/receptron/centaur/blob/main/rules/testing.md) | 有効 | 外部 API はモックにする、テストしやすく設計する、生成した入力で回すテスト群にはシード値と失敗時の届け先を持たせる、PR の CI は 10 分以内を目指す |
+| [`testing`](https://github.com/receptron/centaur/blob/main/rules/testing.md) | 有効 | 外部 API はモックにする、テストしやすく設計する、生成した入力で回すテスト群を定期実行に回すなら、シード値と失敗時の届け先を持たせる、PR の CI は 10 分以内を目指す |
 | [`code-style`](https://github.com/receptron/centaur/blob/main/rules/code-style.md) | 有効 | 短い関数、中身を言い表す名前、コメントは「なぜ」だけ、文章に数値を書かない |
 | [`learning`](https://github.com/receptron/centaur/blob/main/rules/learning.md) | 有効 | 繰り返された訂正を、検査か規則かスキルに変える |
 | [`docs-maintenance`](https://github.com/receptron/centaur/blob/main/rules/docs-maintenance.md) | 有効 | README と文書をコードと一緒に更新する |

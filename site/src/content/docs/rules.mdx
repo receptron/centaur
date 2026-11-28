@@ -15,7 +15,7 @@ which is read only when needed.
 | [`core`](https://github.com/receptron/centaur/blob/main/rules/core.md) | on | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing, findings carry evidence |
 | [`git`](https://github.com/receptron/centaur/blob/main/rules/git.md) | on | feature branches from an up-to-date base, merge commits only, no rebase, no force push, never `git add .` |
 | [`issues-prs`](https://github.com/receptron/centaur/blob/main/rules/issues-prs.md) | on | scope recorded before the work, a plan file, a PR body with Summary / Items to Confirm / User Prompt, every bot reviewer triaged |
-| [`testing`](https://github.com/receptron/centaur/blob/main/rules/testing.md) | on | mock external APIs, design for testability, generated-input suites with a seed and a route for failures, aim for PR CI under ten minutes |
+| [`testing`](https://github.com/receptron/centaur/blob/main/rules/testing.md) | on | mock external APIs, design for testability, a generated-input suite moved to a schedule keeps a seed and a route for failures, aim for PR CI under ten minutes |
 | [`code-style`](https://github.com/receptron/centaur/blob/main/rules/code-style.md) | on | short functions, names that say what they hold, comments only for WHY, no figures in prose |
 | [`learning`](https://github.com/receptron/centaur/blob/main/rules/learning.md) | on | turn a repeated correction into a check, a rule or a skill |
 | [`docs-maintenance`](https://github.com/receptron/centaur/blob/main/rules/docs-maintenance.md) | on | README and docs move with the code |

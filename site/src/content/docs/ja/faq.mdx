@@ -5,10 +5,14 @@ description: Centaur についてよく聞かれること。
 
 ## Codex は必要？
 
-いいえ。[Codex CLI](https://github.com/openai/codex) を入れてあれば、レビューの往復は Claude と Codex という
+必須ではないが、推奨する。[Codex CLI](https://github.com/openai/codex) を入れてあれば、レビューの往復は Claude と Codex という
 異なる二つのモデルが互いを確かめ合う形になる。入れていなければ、`/godmode` は新しく起こした Claude の
 サブエージェントをレビュー役にする。コードを書いたエージェント自身がレビューすることはない。二つのモデルのほうが
 多くを見つける。見落としの癖が共通していないからだ。
+
+エージェントから `codex` を動かすときには落とし穴がある。入力待ちのまま止まる、git リポジトリの外では何も返さない、
+アカウントが許さないモデルで拒まれる、などだ。これらは
+[`docs/codex-cli.md`](https://github.com/receptron/centaur/blob/main/docs/codex-cli.md) にまとめてあり、Codex を呼ぶスキルはすべてそれに従う。
 
 ## 勝手に取り込んでしまう？
 

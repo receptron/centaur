@@ -6,6 +6,10 @@ description: Local Codex review of a diff BEFORE it becomes a PR — no GitHub r
 
 A pre-PR second opinion. Codex reviews the local diff read-only; you evaluate its findings with full context. Nothing is pushed, nothing is posted to GitHub.
 
+**Requires:** Claude Code with this plugin, GNU `timeout` (on macOS `brew install coreutils`; the examples below write `timeout` — where only `gtimeout` exists, run that name instead), and the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`). No GitHub access is needed.
+
+**Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`**: close stdin (`< /dev/null`), wrap the call in `timeout`, keep stderr in a file and read it when the answer is empty, and know the silent failures — outside a trusted git directory codex refuses unless given `--skip-git-repo-check`, and a model the account refuses leaves stdout empty.
+
 ## When this, not codex-cross-review
 
 | | codex-local-review | codex-cross-review |
@@ -35,7 +39,7 @@ Decide explicitly and tell the user what you're reviewing:
 `--sandbox read-only` is mandatory: this is a review, Codex must not edit files.
 
 ```bash
-codex exec --sandbox read-only "Review ONLY the uncommitted change in this repo. Run \`git diff <paths>\` to see it, and read the surrounding code for context. Do NOT modify any files.
+timeout 1200 codex exec --sandbox read-only "Review ONLY the uncommitted change in this repo. Run \`git diff <paths>\` to see it, and read the surrounding code for context. Do NOT modify any files.
 
 Context: <what the change is for, and WHY — Codex cannot infer intent from the diff>
 
@@ -44,10 +48,10 @@ Evaluate strictly:
 2. <specific question 2>
 ...
 
-End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list." </dev/null
+End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list." </dev/null > review.txt 2> review-err.txt
 ```
 
-`</dev/null` is required: run from a tool call, `codex exec` otherwise prints `Reading additional input from stdin...` and waits forever with no verdict.
+`</dev/null` is required: run from a tool call, `codex exec` otherwise prints `Reading additional input from stdin...` and waits forever with no verdict. The `timeout` turns any other hang into an exit code; when `review.txt` is empty, read `review-err.txt` first — a refused model, an untrusted directory and a hang all show up there, never in stdout.
 
 Three things make or break this call:
 

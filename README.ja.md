@@ -26,6 +26,14 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 - **merge する PR の最新の commit で、CI が全部合格している。** 通ったレビューの回も、その同じ commit に対するもの。その間に何かが push されたら、merge は拒まれる。merge commit で取り込み、強制 push はしない。
 - **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。
 
+## 必要なもの
+
+| | 何 | 何のため |
+|---|---|---|
+| **必須** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)（Claude のアカウント。契約か API） | Centaur は Claude Code のプラグインで、作業するのは Claude |
+| **必須** | [GitHub CLI](https://cli.github.com/) の `gh`（ログイン済み）と、push できる GitHub のリポジトリ | issue → PR → merge の流れ |
+| **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント）と GNU の `timeout`（macOS では `brew install coreutils`） | 二人目の、別のモデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
+
 ## 入れ方
 
 ```text
@@ -53,7 +61,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `package-manager` | npm・yarn・pnpm・bun から選ぶ |
 | `japanese-prose` | 日本語の文の途中に英単語を混ぜない |
 
-**任意**: [Codex CLI](https://github.com/openai/codex) を入れると（`npm i -g @openai/codex`）、二つのモデルでのレビューの往復が使えます。入れない場合、`/godmode` は新しい Claude のサブエージェントにレビューさせます。
+**推奨**: [Codex CLI](https://github.com/openai/codex) を入れると（`npm i -g @openai/codex` のあと `codex login`）、二つのモデルでのレビューの往復が使えます。入れない場合、`/godmode` は新しい Claude のサブエージェントにレビューさせます。エージェントから `codex` を動かすときの落とし穴（応答が返ってこない、何も返さずに終わる）は [`docs/codex-cli.md`](docs/codex-cli.md) にまとめてあります。
 
 ## スキル
 

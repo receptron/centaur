@@ -5,10 +5,14 @@ description: Common questions about Centaur.
 
 ## Do I need Codex?
 
-No. With the [Codex CLI](https://github.com/openai/codex) installed, the review loop is two different
+It is recommended, not required. With the [Codex CLI](https://github.com/openai/codex) installed, the review loop is two different
 models, Claude and Codex, checking each other. Without it, `/godmode` uses a fresh Claude subagent
 as the reviewer — never the agent that wrote the code. Two models catch more, because they do not
 share blind spots.
+
+Running `codex` from an agent has traps — calls that hang on stdin, return nothing outside a git
+repository, or are refused for a model the account does not allow. They are collected in
+[`docs/codex-cli.md`](https://github.com/receptron/centaur/blob/main/docs/codex-cli.md), and every skill that calls Codex follows it.
 
 ## Will it merge things on its own?
 

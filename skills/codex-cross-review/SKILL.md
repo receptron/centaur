@@ -6,7 +6,12 @@ description: Dual-reviewer loop on a GitHub PR, tuned to converge in as FEW roun
 
 Two-reviewer convergence loop. Codex raises findings; you (Claude Code) evaluate them with full context, apply real fixes, and request a follow-up review. Both reviewers must sign off before merge.
 
-**Requires:** the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
+**Requires:** Claude Code with this plugin, GNU `timeout` (on macOS `brew install coreutils`; see the doc below; the examples below write `timeout` — where only `gtimeout` exists, run that name instead), the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
+
+**Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`** — the call shape that does not hang
+(`< /dev/null`, `timeout`, background runs, `err.txt`, the sandbox network flag) and the ways a call
+returns nothing (outside a trusted git directory, a refused model, deletions refused by policy). The
+sections below repeat the parts this loop depends on most.
 
 ## Rounds are the cost — everything below exists to spend fewer of them
 
@@ -52,7 +57,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
 3. `gh pr checkout <N>` — check out the branch locally.
 4. Resolve the default branch: `DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)`. Then record `BASE_SHA = git merge-base "origin/$DEFAULT_BRANCH" HEAD` so you can detect new default-branch commits during the loop.
 5. Read `CLAUDE.md` in the repo root (if present) for project-specific rules — they apply to every fix you commit.
-6. Ensure `codex` CLI is installed (`command -v codex`). If missing, stop and tell the user to install it (`npm i -g @openai/codex`, then `codex login`) — or, under `/godmode`, hand back so it can use its Claude-subagent reviewer instead.
+6. Ensure `gh` is logged in (`gh auth status`). If it fails, stop and tell the user to run `gh auth login` — this loop reads and posts on the PR and cannot run without it. Ensure `timeout` exists (`command -v timeout || command -v gtimeout`; see `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md` if not). Ensure `codex` CLI is installed (`command -v codex`). If missing, stop and tell the user to install it (`npm i -g @openai/codex`, then `codex login`) — or, under `/godmode`, hand back so it can use its Claude-subagent reviewer instead.
 7. Read the whole diff (`git diff "$BASE_SHA"...HEAD`) and **tier the PR** — see the next section. Say the tier and the reason to the user before round 1.
 8. **Prove Codex's sandbox works, before round 1.** This is the cheapest step on this page and the one whose absence has cost the most rounds:
 
@@ -78,8 +83,8 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    EVERY call in the loop, not just the pre-flight.
 
    ```bash
-   codex exec --sandbox workspace-write \
-     -c 'sandbox_workspace_write.network_access=true' \
+   timeout 600 codex exec --sandbox workspace-write \
+     -c 'sandbox_workspace_write.network_access=true' < /dev/null > probe.txt 2> probe-err.txt \
      "Do not review anything. Run these and report each command's EXIT CODE verbatim:
         1. <EVERY suite the review will lean on — ONE LINE EACH, see below>
         2. <the repo's typecheck command>
@@ -154,7 +159,10 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    each its own git worktree. And never `git checkout` while a round or a suite is running.
 
    **A `codex exec` that takes longer than the harness's per-call ceiling must run in the
-   background** — and every backgrounded call needs `< /dev/null` and a `timeout`:
+   background** — through the harness's own background mode (in Claude Code: the Bash tool with
+   `run_in_background: true`, which notifies you when it exits), never a trailing `&` that nothing
+   waits on. The command itself is the one below, and every backgrounded call needs `< /dev/null`
+   and a `timeout`:
 
    ```bash
    timeout 2400 codex exec --sandbox workspace-write \
@@ -283,8 +291,8 @@ Two rows always go in FULL, because they are the ones a compaction turns back in
 Run Codex non-interactively under the **one-pass completeness contract**. The contract is the round-reducing device: a reviewer that may hold findings back turns one round into as many rounds as it has findings, and no amount of care on your side can recover that.
 
 ```bash
-codex exec --sandbox workspace-write \
-  -c 'sandbox_workspace_write.network_access=true' < /dev/null \
+timeout 2400 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' < /dev/null > raw-<k>.txt 2> err-<k>.txt \
   "Review PR #<N> at https://github.com/<owner>/<repo>/pull/<N>.
 
    ── THIS IS THE ONLY ROUND YOU ARE GUARANTEED ────────────────────────────────
@@ -495,8 +503,8 @@ Apply MUST-FIX + VALID-NIT in this iteration, **all of them, in one batch** — 
 For everything you are NOT fixing — FALSE-POSITIVE and DEFER — do not push the rebuttal and wait for the next verdict. **That costs a round per disagreement, and it is the second-largest source of round inflation after trickled findings.** Put the rebuttals in front of Codex now, before you push, in one call:
 
 ```bash
-codex exec --sandbox workspace-write \
-  -c 'sandbox_workspace_write.network_access=true' < /dev/null \
+timeout 900 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' < /dev/null > cbis-<k>.txt 2> cbis-err-<k>.txt \
   "Follow-up on PR #<N>, round <k>. Do NOT re-review the PR and do NOT post anything.
 
    I am declining these findings from your review this round. For each one, say

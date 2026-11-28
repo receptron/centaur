@@ -5,7 +5,7 @@ description: Centaur が issue を取り込み済みの PR まで進める流れ
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-`/godmode` は全自動だ。質問は一度だけで、関門をすべて満たせば PR の取り込みまで進む。止まるのは
+`/godmode` は全自動だ。issue なら質問は最初に一度だけ（開いている PR なら質問はない）で、関門をすべて満たせば PR の取り込みまで進む。止まるのは
 [止まって聞く場面](#止まって聞く場面)に挙げたときだけだ。`/mortal` は同じ流れを動かすが、
 各段階、コミット、プッシュ、取り込みの前に必ずあなたの了承を待つ。
 

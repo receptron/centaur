@@ -1,9 +1,32 @@
 # Triaging PR bot reviews
 
-Referenced from CLAUDE.md → GitHub Issues & PRs. The `/gh-review-loop` skill runs this loop: it
-reads what all the GitHub-side bots posted on the latest commit (including the inline threads that
-`gh pr view` omits), applies real fixes, pushes, and waits for re-review. These are the principles
-it enforces, and they MUST hold when triaging by hand too.
+Every skill that triages bot comments (`/godmode`, `/pr-babysit` and others) follows this: the loop
+below, and the principles after it.
+
+## The loop, after every push
+
+1. **Wait for the reviews of THIS head.** Bots run asynchronously, so comments read right after a
+   push are about the previous commit. Wait for any review workflow run whose `headSha` is the head
+   you pushed (`gh run list --branch <branch> --json name,headSha,status`), then allow a short grace
+   period for the GitHub Apps that post without a workflow run. A docs-only PR skips this step, and
+   nothing waits for CodeRabbit (see below).
+2. **Collect all three surfaces before fixing anything** — `gh pr view` shows only some of them:
+
+   ```bash
+   gh api repos/<owner>/<repo>/issues/<N>/comments --paginate   # top-level comments
+   gh api repos/<owner>/<repo>/pulls/<N>/comments --paginate    # inline review threads
+   gh api repos/<owner>/<repo>/pulls/<N>/reviews --paginate     # review bodies and states
+   ```
+
+   Keep what bots posted after the previous push (`created_at` / `submitted_at`). Reacting to the
+   first bot that lands gives a push per bot, and each push restarts every bot's review.
+3. **Triage, fix in one commit, push, and go back to step 1.** A comment that lands after you pushed
+   belongs to the next pass; do not amend mid-pass.
+4. **A bot that did not review is not a bot that approved.** Record a rate-limited or missing bot as
+   missing, not as clean.
+5. **Stop** when a pass on an unchanged head brings nothing new to fix.
+
+## Principles
 
 Triage **every** bot reviewer, not just the first one — CodeRabbit (`coderabbitai[bot]`), Sourcery
 (`sourcery-ai[bot]`), Codex, plus project-specific reviewers like Socket Security.
@@ -27,7 +50,10 @@ Triage **every** bot reviewer, not just the first one — CodeRabbit (`coderabbi
   changed, so lint / build / typecheck / tests have nothing to say that reading the diff did not.
   "Docs-only" means the diff touches **only** `docs/`, `*.md`, or images — anything under `src/` /
   `server/` / `common/` / `test/`, or `package.json`, or a workflow, is NOT docs-only however small.
+  Neither is Markdown an agent follows as instructions — `CLAUDE.md`, `AGENTS.md`, rule files, any
+  `SKILL.md`, and any doc a rule or skill sends the agent to (for Centaur itself: everything under
+  `rules/`, `skills/` and `docs/`, this file included): changing it changes behaviour.
 - A bot comment that lands anyway and is **actually correct** SHOULD still be fixed — merging fast is
   not a reason to knowingly ship a false statement. Fix it, push, merge; do not re-wait.
 - These two cases override "wait until every bot signs off and CI is green". Everywhere else the loop
-  still applies.
+  above applies.

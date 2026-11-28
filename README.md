@@ -79,8 +79,6 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/decompose-function` | split a long function safely |
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
 | `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |
-| `/codex-local-review` | the same review on a local diff, before it is a PR |
-| `/gh-review-loop` | triage every bot reviewer on a PR |
 | `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |
 | `/issue-draft` | turn a rough idea into an issue worth implementing |
 | `/pr-merge-tidy`, `/pr-babysit`, `/pr-quality-sweep` | after-merge chores, sweeping open PRs to done, unanswered bot comments |

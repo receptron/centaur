@@ -1,5 +1,5 @@
 ---
-description: Sweep ALL open PRs of a repo to done — CI, bot comments, fixes, merge — one by one. Use when the user says "merge the open PRs one by one", "go through all the PRs", "watch CI, merge, then move on to the next", "clear out the PR queue". For a single PR's bot-review loop use /gh-review-loop; for post-merge cleanup use /pr-merge-tidy.
+description: Sweep ALL open PRs of a repo to done — CI, bot comments, fixes, merge — one by one. Use when the user says "merge the open PRs one by one", "go through all the PRs", "watch CI, merge, then move on to the next", "clear out the PR queue". For post-merge cleanup use /pr-merge-tidy.
 ---
 
 # PR Babysit
@@ -13,7 +13,7 @@ Iterate over every open PR in the repo until the queue is empty.
 2. **Per PR**:
    - `gh pr checks <n>` — red? apply the /ci-fix flow on that branch
    - Read ALL bot reviewers' comments (CodeRabbit, Sourcery, Codex) —
-     triage per `~/.claude/centaur/docs/pr-bot-review.md` (or /gh-review-loop); fix or reply
+     triage per `~/.claude/centaur/docs/pr-bot-review.md`; fix or reply
    - Conflicts? merge the base branch INTO the PR branch (never rebase)
    - Green + triaged → confirm with the user, then
      `gh pr merge <n> --merge --match-head-commit <the sha you checked>` (merge commit; never squash, never rebase). Close linked issues that the merge resolves.

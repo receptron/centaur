@@ -6,7 +6,7 @@ description: Sweep PRs in the current repo for unaddressed bot review comments (
 
 Audit pull requests updated within a recent time window, triage CodeRabbit findings, and fix everything that is a real issue. Intended to run daily.
 
-For open PRs with an active bot review loop (push → bots re-review → fix), use `gh-review-loop` instead — this skill is for after-the-fact sweeps and one-off triage.
+For an open PR in an active review loop, `/godmode pr <n>` drives it — this skill is for after-the-fact sweeps and one-off triage.
 
 ### Invocation
 

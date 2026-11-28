@@ -49,7 +49,6 @@ This skill orchestrates; the depth lives in the skills it calls. Do not re-imple
 | step | skill |
 |---|---|
 | review loop on the PR | `/codex-cross-review` when the `codex` CLI is installed (`command -v codex`); otherwise the same loop with a fresh Claude subagent as the reviewer (see Phase 7) |
-| bot comments the loop did not cover | `/gh-review-loop` |
 | a red CI run | `/ci-fix` |
 | running locally what CI will run | `/ci-parity` |
 | a change claiming "behaves the same" | `/refactor-safely` |
@@ -134,7 +133,8 @@ Push, open the PR, and comment its link on the issue.
    prompt (every finding at once, every site, severity, evidence, a verdict line naming the head),
    and never let the subagent that wrote the code review it.
 2. Findings without evidence do not block: record them, answer them, move on.
-3. Then read every other bot's comments on the final head (`/gh-review-loop`): answer or fix each.
+3. Then read every other bot's comments on the final head, inline threads included, and triage them
+   per `${CLAUDE_PLUGIN_ROOT}/docs/pr-bot-review.md`: answer or fix each.
    A fix pushed here sends the PR back to step 1 for its own round.
 4. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
 5. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on

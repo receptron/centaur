@@ -33,6 +33,19 @@ Setup only ever touches what it wrote itself, and it knows what it wrote from a 
   `files` is the user's, whatever its name: never overwrite or delete it. If installing would need
   that path, stop and ask.
 
+Two more checks, before every command (status, install, update, remove) acts on the manifest:
+
+- **Every path in `files` must be one setup could have written**: exactly
+  `~/.claude/rules/centaur-<module>.md` for a module in `${CLAUDE_PLUGIN_ROOT}/rules/`, or
+  `~/.claude/centaur/docs/<file>.md` for a file in `${CLAUDE_PLUGIN_ROOT}/docs/`. A manifest holding
+  any other path, or that does not parse, is not trusted at all: say so, show it, and stop.
+- **Every destination must be a regular file or absent** (`[ -L path ]` is false and, when it
+  exists, `[ -f path ]` is true). A symlink or anything else at a destination: stop and ask — `cp`
+  would write through the link into whatever it points at.
+
+Write each destination by copying to a temporary file in the SAME directory and then `mv -f` onto
+the destination: a rename replaces the directory entry, never the target of a link.
+
 Hash with `shasum -a 256` (macOS) or `sha256sum` (Linux).
 
 ## 0. Read the argument

@@ -1,0 +1,45 @@
+---
+title: Skills
+description: Every skill Centaur ships, when to reach for it, and what it proves.
+---
+
+Each skill is `/centaur:<name>`, or the bare `/<name>` when nothing else claims it. The source of
+each is in [`skills/`](https://github.com/receptron/centaur/blob/main/skills).
+
+## Entry points
+
+| skill | use it when |
+|---|---|
+| [`/godmode`](https://github.com/receptron/centaur/blob/main/skills/godmode/SKILL.md) | you want an issue or PR taken all the way to a merge, asked once |
+| [`/mortal`](https://github.com/receptron/centaur/blob/main/skills/mortal/SKILL.md) | the same, but you approve every step |
+| [`/setup`](https://github.com/receptron/centaur/blob/main/skills/setup/SKILL.md) | install, change, check or remove the rules |
+
+## Proving a change
+
+| skill | what it proves |
+|---|---|
+| [`/refactor-safely`](https://github.com/receptron/centaur/blob/main/skills/refactor-safely/SKILL.md) | a refactor preserves behaviour: the old code runs beside the new over generated inputs |
+| [`/mutation-check`](https://github.com/receptron/centaur/blob/main/skills/mutation-check/SKILL.md) | the tests notice when a decision is broken |
+| [`/decompose-function`](https://github.com/receptron/centaur/blob/main/skills/decompose-function/SKILL.md) | a long function can be split without changing what it does |
+| [`/harden-pure-logic`](https://github.com/receptron/centaur/blob/main/skills/harden-pure-logic/SKILL.md) | a decision lives in a pure function, covered in both directions |
+
+## Reviewing
+
+| skill | what it does |
+|---|---|
+| [`/codex-cross-review`](https://github.com/receptron/centaur/blob/main/skills/codex-cross-review/SKILL.md) | Claude implements, Codex reviews, until one clean round on the commit that merges |
+| [`/codex-local-review`](https://github.com/receptron/centaur/blob/main/skills/codex-local-review/SKILL.md) | the same review on a local diff, before it is a PR |
+| [`/gh-review-loop`](https://github.com/receptron/centaur/blob/main/skills/gh-review-loop/SKILL.md) | triage every bot reviewer on a PR |
+
+## CI and PR chores
+
+| skill | what it does |
+|---|---|
+| [`/ci-parity`](https://github.com/receptron/centaur/blob/main/skills/ci-parity/SKILL.md) | run locally what CI will run, with the same flags |
+| [`/ci-fix`](https://github.com/receptron/centaur/blob/main/skills/ci-fix/SKILL.md) | fix a red CI run from its log |
+| [`/issue-draft`](https://github.com/receptron/centaur/blob/main/skills/issue-draft/SKILL.md) | turn a rough idea into an issue worth implementing |
+| [`/pr-merge-tidy`](https://github.com/receptron/centaur/blob/main/skills/pr-merge-tidy/SKILL.md) | the chores after a merge: issue comment, plan filed, branch removed |
+| [`/pr-babysit`](https://github.com/receptron/centaur/blob/main/skills/pr-babysit/SKILL.md) | sweep every open PR to done, one at a time |
+| [`/pr-quality-sweep`](https://github.com/receptron/centaur/blob/main/skills/pr-quality-sweep/SKILL.md) | find bot comments nobody answered |
+| [`/dep-upgrade-safe`](https://github.com/receptron/centaur/blob/main/skills/dep-upgrade-safe/SKILL.md) | upgrade a dependency with its breaking changes researched |
+| [`/js-worktree-setup`](https://github.com/receptron/centaur/blob/main/skills/js-worktree-setup/SKILL.md) | a JS/TS worktree that builds and tests in seconds |

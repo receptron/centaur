@@ -81,4 +81,4 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 - 30 往復続いたレビュー。
 - ほかの環境では全部通ったのに、Windows でだけ落ちたパス。
 
-[English](README.md) · ライセンス: MIT
+文書サイト: https://receptron.github.io/centaur/ja/ · [English](README.md) · ライセンス: MIT

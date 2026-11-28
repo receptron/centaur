@@ -1,0 +1,80 @@
+---
+title: Getting started
+description: Install Centaur, choose your rules, and run your first issue.
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Steps>
+
+1. **Add the marketplace and install the plugin.** In Claude Code:
+
+   ```text
+   /plugin marketplace add receptron/centaur
+   /plugin install centaur@centaur
+   ```
+
+2. **Choose your rules.** Run `/centaur:setup` and pick the modules you want. The chosen ones are
+   copied to `~/.claude/rules/`, where Claude Code loads them every session. Your own `CLAUDE.md`
+   is never touched. See [Rules](/centaur/rules/) for what each module asks of the agent.
+
+3. **Start a new session** (or `/clear`), so the rules load.
+
+4. **Optional: install the Codex CLI** for the two-model review loop.
+
+   ```sh
+   npm i -g @openai/codex
+   codex login
+   ```
+
+   Without it, `/godmode` reviews with a fresh Claude subagent instead, never the agent that wrote
+   the code.
+
+5. **Try it one step at a time first.**
+
+   ```text
+   /mortal issue 12
+   ```
+
+   `/mortal` runs the whole flow but stops for your yes before every phase, commit, push and merge.
+   Once you trust it, let it run:
+
+   ```text
+   /godmode issue 12
+   ```
+
+</Steps>
+
+## Requirements
+
+- Claude Code with plugin support.
+- The GitHub CLI (`gh`), authenticated, for the issue and PR flow.
+- A repository on GitHub. The rules work anywhere; the issue/PR skills assume GitHub.
+
+<Aside type="tip" title="Skill names">
+Centaur's skills are `/centaur:<name>`. The bare `/<name>` (for example `/godmode`) also works when
+no other plugin or skill claims that name.
+</Aside>
+
+## Keeping it up to date
+
+<Tabs>
+	<TabItem label="Update the plugin">
+		```text
+		/plugin marketplace update centaur
+		```
+	</TabItem>
+	<TabItem label="Refresh the rules">
+		```text
+		/centaur:setup update
+		```
+		The copied rules do not change by themselves when the plugin updates. This re-renders
+		them from the new version and shows what will change first.
+	</TabItem>
+	<TabItem label="Remove the rules">
+		```text
+		/centaur:setup remove
+		```
+		Deletes exactly the files setup wrote, after showing the list. Everything is backed up first.
+	</TabItem>
+</Tabs>

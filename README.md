@@ -82,4 +82,4 @@ Every rule and skill here was written after something went wrong on a real repos
 docs under [`docs/`](docs/) keep the cases: the refactor that looked green and was not, the review
 loop that ran for thirty rounds, the Windows path that passed everywhere else.
 
-[日本語](README.ja.md) · License: MIT
+Documentation: https://receptron.github.io/centaur/ · [日本語](README.ja.md) · License: MIT

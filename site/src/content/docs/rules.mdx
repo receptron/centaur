@@ -1,0 +1,42 @@
+---
+title: Rules
+description: The rule modules Centaur installs, what each asks of the agent, and how setup manages them.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+A Claude Code plugin cannot load instructions into every session by itself. So Centaur ships its
+rules as modules, and `/centaur:setup` copies the ones you choose to `~/.claude/rules/`, which
+Claude Code loads every session. The depth the rules point at goes to `~/.claude/centaur/docs/`,
+which is read only when needed.
+
+| module | default | what it asks of the agent |
+|---|---|---|
+| [`core`](https://github.com/receptron/centaur/blob/main/rules/core.md) | on | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing, findings carry evidence |
+| [`git`](https://github.com/receptron/centaur/blob/main/rules/git.md) | on | feature branches from an up-to-date base, merge commits only, no rebase, no force push, never `git add .` |
+| [`issues-prs`](https://github.com/receptron/centaur/blob/main/rules/issues-prs.md) | on | scope recorded before the work, a plan file, a PR body with Summary / Items to Confirm / User Prompt, every bot reviewer triaged |
+| [`testing`](https://github.com/receptron/centaur/blob/main/rules/testing.md) | on | mock external APIs, design for testability, generated-input suites with a seed and a route for failures, PR CI under ten minutes |
+| [`code-style`](https://github.com/receptron/centaur/blob/main/rules/code-style.md) | on | short functions, names that say what they hold, comments only for WHY, no figures in prose |
+| [`learning`](https://github.com/receptron/centaur/blob/main/rules/learning.md) | on | turn a repeated correction into a check, a rule or a skill |
+| [`docs-maintenance`](https://github.com/receptron/centaur/blob/main/rules/docs-maintenance.md) | on | README and docs move with the code |
+| [`typescript`](https://github.com/receptron/centaur/blob/main/rules/typescript.md) | if you use it | no `any`, no `as`, type guards, Zod-derived types |
+| [`vue`](https://github.com/receptron/centaur/blob/main/rules/vue.md) | if you use it | Composition API, `:key` as identity, utility classes |
+| [`package-manager`](https://github.com/receptron/centaur/blob/main/rules/package-manager.md) | you pick | npm, yarn, pnpm or bun; the agent never publishes a package itself |
+| [`japanese-prose`](https://github.com/receptron/centaur/blob/main/rules/japanese-prose.md) | off | for Japanese readers: no English words dropped mid-sentence |
+
+## How setup treats your files
+
+- **It only touches what it wrote.** `~/.claude/centaur/installed.json` records every file setup
+  wrote, with its hash. A file you edited afterwards is never overwritten or deleted without asking,
+  and a file you wrote yourself — even one named `centaur-*.md` — is never touched.
+- **A failure changes nothing.** Everything is rendered and checked in a staging directory first.
+  What will be replaced is backed up, and if the swap fails the previous state is restored.
+- **You see where files really land.** Symlinked `~/.claude` directories (a dotfiles setup) are
+  supported, and the plan names the real location before you approve it.
+- **Remove is exact.** `/centaur:setup remove` deletes only the recorded files, after showing the
+  list, and backs them up first.
+
+<Aside type="tip">
+Already have strong opinions in your own `CLAUDE.md`? Setup points out modules whose subject your
+rules already cover, so you do not load two opinions on one subject.
+</Aside>

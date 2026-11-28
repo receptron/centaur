@@ -1,0 +1,41 @@
+---
+title: 規則
+description: Centaur が入れる規則のモジュール、それぞれがエージェントに求めること、setup による管理のしかた。
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Claude Code のプラグインは、それだけでは毎回のセッションに指示を読み込ませられない。そこで Centaur は規則を
+モジュールとして配り、`/centaur:setup` が選んだものを `~/.claude/rules/` にコピーする。Claude Code はそこを
+毎回のセッションで読み込む。規則が参照する詳しい文書は `~/.claude/centaur/docs/` に置かれ、必要なときだけ読まれる。
+
+| モジュール | 既定 | エージェントに求めること |
+|---|---|---|
+| [`core`](https://github.com/receptron/centaur/blob/main/rules/core.md) | 有効 | 「完了」の前に証拠。新旧両方を動かす、外部の正解と照らし合わせる、直す前に再現する、指摘に証拠を付ける |
+| [`git`](https://github.com/receptron/centaur/blob/main/rules/git.md) | 有効 | 最新の土台から機能ブランチを切る、取り込みは merge commit だけ、rebase しない、強制 push しない、`git add .` を決して使わない |
+| [`issues-prs`](https://github.com/receptron/centaur/blob/main/rules/issues-prs.md) | 有効 | 作業の前に範囲を記録する、計画ファイルを置く、PR 本文に Summary / Items to Confirm / User Prompt を書く、すべてのレビューボットに対応する |
+| [`testing`](https://github.com/receptron/centaur/blob/main/rules/testing.md) | 有効 | 外部 API はモックにする、テストしやすく設計する、生成した入力で回すテスト群にはシード値と失敗時の届け先を持たせる、PR の CI は十分以内 |
+| [`code-style`](https://github.com/receptron/centaur/blob/main/rules/code-style.md) | 有効 | 短い関数、中身を言い表す名前、コメントは「なぜ」だけ、文章に数値を書かない |
+| [`learning`](https://github.com/receptron/centaur/blob/main/rules/learning.md) | 有効 | 繰り返された訂正を、検査か規則かスキルに変える |
+| [`docs-maintenance`](https://github.com/receptron/centaur/blob/main/rules/docs-maintenance.md) | 有効 | README と文書をコードと一緒に更新する |
+| [`typescript`](https://github.com/receptron/centaur/blob/main/rules/typescript.md) | 使っていれば | `any` を使わない、`as` を使わない、型の判定関数、Zod から導いた型 |
+| [`vue`](https://github.com/receptron/centaur/blob/main/rules/vue.md) | 使っていれば | Composition API、`:key` を同一性として扱う、ユーティリティクラス |
+| [`package-manager`](https://github.com/receptron/centaur/blob/main/rules/package-manager.md) | 自分で選ぶ | npm、yarn、pnpm、bun のどれか。エージェントがパッケージを自分で公開することはない |
+| [`japanese-prose`](https://github.com/receptron/centaur/blob/main/rules/japanese-prose.md) | 無効 | 日本語の読み手向け。文の途中に英単語を置かない |
+
+## setup があなたのファイルをどう扱うか
+
+- **自分が書いたものだけに触れる。** `~/.claude/centaur/installed.json` に、setup が書いたファイルを
+  ハッシュ値と一緒にすべて記録する。後からあなたが編集したファイルは、確認なしに上書きも削除もしない。
+  あなたが自分で書いたファイルは、たとえ `centaur-*.md` という名前でも触れない。
+- **失敗しても何も変わらない。** すべて先に仮置きのディレクトリで組み立てて確かめる。置き換わるものはバックアップを取り、
+  入れ替えに失敗すれば元の状態に戻す。
+- **ファイルが実際に置かれる場所が見える。** シンボリックリンクにした `~/.claude` ディレクトリ（設定ファイルを
+  リポジトリで管理している場合）にも対応し、承認の前に計画の中で実際の場所を示す。
+- **外すときは正確に。** `/centaur:setup remove` は、一覧を見せたうえで記録されたファイルだけを消し、
+  消す前にバックアップを取る。
+
+<Aside type="tip">
+自分の `CLAUDE.md` にすでにはっきりした方針がある場合は、setup が、あなたの規則がすでに扱っている主題のモジュールを
+指摘する。一つの主題について二つの方針を読み込まずに済む。
+</Aside>

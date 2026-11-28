@@ -47,7 +47,7 @@ Claude Code loads them every session. Run it again to change the selection, or u
 | `core` | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing |
 | `git` | feature branches from an up-to-date base, merge commits, no force push, no `git add .` |
 | `issues-prs` | issue → plan → PR, a PR body a reviewer can act on, triage every bot |
-| `testing` | mock external APIs, design for testability, CI under ten minutes |
+| `testing` | mock external APIs, design for testability, aim for CI under ten minutes |
 | `code-style` | short functions, names that say what they hold, comments only for WHY |
 | `learning` | turn a repeated correction into a check, a rule or a skill |
 | `docs-maintenance` | README and docs move with the code |

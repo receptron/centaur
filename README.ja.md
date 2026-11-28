@@ -45,7 +45,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `core` | 「直った」の前に証拠。両方を走らせる、外部の正本と比べる、直す前に再現する |
 | `git` | 最新の土台から機能ブランチを切る、merge commit、強制 push しない、`git add .` しない |
 | `issues-prs` | issue → 計画 → PR、レビューする人が動ける PR 本文、すべてのボットの指摘に対応 |
-| `testing` | 外部 API はモック、テストしやすい設計、CI を 10 分以内に |
+| `testing` | 外部 API はモック、テストしやすい設計、CI は 10 分以内を目指す |
 | `code-style` | 短い関数、中身を語る名前、コメントは「なぜ」だけ |
 | `learning` | 繰り返された指摘を、検査・規則・スキルに変える |
 | `docs-maintenance` | README と文書をコードと一緒に直す |

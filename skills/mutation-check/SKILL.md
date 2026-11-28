@@ -1,6 +1,6 @@
 ---
 name: mutation-check
-description: Prove that the tests would catch it if the decisions in a change were broken — invert each condition, delete each call, drop each wiring, run the tests, and restore — with a harness that cannot leave a mutation behind. Reports "N of M decisions go red", separately for the tests that existed before the change. Use before opening a PR on logic AI wrote, when the user asks "このテストで本当に守れてる？", "mutation test", "would the tests catch this", or when coverage looks fine but you do not trust it.
+description: Prove that the tests would catch it if the decisions in a change were broken — invert each condition, delete each call, drop each wiring, run the tests, and restore — with a harness that cannot leave a mutation behind. Reports "N of M decisions go red", separately for the tests that existed before the change. Use before opening a PR on logic AI wrote, when the user asks "do these tests actually protect this?", "mutation test", "would the tests catch this", "are these tests real", or when coverage looks fine but you do not trust it.
 ---
 
 # Break each decision, and watch a test go red

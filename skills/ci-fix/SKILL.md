@@ -1,5 +1,5 @@
 ---
-description: Fix a failing GitHub Actions run. Use when the user pastes an Actions run / PR URL with a failure, or says "ci失敗", "CI失敗", "CIがこけてる", "デプロイ失敗", "why did CI fail". Fetches the failing log, root-causes the FIRST real error, fixes on the PR branch, pushes, and watches the re-run until green.
+description: Fix a failing GitHub Actions run. Use when the user pastes an Actions run / PR URL with a failure, or says "CI failed", "CI is red", "the build is broken", "the deploy failed", "why did CI fail". Fetches the failing log, root-causes the FIRST real error, fixes on the PR branch, pushes, and watches the re-run until green.
 ---
 
 # CI Fix
@@ -20,8 +20,11 @@ from the current branch: `gh pr checks` for the branch's PR, or
 2. **Find the FIRST real error.** CI logs cascade; the last error is
    usually a symptom. Scan for the earliest failure in the failing step.
 3. **Classify** the failure:
-   - lint / format / typecheck / build / test → reproduce locally
-     (`yarn lint`, `yarn typecheck`, `yarn build`, `yarn test`)
+   - lint / format / typecheck / build / test → reproduce locally with
+     the project's package manager, detected from the lockfile
+     (`package-lock.json` → npm, `yarn.lock` → yarn, `pnpm-lock.yaml` → pnpm,
+     `bun.lockb` / `bun.lock` → bun): e.g. `npm run lint`, `yarn lint`,
+     `pnpm lint`. Run the same script CI runs, with CI's flags (/ci-parity)
    - dependency drift (lockfile, node version) → compare CI env vs local
    - deploy/permission (esp. Firebase 403 `serviceusage.serviceUsageConsumer`,
      workload-identity breakage) → this is IAM/config, not code; inspect
@@ -32,7 +35,8 @@ from the current branch: `gh pr checks` for the branch's PR, or
    check `git log`/recent merges for the introducing change.
 5. Never lint/fix build artifacts (`lib/`, `dist/`) — fix `src/` and rebuild.
 6. Fix on the PR branch (never on main). Run the full local gate:
-   `yarn format && yarn lint && yarn build`, plus `yarn typecheck` if defined.
+   the repo's `format`, `lint`, `build` scripts, plus `typecheck` and `test`
+   if defined (e.g. `npm run format && npm run lint && npm run build`).
 7. Ask before committing/pushing (global rule). Commit as
    `fix: <what>`, push.
 8. **Watch the re-run** in the background (`gh run watch <id>` or

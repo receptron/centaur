@@ -1,5 +1,5 @@
 ---
-description: Local Codex review of a diff BEFORE it becomes a PR — no GitHub round-trip. Runs Codex read-only over the working-tree or branch diff, forces an explicit verdict, then YOU evaluate each finding and apply only what survives. Use when the user says "localでcodexレビュー", "codexに見てもらって", "PR前にcodexで確認", "これ副作用ない？安全？", "second opinion", or before committing anything sensitive (payments, auth, security rules, irreversible/destructive operations). For an OPEN GitHub PR where Codex posts comments and you converge over iterations, use codex-cross-review instead.
+description: Local Codex review of a diff BEFORE it becomes a PR — no GitHub round-trip. Runs Codex read-only over the working-tree or branch diff, forces an explicit verdict, then YOU evaluate each finding and apply only what survives. Use when the user says "review this locally with codex", "have codex look at this", "check it with codex before the PR", "any side effects? is this safe?", "second opinion", or before committing anything sensitive (payments, auth, security rules, irreversible/destructive operations). For an OPEN GitHub PR where Codex posts comments and you converge over iterations, use codex-cross-review instead.
 ---
 
 # Codex Local Review
@@ -28,7 +28,7 @@ Decide explicitly and tell the user what you're reviewing:
 
 ### 2. Preflight
 
-`command -v codex` — if missing, stop and tell the user to install `@openai/codex`.
+`command -v codex` — if missing, stop and tell the user to install it and log in (`npm i -g @openai/codex`, then `codex login`). This skill needs nothing else: no GitHub access, no network beyond what Codex itself uses.
 
 ### 3. Run Codex read-only
 
@@ -74,9 +74,9 @@ Material changes → run step 3 again so the verdict covers what you'll actually
 
 ### 6. Local checks, then report
 
-Run the project's gates (`build` / `lint` / `typecheck` / tests per its CLAUDE.md). **Do not run a repo-wide formatter unless the repo is already format-clean** — otherwise it rewrites unrelated files and pollutes the PR.
+Run the project's gates (its `build` / `lint` / `typecheck` / test commands, via whichever package manager the repo uses — per its CLAUDE.md or `package.json` scripts). **Do not run a repo-wide formatter unless the repo is already format-clean** — otherwise it rewrites unrelated files and pollutes the PR.
 
-Report to the user:
+Report to the user, in the user's language:
 
 - what was reviewed (scope of the diff)
 - Codex verdict: LGTM / CHANGES REQUESTED (N findings)

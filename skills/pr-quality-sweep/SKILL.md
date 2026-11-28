@@ -187,7 +187,7 @@ gh pr create --title "..." --body "Follow-up to #<N> addressing unaddressed Code
 
 Batch related fixes into the **same follow-up PR** when they touch the same file or the same concept. One follow-up PR per original merged PR is usually the right granularity.
 
-After each push, run `yarn format && yarn lint && yarn typecheck && yarn build && yarn test` (or whatever scripts the repo has) before the PR is opened. Fix failures before pushing.
+After each push, run the repo's `format`, `lint`, `typecheck`, `build` and `test` scripts (whichever exist) with the project's package manager — detected from the lockfile: `package-lock.json` → `npm run <script>`, `yarn.lock` → `yarn <script>`, `pnpm-lock.yaml` → `pnpm <script>`, `bun.lockb` / `bun.lock` → `bun run <script>` — before the PR is opened. Fix failures before pushing.
 
 #### 9. Summarize what was done
 
@@ -201,8 +201,8 @@ At the end, list:
 - NEVER use `git add .` or `git add -A`
 - NEVER push to `main` directly — always a feature branch + PR
 - NEVER force-push
-- Confirm before merging any PR
-- Use `--merge` (not squash) if merging
+- Confirm before merging any PR (unless the run was started by /godmode)
+- Use `--merge` (a merge commit — never squash, never rebase) if merging
 - If a CodeRabbit finding conflicts with a project-specific convention (see `CLAUDE.md`), prefer the convention and note it in the dismiss reason
 - If unsure whether a finding is a real issue, surface it in the report rather than silently skipping
 - When fixing fixes: one concern per commit, descriptive message (`fix: …`, `refactor: …`)

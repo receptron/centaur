@@ -234,11 +234,11 @@ not run.
 Copy the OLD code verbatim into a throwaway harness, run it beside the new code over generated inputs, compare whole results, report the count, then delete the harness.
 
 - **Generate the inputs, do not choose them.** Enumerate or randomise over the shapes the code actually sees — missing keys, genuine zeros, empty arrays, `null` elements, both spellings of a field, several turns of accumulated state. The cases you would think to write by hand are the ones you already believe are equal.
-- **"Equivalent given the guard above" is precisely the reasoning that fails.** In one extraction, `reasoningPart(content)` looked identical to `content[0]?.type === 'reasoning'` under a `length === 1` check. It is not — that helper dereferences each part, so a lone `null` THREW where `?.` returned false, inside a React `setMessages` updater where a throw breaks the render. Reasoning said equivalent; 2,520 generated arrangements found two that were not (orion #1445).
+- **"Equivalent given the guard above" is precisely the reasoning that fails.** In one extraction, `reasoningPart(content)` looked identical to `content[0]?.type === 'reasoning'` under a `length === 1` check. It is not — that helper dereferences each part, so a lone `null` THREW where `?.` returned false, inside a React `setMessages` updater where a throw breaks the render. Reasoning said equivalent; 2,520 generated arrangements found two that were not.
 - **A throw is an outcome.** Wrap both sides and compare `ok:<value>` against `threw:<message>`. A harness that dies on the first exception is not measuring; and "both sides throw identically" is a real result worth stating.
 - **Compare at the caller's boundary**, and compare the WHOLE result (`JSON.stringify` both sides), not the fields you suspect.
 - **Fold state too.** Single-shot cases cannot reach a list the rule itself built. Run randomised *sequences* against a growing accumulator.
-- **State the count.** "255 pairs and 2,217 sequenced applications, 0 differences, 22 reaching the same thrown error on both sides" is what lets a change merge, and "140,000 comparisons, 0 differences" is what let a token-accounting extraction feeding billing merge with confidence (orion #1432). "I read it carefully" is not, and neither is a green suite that only ever tested the new code.
+- **State the count.** "255 pairs and 2,217 sequenced applications, 0 differences, 22 reaching the same thrown error on both sides" is what lets a change merge, and "140,000 comparisons, 0 differences" is what let a token-accounting extraction feeding billing merge with confidence. "I read it carefully" is not, and neither is a green suite that only ever tested the new code.
 
 The rest of this section is about the harness itself, which is code you wrote in the same sitting and under the same assumptions as the change.
 
@@ -561,7 +561,7 @@ Break-verifying a harness or a suite means editing the tree, running, and restor
 **Counting:**
 
 - **The mutation did not apply.** A patch that silently failed produces a green run indistinguishable from a coverage gap. Assert the marker landed, use absolute paths, and `cmp` the file back to its backup between cases.
-- **The sweep counted redness wrong.** Distinct from the above, and it looks identical: the patches applied, the tests failed, and the script reported **0 red for all six mutations** because it scraped the runner's summary line with `grep -oE '[0-9]+ failed'` and got nothing back. Six real gaps that were not gaps. Count by **exit code** — `run() { npx vitest run … >/tmp/out 2>&1; echo $?; }` — and print the baseline (`0`) and the restored final (`0`) around the sweep, so a run that never executed cannot pass for a run that found nothing. Recounted that way: 4, 8, 2, 2, 2, 2.
+- **The sweep counted redness wrong.** Distinct from the above, and it looks identical: the patches applied, the tests failed, and the script reported **0 red for all six mutations** because it scraped the runner's summary line with `grep -oE '[0-9]+ failed'` and got nothing back. Six real gaps that were not gaps. Count by **exit code** — `run() { <the repo's test command> … >/tmp/out 2>&1; echo $?; }` (`npm test`, `pnpm vitest run`, `yarn jest` — whichever the repo uses) — and print the baseline (`0`) and the restored final (`0`) around the sweep, so a run that never executed cannot pass for a run that found nothing. Recounted that way: 4, 8, 2, 2, 2, 2.
 
 **Restoring** — the destructive half, and the one that takes your own work with it:
 

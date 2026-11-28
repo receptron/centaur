@@ -1,6 +1,6 @@
 ---
 name: ci-parity
-description: Before pushing, run locally what the repository's CI will run — the same commands, the same flags, the whole suite — and statically check the hazards of the platforms you cannot run (Windows paths, line endings, case-sensitive file names). Use before the first push of a branch, when the user says "push 前に CI と同じことを流して", "will this pass CI", or after a PR went red in CI for something a local run would have shown.
+description: Before pushing, run locally what the repository's CI will run — the same commands, the same flags, the whole suite — and statically check the hazards of the platforms you cannot run (Windows paths, line endings, case-sensitive file names). Use before the first push of a branch, when the user says "run what CI runs before I push", "will this pass CI", "check CI locally", or after a PR went red in CI for something a local run would have shown.
 ---
 
 # Run what CI runs, before CI does

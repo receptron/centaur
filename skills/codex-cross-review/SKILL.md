@@ -6,6 +6,8 @@ description: Dual-reviewer loop on a GitHub PR, tuned to converge in as FEW roun
 
 Two-reviewer convergence loop. Codex raises findings; you (Claude Code) evaluate them with full context, apply real fixes, and request a follow-up review. Both reviewers must sign off before merge.
 
+**Requires:** the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
+
 ## Rounds are the cost — everything below exists to spend fewer of them
 
 A fix pushed in response to round N is reviewed for the first time in round N+1. That single fact sets the arithmetic, and it is not negotiable — an unreviewed fix is not reviewed:
@@ -23,13 +25,13 @@ Five devices keep the count down. Each has its own section; this is the list so 
 5. **The round-5 direction check rides in the same call** as that round's review, instead of costing a round of its own. → *Round 5*
 6. **Each round is dispatched the instant the push lands, never after CI** — CI gates the merge, not the review, and waiting turns a 3–8 minute round into a 20-minute one. → *Iteration step F-bis*
 
-And the exit bar is **one clean round**, at every tier. Two consecutive clean rounds was the old bar, dropped by the user's instruction on 2026-08-15. Depth moved into the round instead — which is what the tier now controls. The reason is recorded in *Exit*; do not restore the second round without reading it.
+And the exit bar is **one clean round**, at every tier. Two consecutive clean rounds was the old bar, dropped after one project saw what the second round was actually finding. Depth moved into the round instead — which is what the tier now controls. The reason is recorded in *Exit*; do not restore the second round without reading it.
 
 What this is NOT licence for: a shallower round, a skipped check, an unverified finding, or merging on a head Codex has not seen. Fewer rounds is bought by making each round complete, never by making it lighter.
 
 ### And three failure modes that make a round WORTHLESS rather than merely extra
 
-Measured over the 91 loops with a ledger under `/tmp/codex-cross-review-*` (2026-08-21): **mean 7.4 rounds, median 5, longest 57**, and **62% of all 1,640 findings were raised in round 3 or later**. The long tail is not caused by hard PRs. It is caused by rounds that ran without being able to find anything:
+Measured in one project over 91 loops that kept a ledger under `/tmp/codex-cross-review-*`: **mean 7.4 rounds, median 5, longest 57**, and **62% of all 1,640 findings were raised in round 3 or later**. The long tail is not caused by hard PRs. It is caused by rounds that ran without being able to find anything:
 
 7. **The reviewer's sandbox is broken and nobody checked.** → *Setup step 8*
 8. **The same rule is patched case by case** until someone thinks to invert it. → *The third finding on one symbol*
@@ -50,11 +52,11 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
 3. `gh pr checkout <N>` — check out the branch locally.
 4. Resolve the default branch: `DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)`. Then record `BASE_SHA = git merge-base "origin/$DEFAULT_BRANCH" HEAD` so you can detect new default-branch commits during the loop.
 5. Read `CLAUDE.md` in the repo root (if present) for project-specific rules — they apply to every fix you commit.
-6. Ensure `codex` CLI is installed (`command -v codex`). If missing, stop and tell the user to install `@openai/codex`.
+6. Ensure `codex` CLI is installed (`command -v codex`). If missing, stop and tell the user to install it (`npm i -g @openai/codex`, then `codex login`) — or, under `/godmode`, hand back so it can use its Claude-subagent reviewer instead.
 7. Read the whole diff (`git diff "$BASE_SHA"...HEAD`) and **tier the PR** — see the next section. Say the tier and the reason to the user before round 1.
 8. **Prove Codex's sandbox works, before round 1.** This is the cheapest step on this page and the one whose absence has cost the most rounds:
 
-   **Two things this repo's Codex needs, both learned the hard way:**
+   **Two things Codex needs, both learned the hard way:**
 
    - **A model the CLI and the account both accept — and no model is safe to hard-code.**
      On 2026-08-21 the configured `gpt-5.6-luna` was refused by CLI v0.137.0
@@ -114,7 +116,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    `node_modules/.vite-temp`, and the run dies at Vite startup with `EPERM` — before a single
    test is collected. `--configLoader runner` does not write there and works.
 
-   This paragraph already existed, and was paid for again on 2026-09-21 (#3915): the backend
+   This paragraph already existed, and was paid for again on one PR: the backend
    command was probed and the frontend command was not, so every page-side axis came back as a
    READER's verdict for two rounds. Codex said so honestly each time, which is the only reason
    it was recoverable. Round 3's prompt carried the flag and it ran the frontend suite at once.
@@ -130,7 +132,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    **RE-SYNC `main` INTO THE BRANCH BEFORE THE ROUND, not just before the first one.** A round
    reads the checkout, so a branch whose last `main` merge predates the PRs its own text describes
    will produce findings that are TRUE of the branch and FALSE of `main` — and they read like the
-   reviewer being wrong. Measured on 2026-09-22: a documentation PR was rewritten to say three
+   reviewer being wrong. Measured in one session: a documentation PR was rewritten to say three
    defects had closed, and the round raised three MAJORs saying they had not. Both were right; the
    branch was **thirty commits** behind, having merged `main` before two of the three landed. The
    round was not wasted, but the fix was a merge rather than an edit.
@@ -142,7 +144,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    **ONE WORKING TREE, so two backgrounded rounds on DIFFERENT BRANCHES cannot overlap.** Codex
    reads the checkout, not a snapshot of the diff. Dispatching a round for PR A and then checking
    out PR B's branch — or dispatching a second round that checks out its own branch — leaves the
-   first reading whichever tree won, and it reports the fixes as unmade. Measured on 2026-09-22:
+   first reading whichever tree won, and it reports the fixes as unmade. Measured in one session:
    a round on a fix branch was dispatched while the tree sat on a docs branch, and it would have
    raised every P1 again against code that no longer had the defect; it was killed and re-run.
    The same collision silently invalidated a 1,442-file vitest run in the same session — nine
@@ -160,7 +162,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
      < /dev/null > raw.txt 2> err.txt
    ```
 
-   Both were paid for on 2026-08-21. A review round on a real PR can exceed ten minutes, and
+   Both were paid for in one session. A review round on a real PR can exceed ten minutes, and
    killed at the foreground ceiling it writes a **zero-byte transcript and posts nothing** —
    indistinguishable from a round that found nothing. Backgrounded without `< /dev/null` it is
    worse: `codex` prints *"Reading additional input from stdin..."* to stderr and **waits
@@ -282,6 +284,7 @@ Run Codex non-interactively under the **one-pass completeness contract**. The co
 
 ```bash
 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' < /dev/null \
   "Review PR #<N> at https://github.com/<owner>/<repo>/pull/<N>.
 
    ── THIS IS THE ONLY ROUND YOU ARE GUARANTEED ────────────────────────────────
@@ -370,7 +373,7 @@ codex exec --sandbox workspace-write \
        'CODEX VERDICT: CHANGES REQUESTED (head <sha>)' followed by a bulleted summary of remaining issues
      <sha> is the head commit you reviewed (at least 7 hex digits). It is required: a branch
      can move while a round runs, so the comment's time does not say which head it judged,
-     and tools reading the PR (MulmoTerminal's board) trust a verdict only when it names one.
+     and tools reading the PR (a dashboard, a merge bot) trust a verdict only when it names one.
      N findings never change that line. An LGTM with a list of N notes under it is
      the normal shape of a converged round, not a contradiction.
      Then the axis table: one row per axis above, findings or 'none'.
@@ -451,7 +454,7 @@ EOF
 
 The rule above is right and its failure mode is arithmetic. Measured on the PRs this loop has run: **371 comments on one PR, 239 on another, 217 of the first PR's being `## Codex exchange` bodies** — because a round makes several Codex calls and each was posted on its own. Then the predictable happened:
 
-> On PR #2126, **~60 comments from the loop tripped GitHub's secondary rate limit, and ALL comment creation was blocked from ~03:45Z.** Codex could not post its round-11 LGTM or its round-12 verdict; both had to be relayed from stdout by hand. A **1,033,163-byte** checkpoint transcript was going up **in 22 parts**.
+> On one PR, **~60 comments from the loop tripped GitHub's secondary rate limit, and ALL comment creation was blocked from ~03:45Z.** Codex could not post its round-11 LGTM or its round-12 verdict; both had to be relayed from stdout by hand. A **1,033,163-byte** checkpoint transcript was going up **in 22 parts**.
 
 A record that cannot be written is not a record, and a thread nobody can read is not one either — the next round's reviewer pays for the volume too. So:
 
@@ -493,6 +496,7 @@ For everything you are NOT fixing — FALSE-POSITIVE and DEFER — do not push t
 
 ```bash
 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' < /dev/null \
   "Follow-up on PR #<N>, round <k>. Do NOT re-review the PR and do NOT post anything.
 
    I am declining these findings from your review this round. For each one, say
@@ -626,11 +630,13 @@ The practical rules, in the order they cost the most:
 
 After any code change, run the project's mandated checks (derived from CLAUDE.md or conventional defaults):
 
-- `yarn format` (Prettier / similar)
-- `yarn lint`
-- `yarn typecheck`
-- `yarn build`
-- `yarn test` if unit tests exist
+- the repo's format command (Prettier or similar)
+- the repo's lint command
+- the repo's typecheck command, if it has one
+- the repo's build command
+- the repo's test command, if unit tests exist
+
+Run them through whichever package manager the repo uses (`npm run <x>` / `yarn <x>` / `pnpm <x>`, or the non-JS equivalent) — the `package.json` scripts and CI workflow say which.
 - Skip e2e in-loop by default (expensive, often env-dependent); CI will catch e2e regressions
 
 If any check fails, fix and retry before pushing. Do **not** commit a red build into the loop — it breaks the shared state between reviewers.
@@ -690,7 +696,7 @@ fi
 **Push, then call Codex in the same breath.** CI and the review answer different questions and
 share no dependency, so running them in series spends the longer of the two twice.
 
-Measured on this repo: `test (22.x)` runs **17–21 minutes** and `typecheck (22.x)` **14**, and
+Measured on one repo: `test (22.x)` runs **17–21 minutes** and `typecheck (22.x)` **14**, and
 `e2e` is only scheduled after those. A Codex round is **3–8 minutes**. Serialised, every round
 costs a CI cycle before the review even starts; in parallel the review is usually back *before*
 CI, so its findings are in hand when the checks land and the next push carries both.
@@ -705,7 +711,7 @@ CI, so its findings are in hand when the checks land and the next push carries b
   green` still holds.
 
 **The failure this prevents is not slowness, it is a finding arriving too late to be cheap.**
-On 2026-09-15, three reviews were dispatched against heads whose CI was still running. One
+In one session, three reviews were dispatched against heads whose CI was still running. One
 returned a P2 that **two prior reviewers — a Claude round and the coordinator — had both
 missed**: a guard asserting `readFileSync(...).includes(seed)`, which a rename had updated
 correctly and which was therefore satisfied **by a comment**. Codex found it by replacing the
@@ -745,7 +751,7 @@ Three things have to be true of that round, and they are what a verdict actually
 - **Both reviewers, same commit** — Codex `LGTM`, and your own evaluation of that head with no MUST-FIX left.
 - **The round was complete** — the axis table is answered line by line and `FINDINGS COMPLETE` is there.
 
-The bar used to be two consecutive clean rounds at tier C. **The user dropped it on 2026-08-15**, mid-loop on PR #1796, and the reason they gave is the argument against restoring it: that loop ran five rounds and found three real defects, of which **two were inside guard tests written during the loop itself**. The original change was read five times and drew no finding. Past the point where the diff has been read properly, an extra round mostly reviews the loop's own output — and the cheap way to stop finding bugs in review-driven code is to write less of it, not to review it once more.
+The bar used to be two consecutive clean rounds at tier C. **It was dropped mid-loop on one PR**, and the reason given then is the argument against restoring it: that loop ran five rounds and found three real defects, of which **two were inside guard tests written during the loop itself**. The original change was read five times and drew no finding. Past the point where the diff has been read properly, an extra round mostly reviews the loop's own output — and the cheap way to stop finding bugs in review-driven code is to write less of it, not to review it once more.
 
 That is a judgement about one repository's PRs, not a proof. If a project wants the second round back, it belongs in that project's `CLAUDE.md`, which overrides this file.
 
@@ -857,8 +863,8 @@ Do not ignore a failing CI just because it looks unrelated to your changes — a
 
 ## Merge (once both reviewers are OK AND CI is green)
 
-1. Confirm with the user: "Codex LGTM + my evaluation clear + all CI checks green. Ready to merge?" — and name the tier in that line, because the user is approving the tiering as much as the merge. For tier T say it plainly: "no Codex round — tier T (<the one-sentence reason>), two self-review passes clean."
-2. On user confirmation: `gh pr merge <N> --merge` (merge commit per project convention; NEVER squash unless the user overrides).
+1. Confirm with the user: "Codex LGTM + my evaluation clear + all CI checks green. Ready to merge?" — unless the loop was invoked by `/godmode`, whose invocation is the merge permission and whose gates replace this question. Name the tier in that line, because the user is approving the tiering as much as the merge. For tier T say it plainly: "no Codex round — tier T (<the one-sentence reason>), two self-review passes clean."
+2. On user confirmation: `gh pr merge <N> --merge` — a merge commit, NEVER squash and NEVER rebase, unless the user explicitly overrides.
 3. After merge: delete the local branch, confirm the mergeCommit SHA, and report the final state.
 
 ## Safety rules (always)
@@ -904,6 +910,8 @@ An `LGTM` is a claim, and its history says how much to trust it. Read the verdic
 An approval and a green tick are stamped on a **commit**, not on a PR. If anything is pushed afterwards — including a one-line doc fix — say so plainly when reporting, because the approval no longer covers what will merge.
 
 ## Reporting to the user — once, at the end
+
+Reply in the user's language.
 
 **The loop is not a conversation.** A status message per round makes an eight-round loop eight messages the user has to read and cannot act on, and each one invites the "shall I stop?" the protocol does not want. The record already exists in three durable places — the PR comments, `ledger.md`, and the per-iteration state files — so a running commentary adds nothing but turns.
 

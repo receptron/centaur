@@ -1,5 +1,5 @@
 ---
-description: Clear the untested logic out of a repository, one target at a time — survey what is untested, reach it (moving it only when it cannot be reached where it is), prove any move changed nothing, and land it with tests that go red. Use when the user says "テストを増やして", "純関数を切り出してテストを足して", "カバレッジを上げたい", "add more tests", "extract the pure functions", or asks for a campaign across a module rather than one change. Covers picking targets by what breaks rather than by what is easy, the four ways past a type that blocks the test, the verification ladder each tranche owes, and what goes in the public repo versus the issue tracker. For the hazards of any individual move use refactor-safely; for the review loop use codex-cross-review.
+description: Clear the untested logic out of a repository, one target at a time — survey what is untested, reach it (moving it only when it cannot be reached where it is), prove any move changed nothing, and land it with tests that go red. Use when the user says "add more tests", "extract the pure functions and test them", "raise the coverage", "harden this module", or asks for a campaign across a module rather than one change. Covers picking targets by what breaks rather than by what is easy, the four ways past a type that blocks the test, the verification ladder each tranche owes, and what goes in the public repo versus the issue tracker. For the hazards of any individual move use /refactor-safely; for the review loop use /codex-cross-review.
 ---
 
 # Harden the pure logic of a repository
@@ -66,13 +66,13 @@ Ask, in order:
 1. **Can a harness reach it as it stands?** Framework-scoped APIs, implicit stores and ambient
    values are usually all installable from a test. Build that harness once, keep it in
    `test/helpers/`, and every later target that touches the same framework is free.
-   → `refactor-safely` § *Reaching the code without moving it at all*
+   → `/refactor-safely` § *Reaching the code without moving it at all*
 2. **If not, can the pure part move verbatim?** Cut the text, paste it into a new file, fix the
    imports, repoint the callers. Do not re-export from the old location. **Then prove the moved
    text is byte-identical** against the pre-move version — that is the entire equivalence
    argument, and it is a two-line script.
 3. **If the rule is tangled into a loop or a callback, extract it** with a parameter type that
-   says what actually arrives, and prove it the way `refactor-safely` says to prove any lift.
+   says what actually arrives, and prove it the way `/refactor-safely` says to prove any lift.
 4. **Otherwise, a costed no.** What it would buy, what the risk is, what would have to be
    established first. File it. Move to the next target.
 
@@ -83,7 +83,7 @@ it because the test cannot express the input the code plainly handles. The tell 
 defending against a shape the type says cannot exist**.
 
 Four ways out, in preference order, with the evidence each one owes:
-→ `refactor-safely` § *A declaration narrower than reality is what blocks the test*
+→ `/refactor-safely` § *A declaration narrower than reality is what blocks the test*
 
 Correcting a declaration is usually right and usually cheap: types are erased, so nothing emitted
 changes. Prove that rather than asserting it — compile before and after and diff the emitted
@@ -128,7 +128,7 @@ Pinning the behaviour in a test is fine. *Explaining what an attacker would do w
 
 - **Tests only, no production change** → no second reviewer. This is most of a good campaign.
 - **Anything that touches production code, including a type** → cross-review, every time.
-  → `codex-cross-review`
+  → `/codex-cross-review`
 
 In a long campaign the review rounds cluster on the tranches that moved code, and they find two
 things repeatedly: **coverage gaps on paths you did not know were live**, and **non-determinism in

@@ -1,6 +1,6 @@
 ---
 name: js-worktree-setup
-description: Create a git worktree for a JavaScript/TypeScript repository that is ready to build and test in seconds, by cloning node_modules with copy-on-write instead of reinstalling or symlinking, then clean it up afterwards. Use when running several agents or branches of one repo in parallel, when the user says "worktree を作って", "parallel worktrees", or when a worktree with symlinked node_modules fails with Vite "Denied ID" / "outside of Vite serving allow list" or an EPERM on node_modules/.vite-temp.
+description: Create a git worktree for a JavaScript/TypeScript repository that is ready to build and test in seconds, by cloning node_modules with copy-on-write instead of reinstalling or symlinking, then clean it up afterwards. Use when running several agents or branches of one repo in parallel, when the user says "make a worktree", "parallel worktrees", "set up a worktree for this branch", or when a worktree with symlinked node_modules fails with Vite "Denied ID" / "outside of Vite serving allow list" or an EPERM on node_modules/.vite-temp.
 ---
 
 # A JavaScript worktree that works on the first run
@@ -8,7 +8,7 @@ description: Create a git worktree for a JavaScript/TypeScript repository that i
 Running several branches of one repository side by side means several working trees. A fresh git
 worktree has no `node_modules`, and the two quick fixes both go wrong:
 
-- **`yarn install` / `npm install` in each one** takes minutes and a full copy of disk each time.
+- **A fresh install (`npm install`, `yarn install`, `pnpm install`, `bun install`) in each one** takes minutes and a full copy of disk each time.
 - **A symlink to the main checkout's `node_modules`** breaks tools that resolve real paths:
   - Vite refuses to serve a file whose real path is outside its allowed root, so the dev server or a
     browser test fails with `Denied ID` or "outside of Vite serving allow list".
@@ -42,9 +42,13 @@ instant, uses no extra disk until a file is changed, and every path in it is rea
 
    In a monorepo with workspaces, repeat for every package that has its own `node_modules`
    (`git ls-files '*package.json'` gives the list; clone the folder beside each one that exists).
-4. **Reconcile if the branch changed dependencies.** If `git diff origin/main -- '*package.json' '*.lock' 'package-lock.json' 'pnpm-lock.yaml'`
-   in the worktree is non-empty, run the repo's frozen install there (`yarn install --frozen-lockfile`,
-   `npm ci`, `pnpm install --frozen-lockfile`). It only fetches the difference.
+4. **Reconcile if the branch changed dependencies.** If `git diff origin/main -- '*package.json' 'package-lock.json' 'yarn.lock' 'pnpm-lock.yaml' 'bun.lock' 'bun.lockb'`
+   in the worktree is non-empty, run the repo's lockfile-respecting install there, with the manager its
+   lockfile names: `npm install` (`package-lock.json`), `yarn install --frozen-lockfile` (`yarn.lock`; Yarn Berry:
+   `yarn install --immutable`), `pnpm install --frozen-lockfile` (`pnpm-lock.yaml`),
+   `bun install --frozen-lockfile` (`bun.lock` / `bun.lockb`). yarn, pnpm and bun only fetch the
+   difference. `npm ci` deletes `node_modules` first and reinstalls everything, so for npm use
+   `npm install` to reconcile the clone incrementally, and check it left `package-lock.json` unchanged.
 5. **Give it its own ports.** A dev server or a test server that binds a fixed port will collide
    with the main checkout's. Use the repo's port variable (`PORT`, `VITE_PORT`, …) with a free
    port per worktree.

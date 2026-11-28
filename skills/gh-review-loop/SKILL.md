@@ -1,5 +1,5 @@
 ---
-description: GitHub PR review-driven loop. Read whatever the GitHub-side bots (Codex via GitHub Actions, CodeRabbit, Sourcery) posted on the latest commit, evaluate each finding, apply real fixes, push, wait for the bots to re-review the new commit, repeat. There is no iteration cap — the loop runs until two consecutive clean rounds on an unchanged head, and stops early only for a decision that is genuinely the user's. A ledger comment on the PR keeps settled findings from being re-flagged, and every fifth round the whole PR is re-read to check the discussion is still aimed at the right thing. The loop can also conclude the PR should be CLOSED rather than merged. Merge once every bot signs off (Codex `LGTM`, CodeRabbit no actionable comments, Sourcery LGTM/skipped) AND CI is green AND the user confirms. Trigger shorthands the user actually types: "comments", "ci & comments", "ci失敗とcomments", "CIとコメント", "loopしてokになるまで" — all mean: infer the PR from the current branch, fetch new bot/CI feedback, triage, fix, loop until green.
+description: GitHub PR review-driven loop. Read whatever the GitHub-side bots (Codex via GitHub Actions, CodeRabbit, Sourcery) posted on the latest commit, evaluate each finding, apply real fixes, push, wait for the bots to re-review the new commit, repeat. There is no iteration cap — the loop runs until two consecutive clean rounds on an unchanged head, and stops early only for a decision that is genuinely the user's. A ledger comment on the PR keeps settled findings from being re-flagged, and every fifth round the whole PR is re-read to check the discussion is still aimed at the right thing. The loop can also conclude the PR should be CLOSED rather than merged. Merge once every bot signs off (Codex `LGTM`, CodeRabbit no actionable comments, Sourcery LGTM/skipped) AND CI is green AND the user confirms. Trigger shorthands users actually type: "comments", "ci & comments", "fix CI and comments", "address the review", "loop until it's OK" — all mean: infer the PR from the current branch, fetch new bot/CI feedback, triage, fix, loop until green.
 ---
 
 # GitHub Review Loop
@@ -14,6 +14,9 @@ or `CODEX VERDICT: CHANGES REQUESTED` line on every push. If a repo
 has neither Codex auto-review nor CodeRabbit nor Sourcery wired up,
 this skill has nothing to react to — use `codex-cross-review`
 instead.
+
+The principles behind triaging every bot (and the exceptions, such as
+which bots not to wait for) are in `~/.claude/centaur/docs/pr-bot-review.md`.
 
 ## Inputs
 
@@ -31,7 +34,8 @@ falling back to `--state merged` only if nothing is open.
    — confirm OPEN & not draft. Record `headRefOid` → `LAST_PUSHED_SHA`
    so the loop can tell when a new push has produced a fresh CI run.
 3. `gh pr checkout <N>` — local working copy.
-4. Record `LAST_KNOWN_MAIN = git rev-parse origin/main`.
+4. Resolve the default branch — `DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)`
+   (it is not always `main`) — and record `LAST_KNOWN_MAIN = git rev-parse "origin/$DEFAULT_BRANCH"`.
 5. Read repo `CLAUDE.md` if present — every fix has to honour it.
 6. Confirm `gh auth status` is logged in. If not, stop and report.
 
@@ -213,24 +217,26 @@ during Claude review, not flagged by Codex").
 ### Iteration step D — local checks
 
 After any code change, run the project's mandated checks (derived
-from `CLAUDE.md` or conventional defaults):
+from `CLAUDE.md`, the `package.json` scripts, or conventional defaults),
+through whichever package manager the repo uses (`npm run <x>` /
+`yarn <x>` / `pnpm <x>`, or the non-JS equivalent):
 
-- `yarn format` (Prettier)
-- `yarn lint`
-- `yarn typecheck`
-- `yarn build`
-- `yarn test` (skip e2e in-loop; CI catches e2e regressions)
+- the repo's format command (Prettier or similar)
+- the repo's lint command
+- the repo's typecheck command, if it has one
+- the repo's build command
+- the repo's test command (skip e2e in-loop; CI catches e2e regressions)
 
 If any check fails, fix and retry before pushing. Do not push a red
 build into the loop — it confuses the bots' review thread.
 
-### Iteration step E — sync main
+### Iteration step E — sync the default branch
 
 ```bash
-git fetch origin main
-NEW_MAIN=$(git rev-parse origin/main)
+git fetch origin "$DEFAULT_BRANCH"
+NEW_MAIN=$(git rev-parse "origin/$DEFAULT_BRANCH")
 if [ "$NEW_MAIN" != "$LAST_KNOWN_MAIN" ]; then
-  git merge origin/main --no-edit
+  git merge "origin/$DEFAULT_BRANCH" --no-edit
   # Resolve conflicts: prefer your edits in files you touched this
   # iteration, but re-apply main-side logic. Pause for the user if
   # the conflict is semantic and unclear.
@@ -345,7 +351,7 @@ behaviour the PR was never supposed to have. Round-by-round review cannot
 see this, because each round only ever looks at the delta.
 
 At iterations **5, 10, 15, …**, before step A, stop reacting and read the
-PR whole (`git diff origin/main...HEAD`), as if seeing it for the first
+PR whole (`git diff "origin/$DEFAULT_BRANCH"...HEAD`), as if seeing it for the first
 time:
 
 - Does the diff still do what the PR title and body say? If the body now
@@ -435,14 +441,17 @@ your branch's CI.
 
 ## Merge (once converged)
 
-1. If the diff touches Vue/UI files, offer `/pr-ui-test` for a
-   manual click-through before merging.
+1. If the diff touches UI files, offer a manual click-through (or the
+   repo's UI / e2e check) before merging — a green suite does not show
+   how a screen looks.
 2. Verify in chat with the user: "Codex LGTM + my evaluation clear +
-   all CI green. Ready to merge?"
-3. On confirmation: `gh pr merge <N> --merge --delete-branch`
-   (merge commit per project convention; NEVER squash unless the
-   user overrides).
-4. After merge: `git checkout main && git pull`, confirm
+   all CI green. Ready to merge?" The one exception: when this loop was
+   invoked by `/godmode`, that invocation is the user's merge
+   permission and its own gates replace this question.
+3. On confirmation: `gh pr merge <N> --merge --delete-branch` — a
+   merge commit, NEVER squash and NEVER rebase, unless the user
+   explicitly overrides.
+4. After merge: `git checkout "$DEFAULT_BRANCH" && git pull`, confirm
    `mergeCommit.oid`, report final state.
 5. If `pr-merge-tidy` skill is available and the PR linked an issue
    or introduced a plan file, suggest running it as a follow-up.
@@ -454,7 +463,7 @@ your branch's CI.
   your own review first.
 - If you disagree with a bot, SAY SO in a reply comment with
   reasoning — silent disagreement breaks the loop's signal.
-- Sync main before every push.
+- Sync the default branch before every push.
 - Never commit secrets. Never include `.env` / credential files.
 - If you find issues bots missed, attribute them honestly in the
   commit ("observed during Claude review, not flagged by Codex").
@@ -487,7 +496,7 @@ Only then is it ready for the user merge confirmation.
 
 ## Reporting to the user
 
-After every iteration, give a 3-4 line status:
+Reply in the user's language. After every iteration, give a 3-4 line status:
 
 - Iteration `<k>` (no cap — running to two consecutive clean rounds)
 - Bot signals this iteration: `Codex: LGTM/CHANGES (N)`, `CR: clean/N nits`, `Sourcery: LGTM/rate-limited`
@@ -510,7 +519,7 @@ answered the recommendation.
 ## Novelty-diff review (on request)
 
 When the user asks "review and tell me what CodeRabbit/bots missed"
-(e.g. 「code rabbitのコメントにない指摘ある？」):
+(e.g. "anything CodeRabbit didn't flag?"):
 
 1. Run an independent review of the full PR diff — don't anchor on
    the bot threads.

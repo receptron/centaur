@@ -60,17 +60,18 @@ last merge on this branch was a stale merge from days ago).
 
 ## Wait-for-CI mode (pre-merge)
 
-When the user says 「ci通ったらマージ」 ("merge once CI is green") or
+When the user says "merge once CI is green" or
 similar, the PR isn't merged yet — run this mode first:
 
 1. `gh pr checks <N> --watch` in the background; report failures as
    they appear and fix them (use `gh-review-loop` for the fix-push
    loop when bots are involved).
 2. Once all checks are green, triage any new bot comments.
-3. Confirm with the user, then `gh pr merge <N> --merge`.
+3. Confirm with the user (unless this run was started by /godmode), then
+   `gh pr merge <N> --merge` — a merge commit, never squash, never rebase.
 4. Continue with the tidy steps below.
 
-「マージ手前まで」 ("stop at merge-ready"): do steps 1-2 only, report
+"Stop at merge-ready" / "get it ready but don't merge": do steps 1-2 only, report
 merge-ready, and stop without merging.
 
 ## Steps

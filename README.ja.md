@@ -73,8 +73,6 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `/decompose-function` | 長い関数を安全に分ける |
 | `/harden-pure-logic` | 判断を純粋な関数に切り出し、両方向で網羅する |
 | `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで（Codex CLI が要る。ない場合、`/godmode` は新しく立てた Claude のサブエージェントを使う） |
-| `/codex-local-review` | PR にする前の手元の差分に、同じレビューをする |
-| `/gh-review-loop` | PR に付いたすべてのボットの指摘に対応する |
 | `/ci-parity`、`/ci-fix` | push 前に CI と同じものを走らせる。赤い CI を直す |
 | `/issue-draft` | ざっくりした案を、実装に値する issue にする |
 | `/pr-merge-tidy`、`/pr-babysit`、`/pr-quality-sweep` | merge 後の片付け、開いている PR の一掃、放置されたボットの指摘 |

@@ -64,8 +64,8 @@ When the user says "merge once CI is green" or
 similar, the PR isn't merged yet — run this mode first:
 
 1. `gh pr checks <N> --watch` in the background; report failures as
-   they appear and fix them (use `gh-review-loop` for the fix-push
-   loop when bots are involved).
+   they appear and fix them, triaging bot comments per
+   `~/.claude/centaur/docs/pr-bot-review.md`.
 2. Once all checks are green, triage any new bot comments.
 3. Confirm with the user (unless this run was started by /godmode), then
    `gh pr merge <N> --merge` — a merge commit, never squash, never rebase.

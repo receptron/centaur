@@ -11,8 +11,8 @@
 The harness lists every available skill with its description — check it before hand-rolling a multi-step task. Centaur's defaults:
 
 - Take an issue all the way to a merged PR → `/godmode issue <n>`; the same, one confirmed step at a time → `/mortal issue <n>`
-- Draft a GitHub issue → `/issue-draft`; triage every bot reviewer on a PR → `/gh-review-loop`
-- Cross-model review of a PR until it converges → `/codex-cross-review`; of a local diff before it is a PR → `/codex-local-review`
+- Draft a GitHub issue → `/issue-draft`
+- Cross-model review of a PR until it converges → `/codex-cross-review`
 - Any change claiming "this behaves the same" → `/refactor-safely`
 - Prove the tests would notice if a change's decisions were broken → `/mutation-check`
 - Run locally what CI will run, before pushing → `/ci-parity`

@@ -1,9 +1,9 @@
 # Triaging PR bot reviews
 
-Referenced from CLAUDE.md → GitHub Issues & PRs. The `/gh-review-loop` skill runs this loop: it
-reads what all the GitHub-side bots posted on the latest commit (including the inline threads that
-`gh pr view` omits), applies real fixes, pushes, and waits for re-review. These are the principles
-it enforces, and they MUST hold when triaging by hand too.
+Every skill that triages bot comments (`/godmode`, `/pr-babysit` and others) follows this. Read what every
+GitHub-side bot posted on the latest commit — including the inline threads `gh pr view` omits
+(`gh api repos/<owner>/<repo>/pulls/<N>/comments`) — apply real fixes, push, and read again. These
+are the principles that triage MUST follow.
 
 Triage **every** bot reviewer, not just the first one — CodeRabbit (`coderabbitai[bot]`), Sourcery
 (`sourcery-ai[bot]`), Codex, plus project-specific reviewers like Socket Security.

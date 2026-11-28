@@ -11,7 +11,7 @@ When asked to fix a bug or implement a feature:
 7. MUST include the implementation approach and key decisions in the PR description — information discussed in chat MUST be persisted as files or PR comments, NEVER left only in chat
 
 - **One feature, one set of invariants, one PR.** Changes that are right or wrong *together* belong together; anything that could be merged or reverted on its own belongs apart. When the reviewer is another model this matters more than line count. Before opening, ask which parts could be **reverted on their own**; every answer is a PR that should have been separate → `~/.claude/centaur/docs/pr-contract.md`
-- After pushing, MUST triage **every** bot reviewer, not just the first. Use `/gh-review-loop` → `~/.claude/centaur/docs/pr-bot-review.md`
+- After pushing, MUST triage **every** bot reviewer, not just the first. Principles → `~/.claude/centaur/docs/pr-bot-review.md`
 - A PR addressing only PART of an issue MUST NOT use `Closes #N` — GitHub ignores the prose around the keyword
 
 ## Working one backlog issue in parallel

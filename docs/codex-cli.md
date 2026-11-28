@@ -1,7 +1,6 @@
 # Running the Codex CLI from an agent
 
-Every skill that calls `codex exec` (`/codex-cross-review`, `/codex-local-review`, and `/godmode`
-through them) shares these rules. Each one was learned from a run that hung, returned nothing, or
+Every skill that calls `codex exec` (`/codex-cross-review`, and `/godmode` through it) shares these rules. Each one was learned from a run that hung, returned nothing, or
 returned something that looked like a clean review and was not.
 
 The dangerous failures are the SILENT ones. An empty answer reads as "no findings". A reviewer that

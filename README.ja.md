@@ -1,0 +1,84 @@
+# Centaur（ケンタウロス）
+
+**速く、しかも正確にソフトウェアを作る。人間と Claude と Codex が一つのチームとして。**
+
+チェスで「ケンタウロス」とは、人間と AI が組んで指す形のことです。どちらが一人で指すより強くなります。
+Centaur は、それをソフトウェア開発に持ち込む Claude Code のプラグインです。次の 3 つから成ります。
+
+- **規則**: エージェントに、言葉で説明させるのではなく、作業の正しさを証明させる。
+- **スキル**: 証明のやり方を手順にしたもの。
+- **一つのコマンド**: issue を merge まで運ぶ。
+
+```text
+/godmode issue 124             # issue を読み、質問は一度だけ。あとは実装 → 証明 → PR → レビュー → merge
+/godmode pr 88                 # 開いている PR を、指摘への回答と CI の合格まで運ぶ
+/godmode "ログイン画面を直して"   # 依頼から issue を作り、そのまま運ぶ
+/mortal issue 124              # 同じ流れを、段階ごとにあなたの了承を取りながら
+```
+
+## 神だけど、慎重
+
+速さは止まらないことから生まれます。正確さは関門から生まれ、`/godmode` はそれを飛ばしません。
+
+- **「同じ動き」は、走らせて示す。言葉で言い張らない。** 古いコードを写して、新しいコードの横で、作った入力に対して走らせる（`/refactor-safely`）。
+- **判断はすべて一度壊す。** 条件を反転し、呼び出しを外して、テストが赤くなることを確かめる（`/mutation-check`）。
+- **レビューの指摘には証拠が要る。** 二つ目のモデルが PR をレビューする（`/codex-cross-review`）。merge を止められるのは、証拠のある指摘だけ。証拠とは、走らせた結果、何が間違っているかの証明、破っている規則の引用のどれか。
+- **merge するその commit で、CI が全部合格している。** merge commit で取り込み、強制 push はしない。
+- **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。
+
+## 入れ方
+
+```text
+/plugin marketplace add receptron/centaur
+/plugin install centaur@centaur
+/centaur:setup
+```
+
+`/centaur:setup` は、使う規則を選ばせてから、選んだものを `~/.claude/rules/` に写します。Claude Code は毎回ここを読み込みます。
+
+- **選び直す**: もう一度 `/centaur:setup` を実行する。
+- **外す**: `/centaur:setup remove` を実行する。
+- **あなた自身の `CLAUDE.md`**: どの操作でも触りません。
+
+| 規則 | エージェントに求めること |
+|---|---|
+| `core` | 「直った」の前に証拠。両方を走らせる、外部の正本と比べる、直す前に再現する |
+| `git` | 最新の土台から機能ブランチを切る、merge commit、強制 push しない、`git add .` しない |
+| `issues-prs` | issue → 計画 → PR、レビューする人が動ける PR 本文、すべてのボットの指摘に対応 |
+| `testing` | 外部 API はモック、テストしやすい設計、CI を 10 分以内に |
+| `code-style` | 短い関数、中身を語る名前、コメントは「なぜ」だけ |
+| `learning` | 繰り返された指摘を、検査・規則・スキルに変える |
+| `docs-maintenance` | README と文書をコードと一緒に直す |
+| `typescript`、`vue` | 言語と枠組みの規則 |
+| `package-manager` | npm・yarn・pnpm・bun から選ぶ |
+| `japanese-prose` | 日本語の文の途中に英単語を混ぜない |
+
+**任意**: [Codex CLI](https://github.com/openai/codex) を入れると（`npm i -g @openai/codex`）、二つのモデルでのレビューの往復が使えます。入れない場合、`/godmode` は新しい Claude のサブエージェントにレビューさせます。
+
+## スキル
+
+| スキル | すること |
+|---|---|
+| `/godmode`、`/mortal` | issue や PR を最後まで運ぶ（止まらずに／一歩ずつ） |
+| `/refactor-safely` | 新旧を並べて走らせ、リファクタで挙動が変わっていないことを証明する |
+| `/mutation-check` | 判断を壊したら、テストが気づくことを証明する |
+| `/decompose-function` | 長い関数を安全に分ける |
+| `/harden-pure-logic` | 判断を純粋な関数に切り出し、両方向で網羅する |
+| `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで |
+| `/codex-local-review` | PR にする前の手元の差分に、同じレビューをする |
+| `/gh-review-loop` | PR に付いたすべてのボットの指摘に対応する |
+| `/ci-parity`、`/ci-fix` | push 前に CI と同じものを走らせる。赤い CI を直す |
+| `/issue-draft` | ざっくりした案を、実装に値する issue にする |
+| `/pr-merge-tidy`、`/pr-babysit`、`/pr-quality-sweep` | merge 後の片付け、開いている PR の一掃、放置されたボットの指摘 |
+| `/dep-upgrade-safe` | 破壊的変更を調べたうえで依存を上げる |
+| `/js-worktree-setup` | 数秒でビルドとテストができる JS/TS の作業ツリー |
+
+## どこから来たか
+
+ここにある規則とスキルは、どれも実際のリポジトリで何かが壊れたあとに書かれました。[`docs/`](docs/) の文書には、その実例を残しています。
+
+- 緑に見えて、実は壊れていたリファクタ。
+- 30 往復続いたレビュー。
+- ほかの環境では全部通ったのに、Windows でだけ落ちたパス。
+
+[English](README.md) · ライセンス: MIT

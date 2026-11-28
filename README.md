@@ -1,0 +1,85 @@
+# Centaur
+
+**Build software fast AND correct — a human, Claude and Codex playing as one team.**
+
+In chess, a *centaur* is a human and an engine playing together, and it beats either one alone.
+Centaur is a Claude Code plugin that brings that to software: rules that make the agent prove its
+work instead of arguing it, skills that encode how to do the proving, and one command that takes an
+issue all the way to a merged PR.
+
+```text
+/godmode issue 124            # read the issue, ask once, then implement → prove → PR → review → merge
+/godmode pr 88                # drive an open PR to mergeable: every finding answered, CI green
+/godmode "fix the login page" # turn a request into an issue, then drive it
+/mortal issue 124             # the same flow, stopping for your yes before every step
+```
+
+## God, but careful
+
+Speed comes from not stopping. Correctness comes from the gates, and `/godmode` never skips them:
+
+- **"Behaves the same" is run, never argued.** The old code is copied into a harness and run beside
+  the new code over generated inputs (`/refactor-safely`).
+- **Every decision is broken once.** Invert the condition, drop the call, and a test has to go red
+  (`/mutation-check`).
+- **Review findings carry evidence.** A second model reviews the PR (`/codex-cross-review`). A
+  finding holds the merge only with a run, a static proof of what is wrong, or a quoted rule it
+  breaks.
+- **CI is green on the exact commit that merges.** Merges use a merge commit. Nothing is
+  force-pushed.
+- **It stops for what only you can decide**: how something looks, anything irreversible, auth and
+  secrets.
+
+## Install
+
+```text
+/plugin marketplace add receptron/centaur
+/plugin install centaur@centaur
+/centaur:setup
+```
+
+`/centaur:setup` asks which rule modules you want, then copies them into `~/.claude/rules/`, where
+Claude Code loads them every session. Run it again to change the selection, or use
+`/centaur:setup remove` to take them away. Your own `CLAUDE.md` is never touched.
+
+| module | what it asks of the agent |
+|---|---|
+| `core` | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing |
+| `git` | feature branches from an up-to-date base, merge commits, no force push, no `git add .` |
+| `issues-prs` | issue → plan → PR, a PR body a reviewer can act on, triage every bot |
+| `testing` | mock external APIs, design for testability, CI under ten minutes |
+| `code-style` | short functions, names that say what they hold, comments only for WHY |
+| `learning` | turn a repeated correction into a check, a rule or a skill |
+| `docs-maintenance` | README and docs move with the code |
+| `typescript`, `vue` | language and framework rules |
+| `package-manager` | npm, yarn, pnpm or bun — you pick |
+| `japanese-prose` | for Japanese readers: no English words dropped mid-sentence |
+
+**Optional:** install the [Codex CLI](https://github.com/openai/codex) (`npm i -g @openai/codex`) for
+the two-model review loop. Without it, `/godmode` reviews with a fresh Claude subagent instead.
+
+## Skills
+
+| skill | what it does |
+|---|---|
+| `/godmode`, `/mortal` | take an issue or PR all the way, either without stopping or one step at a time |
+| `/refactor-safely` | prove a refactor preserves behaviour by running old and new side by side |
+| `/mutation-check` | prove the tests notice when a decision is broken |
+| `/decompose-function` | split a long function safely |
+| `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
+| `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges |
+| `/codex-local-review` | the same review on a local diff, before it is a PR |
+| `/gh-review-loop` | triage every bot reviewer on a PR |
+| `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |
+| `/issue-draft` | turn a rough idea into an issue worth implementing |
+| `/pr-merge-tidy`, `/pr-babysit`, `/pr-quality-sweep` | after-merge chores, sweeping open PRs to done, unanswered bot comments |
+| `/dep-upgrade-safe` | upgrade a dependency with its breaking changes researched |
+| `/js-worktree-setup` | a JS/TS worktree that builds and tests in seconds |
+
+## Where it comes from
+
+Every rule and skill here was written after something went wrong on a real repository. The depth
+docs under [`docs/`](docs/) keep the cases: the refactor that looked green and was not, the review
+loop that ran for thirty rounds, the Windows path that passed everywhere else.
+
+[日本語](README.ja.md) · License: MIT

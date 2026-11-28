@@ -5,7 +5,7 @@
 In chess, a *centaur* is a human and an engine playing together, and it beats either one alone.
 Centaur is a Claude Code plugin that brings that to software: rules that make the agent prove its
 work instead of arguing it, skills that encode how to do the proving, and one command that takes an
-issue all the way to a merged PR.
+issue all the way to a merged PR whenever every gate holds — and stops for what only you can decide.
 
 ```text
 /godmode issue 124            # read the issue, ask once, then implement → prove → PR → review → merge
@@ -22,7 +22,8 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
   the new code over generated inputs (`/refactor-safely`).
 - **Every decision is broken once.** Invert the condition, drop the call, and a test has to go red
   (`/mutation-check`).
-- **Review findings carry evidence.** A second model reviews the PR (`/codex-cross-review`). A
+- **Review findings carry evidence.** A second reviewer checks the PR (`/codex-cross-review`) — Codex when
+  it is installed, otherwise a fresh Claude subagent. A
   finding holds the merge only with a run, a static proof of what is wrong, or a quoted rule it
   breaks.
 - **CI is green on the exact PR head that merges**, and the review round that passed was on that same
@@ -47,7 +48,7 @@ Claude Code loads them every session. Run it again to change the selection, or u
 | `core` | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing |
 | `git` | feature branches from an up-to-date base, merge commits, no force push, no `git add .` |
 | `issues-prs` | issue → plan → PR, a PR body a reviewer can act on, triage every bot |
-| `testing` | mock external APIs, design for testability, CI under ten minutes |
+| `testing` | mock external APIs, design for testability, aim for CI under ten minutes |
 | `code-style` | short functions, names that say what they hold, comments only for WHY |
 | `learning` | turn a repeated correction into a check, a rule or a skill |
 | `docs-maintenance` | README and docs move with the code |
@@ -62,12 +63,12 @@ the two-model review loop. Without it, `/godmode` reviews with a fresh Claude su
 
 | skill | what it does |
 |---|---|
-| `/godmode`, `/mortal` | take an issue or PR all the way, either without stopping or one step at a time |
+| `/godmode`, `/mortal` | take an issue or PR to a merge — `/godmode` stops only for what you must decide, `/mortal` at every step |
 | `/refactor-safely` | prove a refactor preserves behaviour by running old and new side by side |
 | `/mutation-check` | prove the tests notice when a decision is broken |
 | `/decompose-function` | split a long function safely |
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
-| `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges |
+| `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |
 | `/codex-local-review` | the same review on a local diff, before it is a PR |
 | `/gh-review-loop` | triage every bot reviewer on a PR |
 | `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |
@@ -82,4 +83,4 @@ Every rule and skill here was written after something went wrong on a real repos
 docs under [`docs/`](docs/) keep the cases: the refactor that looked green and was not, the review
 loop that ran for thirty rounds, the Windows path that passed everywhere else.
 
-[日本語](README.ja.md) · License: MIT
+Documentation: https://receptron.github.io/centaur/ · [日本語](README.ja.md) · License: MIT

@@ -1,0 +1,65 @@
+---
+title: /godmode and /mortal
+description: How Centaur takes an issue all the way to a merged PR — and when it stops.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+`/godmode` is full-auto: for an issue you are asked once, up front (an open PR needs no questions), and
+it runs on to a merged PR whenever every gate holds
+— stopping only for the cases in [When it stops and asks](#when-it-stops-and-asks). `/mortal` runs the
+same flow but waits for your yes before every phase, commit, push and merge.
+
+| you type | what happens |
+|---|---|
+| `/godmode issue 124` | the full flow below |
+| `/godmode pr 88` | review loop, bot comments and CI on an existing PR, then the merge phase |
+| `/godmode "fix the login page"` | drafts an issue from the request, shows it with the questions, then the full flow |
+
+## The phases
+
+<Steps>
+
+1. **Understand.** Read the issue and the repository's instructions. Reproduce the bug, or trace a
+   real call chain to it. If it cannot be reproduced, that is the result, and it stops. Then widen
+   the view: which other call sites decide the same thing.
+2. **Ask everything, once.** Every question whose answer changes what gets built is asked in a
+   single batch, with a recommended option. After that, no more stops except the ones below.
+3. **Branch and plan.** A feature branch from an up-to-date default branch, and a plan file in
+   `plans/`.
+4. **Implement.** The decision the issue is about goes into a pure function with tests in both
+   directions.
+5. **Prove it.** Format, lint, build, typecheck and the full suite. Every decision is broken once
+   to show a test notices. Any "behaves the same" claim goes through `/refactor-safely`. The app is
+   run when the change sits on a path every request passes through.
+6. **Open the PR.** Summary, Items to Confirm (anything only a human can settle is marked
+   `[human]`), the user's prompt, and what was verified.
+7. **Review and CI.** The review loop — with Codex when installed, otherwise a fresh Claude subagent —
+   runs to one clean round on an unchanged head.
+   Every other bot comment is answered, and CI is green.
+8. **Merge** — only here, and only when, for one commit:
+   - the last review round on it is clean;
+   - every required check is green on it;
+   - every bot comment is answered;
+   - no `[human]` item is open.
+
+   The head is re-read right before merging, and the merge is pinned with `--match-head-commit`,
+   so a push in between is refused.
+9. **After the merge.** A comment on the issue, the branch deleted, the plan filed away.
+
+</Steps>
+
+## When it stops and asks
+
+- `[human]` items at merge time: how a UI looks, a real device or account, a product choice
+  nobody settled, anything irreversible, auth, permissions, secrets or billing.
+- The bug's claim does not hold.
+- The review concludes the PR should be split, redirected or closed.
+- CI stays red for a reason outside the change.
+- A conflict whose resolution is a judgement call.
+
+<Aside type="caution" title="What /godmode is permission for">
+Invoking `/godmode` is your permission to branch, commit, push, open the PR and merge it **when
+every gate holds**. It is not permission for anything in the list above. Merges are always merge
+commits: never squash, never rebase, never force-push.
+</Aside>

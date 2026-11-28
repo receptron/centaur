@@ -7,7 +7,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 
 - **規則**: エージェントに、言葉で説明させるのではなく、作業の正しさを証明させる。
 - **スキル**: 証明のやり方を手順にしたもの。
-- **一つのコマンド**: issue を merge まで運ぶ。
+- **一つのコマンド**: 関門をすべて満たせば、issue を merge まで運ぶ。あなたにしか決められないことでは止まる。
 
 ```text
 /godmode issue 124             # issue を読み、質問は一度だけ。あとは実装 → 証明 → PR → レビュー → merge
@@ -22,7 +22,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 
 - **「同じ動き」は、走らせて示す。言葉で言い張らない。** 古いコードを写して、新しいコードの横で、作った入力に対して走らせる（`/refactor-safely`）。
 - **判断はすべて一度壊す。** 条件を反転し、呼び出しを外して、テストが赤くなることを確かめる（`/mutation-check`）。
-- **レビューの指摘には証拠が要る。** 二つ目のモデルが PR をレビューする（`/codex-cross-review`）。merge を止められるのは、証拠のある指摘だけ。証拠とは、走らせた結果、何が間違っているかの証明、破っている規則の引用のどれか。
+- **レビューの指摘には証拠が要る。** 二人目のレビュー役が PR を確かめる（`/codex-cross-review`）。Codex を入れていれば Codex、入れていなければ新しく立てた Claude のサブエージェント。merge を止められるのは、証拠のある指摘だけ。証拠とは、走らせた結果、何が間違っているかの証明、破っている規則の引用のどれか。
 - **merge する PR の最新の commit で、CI が全部合格している。** 通ったレビューの回も、その同じ commit に対するもの。その間に何かが push されたら、merge は拒まれる。merge commit で取り込み、強制 push はしない。
 - **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。
 
@@ -45,7 +45,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `core` | 「直った」の前に証拠。両方を走らせる、外部の正本と比べる、直す前に再現する |
 | `git` | 最新の土台から機能ブランチを切る、merge commit、強制 push しない、`git add .` しない |
 | `issues-prs` | issue → 計画 → PR、レビューする人が動ける PR 本文、すべてのボットの指摘に対応 |
-| `testing` | 外部 API はモック、テストしやすい設計、CI を 10 分以内に |
+| `testing` | 外部 API はモック、テストしやすい設計、CI は 10 分以内を目指す |
 | `code-style` | 短い関数、中身を語る名前、コメントは「なぜ」だけ |
 | `learning` | 繰り返された指摘を、検査・規則・スキルに変える |
 | `docs-maintenance` | README と文書をコードと一緒に直す |
@@ -59,12 +59,12 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 
 | スキル | すること |
 |---|---|
-| `/godmode`、`/mortal` | issue や PR を最後まで運ぶ（止まらずに／一歩ずつ） |
+| `/godmode`、`/mortal` | issue や PR を取り込みまで運ぶ。`/godmode` はあなたが決めることでだけ止まり、`/mortal` は一歩ごとに止まる |
 | `/refactor-safely` | 新旧を並べて走らせ、リファクタで挙動が変わっていないことを証明する |
 | `/mutation-check` | 判断を壊したら、テストが気づくことを証明する |
 | `/decompose-function` | 長い関数を安全に分ける |
 | `/harden-pure-logic` | 判断を純粋な関数に切り出し、両方向で網羅する |
-| `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで |
+| `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで（Codex CLI が要る。ない場合、`/godmode` は新しく立てた Claude のサブエージェントを使う） |
 | `/codex-local-review` | PR にする前の手元の差分に、同じレビューをする |
 | `/gh-review-loop` | PR に付いたすべてのボットの指摘に対応する |
 | `/ci-parity`、`/ci-fix` | push 前に CI と同じものを走らせる。赤い CI を直す |
@@ -81,4 +81,4 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 - 30 往復続いたレビュー。
 - ほかの環境では全部通ったのに、Windows でだけ落ちたパス。
 
-[English](README.md) · ライセンス: MIT
+文書サイト: https://receptron.github.io/centaur/ja/ · [English](README.md) · ライセンス: MIT

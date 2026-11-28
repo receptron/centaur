@@ -1,0 +1,71 @@
+---
+title: Why it works
+description: The principles behind Centaur's rules and skills.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+An AI agent is fast. What it is not, left alone, is **accountable**. It reports "done" because the
+code looks right to it, and the review that follows is a second opinion from the same kind of
+reasoning. Centaur replaces "looks right" with things that were **run**.
+
+## 1. Evidence before "done"
+
+A claim is not a result. "This refactor behaves the same", "this bug is fixed" and "this test
+covers it" are all claims until something executes and shows them.
+
+- **Behaviour preservation is run, never argued.** The old code is copied verbatim into a harness
+  and run beside the new code over *generated* inputs, and the whole results are compared.
+  Unit tests on the new code pin what you meant; the risk is what you changed without noticing.
+  (`/refactor-safely`)
+- **A test is only as good as the mistake it catches.** Each decision in a change is broken once:
+  invert the condition, drop the call. A test has to go red, or the change gets one.
+  (`/mutation-check`)
+
+## 2. An external ground truth
+
+Two things you produced agreeing proves only that they share your assumptions. Verify against an
+authority that already knows the answer: the terminal's own screen, the server's own log, the real
+file on disk. One real incident: a rendering fix was checked by comparing "render with the fix"
+against "render without it". Both diverged from the real screen, and the fix shipped broken. One
+`capture-pane` would have shown it.
+
+## 3. Establish the bug is real before fixing it
+
+A report from a user, a bot, a failing test or your own reading is a **claim**. Reproduce it, or
+trace one concrete call chain from a real entry point to the line. A fix for a case that cannot
+happen costs a real review and hides the real defect.
+
+## 4. Review findings carry evidence
+
+In `/godmode`, a second reviewer checks the PR — Codex when it is installed, otherwise a fresh Claude subagent that
+did not write the code. A finding holds the merge only with evidence:
+
+- a **run** — the command and what it printed;
+- a **static proof** — the entry point, the caller, AND what is wrong at the line (reaching the line
+  is not enough);
+- a **quoted rule or claim** beside the line that contradicts it.
+
+A finding without evidence is a note. "This could break if…" costs the author a whole round.
+
+## 5. Rounds are the cost
+
+A fix pushed in response to round N is reviewed for the first time in round N+1. So ten findings
+arriving one per round cost eleven rounds, and the same ten together cost two. The review loop
+(`/codex-cross-review`) is built around that arithmetic:
+
+- every finding in one round;
+- every site of the same mistake;
+- disagreements settled inside the round;
+- one push per round.
+
+<Aside>
+These are not opinions about style. Each rule was written after a specific failure on a real
+repository, and the depth docs that ship with Centaur keep those cases.
+</Aside>
+
+## 6. Prefer what runs over what is read
+
+When the same correction comes up twice, enforce it with the strongest thing that works: the
+structure itself, a type, a lint rule, a test — and only last a line of prose. A rule in a long
+instruction file is read, sometimes. A check runs every time.

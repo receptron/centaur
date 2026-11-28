@@ -1,0 +1,44 @@
+---
+title: FAQ
+description: Common questions about Centaur.
+---
+
+## Do I need Codex?
+
+No. With the [Codex CLI](https://github.com/openai/codex) installed, the review loop is two different
+models, Claude and Codex, checking each other. Without it, `/godmode` uses a fresh Claude subagent
+as the reviewer — never the agent that wrote the code. Two models catch more, because they do not
+share blind spots.
+
+## Will it merge things on its own?
+
+Only under `/godmode`, and only when every gate holds on one commit: a clean review round, green
+CI, every bot comment answered, and nothing marked `[human]`. The merge is pinned to that commit,
+so a later push is refused. `/mortal` asks before every step; the other skills ask at the points
+each one documents — none of them merges without your yes.
+
+## Will it overwrite my CLAUDE.md?
+
+No. Setup writes only `~/.claude/rules/centaur-<module>.md` and `~/.claude/centaur/`. It never
+touches a file it did not write, and it asks before replacing one you edited.
+
+## My `~/.claude` is a symlink into a dotfiles repo.
+
+That is supported. Setup resolves where files really land and names that location in the plan
+before you approve it.
+
+## The plugin updated, but the rules did not change.
+
+Copied rules do not update by themselves. Run `/centaur:setup update`. It shows what will change and
+keeps your module selection.
+
+## Does it only work for TypeScript?
+
+The rules and the method are language-neutral. Some examples and the `typescript`, `vue` and
+`js-worktree-setup` pieces are specific to the JavaScript world, and you can leave those modules
+off. The package manager is your choice.
+
+## Why "Centaur"?
+
+In chess, a centaur is a human and an engine playing as one team, and it beats either of them alone.
+Here the team is you, Claude and Codex.

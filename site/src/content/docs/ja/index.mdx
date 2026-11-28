@@ -1,0 +1,57 @@
+---
+title: Centaur
+description: 速く、しかも正しくソフトウェアを作る。人間と Claude と Codex が一つのチームとして動く。
+template: splash
+hero:
+  tagline: 速く、しかも正しくソフトウェアを作る。人間と Claude と Codex が一つのチームとして動く。
+  actions:
+    - text: はじめる
+      link: /centaur/ja/getting-started/
+      icon: right-arrow
+    - text: GitHub で見る
+      link: https://github.com/receptron/centaur
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+チェスでいう**ケンタウロス**とは、人間とエンジンが一つのチームとして指すことで、どちらが単独で指すよりも強い。
+Centaur（ケンタウロス）は、それをソフトウェア開発に持ち込む Claude Code のプラグインだ。
+エージェントに自分の仕事を言い張らせず**証明**させる規則、その証明のやり方を書き込んだスキル、
+そして関門をすべて満たせば issue から PR の取り込みまで一気に進め、あなたにしか決められないことでは止まる、一つのコマンドを備えている。
+
+```text
+/godmode issue 124            # issue を読み、質問は一度だけ。あとは実装 → 証明 → PR → レビュー → 取り込み
+/godmode pr 88                # 開いている PR を、指摘への回答と CI の合格まで運ぶ
+/godmode "fix the login page" # 依頼から issue を作り、そのまま運ぶ
+/mortal issue 124             # 同じ流れを、段階ごとにあなたの了承を取りながら
+```
+
+## 神だけど、慎重
+
+<CardGrid>
+	<Card title="両方を動かす。言い張らない" icon="approve-check">
+		「挙動は同じ」は、古いコードと新しいコードを生成した入力で並べて動かして証明する。
+	</Card>
+	<Card title="判断を一つずつ壊してみる" icon="warning">
+		条件を反転し、呼び出しを外す。テストが赤くならなければ、テストを足す。
+	</Card>
+	<Card title="指摘には証拠を付ける" icon="magnifier">
+		PR は二人目のレビュー役が確かめる。Codex を入れていれば Codex、入れていなければ新しく立てた Claude のサブエージェントだ。取り込みを止められるのは、実行結果、静的な証明、引用した規則のいずれかを伴う指摘だけ。
+	</Card>
+	<Card title="確かめたコミットを取り込む" icon="random">
+		CI とレビューは同じ一つのコミットで通す。その間に何かプッシュされていれば、取り込みは拒否される。
+	</Card>
+</CardGrid>
+
+## 3行で入れる
+
+```text
+/plugin marketplace add receptron/centaur
+/plugin install centaur@centaur
+/centaur:setup
+```
+
+ここにある規則とスキルはどれも、実際のリポジトリで何かがうまくいかなかった後に書かれたものだ。
+[なぜ効くのか →](/centaur/ja/why/)

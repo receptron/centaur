@@ -1,0 +1,60 @@
+---
+title: Centaur
+description: Build software fast AND correct — a human, Claude and Codex playing as one team.
+template: splash
+hero:
+  tagline: Build software fast AND correct — a human, Claude and Codex playing as one team.
+  actions:
+    - text: Get started
+      link: /centaur/getting-started/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/receptron/centaur
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+In chess, a **centaur** is a human and an engine playing as one team, and it beats either of them
+alone. Centaur is a Claude Code plugin that brings that to software. It has rules that make the
+agent **prove** its work instead of arguing it, skills that encode how to do the proving, and one
+command that takes an issue all the way to a merged PR whenever every gate holds — and stops for what
+only you can decide.
+
+```text
+/godmode issue 124            # read the issue, ask once, then implement → prove → PR → review → merge
+/godmode pr 88                # drive an open PR to mergeable: every finding answered, CI green
+/godmode "fix the login page" # turn a request into an issue, then drive it
+/mortal issue 124             # the same flow, stopping for your yes before every step
+```
+
+## God, but careful
+
+<CardGrid>
+	<Card title="Run both, never argue" icon="approve-check">
+		"Behaves the same" is proved by running the old code beside the new over generated inputs.
+	</Card>
+	<Card title="Break every decision once" icon="warning">
+		Invert the condition, drop the call — a test has to go red, or the change gets one.
+	</Card>
+	<Card title="Findings carry evidence" icon="magnifier">
+		A second reviewer checks the PR — Codex when it is installed, otherwise a fresh Claude subagent.
+		Only a finding with a run, a static proof or a quoted rule
+		blocks the merge.
+	</Card>
+	<Card title="Merge the head you checked" icon="random">
+		CI and review pass on one commit, and the merge is refused if anything was pushed in between.
+	</Card>
+</CardGrid>
+
+## Install in three lines
+
+```text
+/plugin marketplace add receptron/centaur
+/plugin install centaur@centaur
+/centaur:setup
+```
+
+Every rule and skill here was written after something went wrong on a real repository.
+[Why it works →](/centaur/why/)

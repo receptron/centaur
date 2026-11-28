@@ -1,0 +1,80 @@
+---
+title: はじめ方
+description: Centaur を入れ、規則を選び、最初の issue を動かす。
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Steps>
+
+1. **マーケットプレイスを追加し、プラグインを入れる。** Claude Code で次を実行する。
+
+   ```text
+   /plugin marketplace add receptron/centaur
+   /plugin install centaur@centaur
+   ```
+
+2. **規則を選ぶ。** `/centaur:setup` を実行し、使いたいモジュールを選ぶ。選んだものは
+   `~/.claude/rules/` にコピーされ、Claude Code が毎回のセッションで読み込む。自分の `CLAUDE.md`
+   には一切触れない。各モジュールがエージェントに何を求めるかは [規則](/centaur/ja/rules/) を参照。
+
+3. **新しいセッションを始める**（または `/clear`）。これで規則が読み込まれる。
+
+4. **任意: Codex CLI を入れる。** 二つのモデルで回すレビューに使う。
+
+   ```sh
+   npm i -g @openai/codex
+   codex login
+   ```
+
+   入れなければ、`/godmode` は新しく起こした Claude のサブエージェントにレビューさせる。コードを書いた
+   エージェント自身にレビューさせることはない。
+
+5. **最初は一段ずつ試す。**
+
+   ```text
+   /mortal issue 12
+   ```
+
+   `/mortal` は流れ全体を動かすが、各段階、コミット、プッシュ、取り込みの前に必ずあなたの了承を待つ。
+   信頼できるようになったら、任せて走らせる。
+
+   ```text
+   /godmode issue 12
+   ```
+
+</Steps>
+
+## 必要なもの
+
+- プラグインに対応した Claude Code。
+- 認証済みの GitHub CLI（`gh`）。issue と PR の流れに使う。
+- GitHub 上のリポジトリ。規則はどこでも使えるが、issue と PR のスキルは GitHub を前提にしている。
+
+<Aside type="tip" title="スキルの名前">
+Centaur のスキルは `/centaur:<name>` という名前になる。他のプラグインやスキルがその名前を使っていなければ、
+素の `/<name>`（たとえば `/godmode`）でも動く。
+</Aside>
+
+## 最新に保つ
+
+<Tabs>
+	<TabItem label="プラグインを更新する">
+		```text
+		/plugin marketplace update centaur
+		```
+	</TabItem>
+	<TabItem label="規則を更新する">
+		```text
+		/centaur:setup update
+		```
+		コピーされた規則は、プラグインが更新されても勝手には変わらない。これを実行すると新しい版から
+		規則を作り直す。何が変わるかは先に表示される。
+	</TabItem>
+	<TabItem label="規則を外す">
+		```text
+		/centaur:setup remove
+		```
+		一覧を見せたうえで、`setup` が書いたファイルだけを正確に消す。消す前にすべてバックアップを取る。
+	</TabItem>
+</Tabs>

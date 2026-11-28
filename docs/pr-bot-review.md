@@ -50,6 +50,8 @@ Triage **every** bot reviewer, not just the first one — CodeRabbit (`coderabbi
   changed, so lint / build / typecheck / tests have nothing to say that reading the diff did not.
   "Docs-only" means the diff touches **only** `docs/`, `*.md`, or images — anything under `src/` /
   `server/` / `common/` / `test/`, or `package.json`, or a workflow, is NOT docs-only however small.
+  Neither is Markdown an agent reads as instructions — `CLAUDE.md`, `AGENTS.md`, rule files, any
+  `SKILL.md` (in this plugin: everything under `rules/` and `skills/`): changing it changes behaviour.
 - A bot comment that lands anyway and is **actually correct** SHOULD still be fixed — merging fast is
   not a reason to knowingly ship a false statement. Fix it, push, merge; do not re-wait.
 - These two cases override "wait until every bot signs off and CI is green". Everywhere else the loop

@@ -20,6 +20,15 @@ for anything in **When to stop**.
 The user's rules (`~/.claude/CLAUDE.md`, `~/.claude/rules/`, the repo's `CLAUDE.md`) apply throughout
 and win over anything here. Reply in the user's language.
 
+## Requirements
+
+- **Required:** Claude Code with this plugin; the GitHub CLI `gh`, logged in (`gh auth status`), on a
+  GitHub repository you can push to. Without `gh` the issue and PR flow cannot run: say so and stop.
+- **Recommended:** the Codex CLI (`npm i -g @openai/codex`, then `codex login`). With it the review is
+  a second, different model; without it a fresh Claude subagent reviews — independent of the author,
+  but sharing the model's blind spots. Say which one this run uses at the start of Phase 7.
+- Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`.
+
 ## Route the argument
 
 | argument | what happens |

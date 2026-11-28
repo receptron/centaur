@@ -20,7 +20,7 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 3. **新しいセッションを始める**（または `/clear`）。これで規則が読み込まれる。
 
-4. **任意: Codex CLI を入れる。** 二つのモデルで回すレビューに使う。
+4. **推奨: Codex CLI を入れる。** 二つのモデルで回すレビューに使う。
 
    ```sh
    npm i -g @openai/codex
@@ -28,7 +28,9 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
    ```
 
    入れなければ、`/godmode` は新しく起こした Claude のサブエージェントにレビューさせる。コードを書いた
-   エージェント自身にレビューさせることはない。
+   エージェント自身にレビューさせることはないが、モデルは同じになる。エージェントから `codex` を動かすときの
+   落とし穴（応答が返ってこない、何も返さずに終わる）は
+   [`docs/codex-cli.md`](https://github.com/receptron/centaur/blob/main/docs/codex-cli.md) にまとめてある。
 
 5. **最初は一段ずつ試す。**
 
@@ -47,9 +49,13 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 必要なもの
 
-- プラグインに対応した Claude Code。
-- 認証済みの GitHub CLI（`gh`）。issue と PR の流れに使う。
-- GitHub 上のリポジトリ。規則はどこでも使えるが、issue と PR のスキルは GitHub を前提にしている。
+| | 何 | 何のため |
+|---|---|---|
+| **必須** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)（Claude のアカウント。契約か API） | Centaur は Claude Code のプラグインで、作業するのは Claude |
+| **必須** | [GitHub CLI](https://cli.github.com/) の `gh`（ログイン済み）と、プッシュできる GitHub のリポジトリ | issue → PR → 取り込みの流れ |
+| **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント） | 二人目の、*別の*モデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
+
+規則はどのリポジトリでも使える。issue と PR のスキルは GitHub を前提にしている。
 
 <Aside type="tip" title="スキルの名前">
 Centaur のスキルは `/centaur:<name>` という名前になる。他のプラグインやスキルがその名前を使っていなければ、

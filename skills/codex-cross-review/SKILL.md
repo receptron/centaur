@@ -6,7 +6,12 @@ description: Dual-reviewer loop on a GitHub PR, tuned to converge in as FEW roun
 
 Two-reviewer convergence loop. Codex raises findings; you (Claude Code) evaluate them with full context, apply real fixes, and request a follow-up review. Both reviewers must sign off before merge.
 
-**Requires:** the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
+**Requires:** Claude Code with this plugin, the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
+
+**Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`** — the call shape that does not hang
+(`< /dev/null`, `timeout`, background runs, `err.txt`, the sandbox network flag) and the ways a call
+returns nothing (outside a trusted git directory, a refused model, deletions refused by policy). The
+sections below repeat the parts this loop depends on most.
 
 ## Rounds are the cost — everything below exists to spend fewer of them
 

@@ -31,6 +31,14 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 - **It stops for what only you can decide**: how something looks, anything irreversible, auth and
   secrets.
 
+## What you need
+
+| | what | why |
+|---|---|---|
+| **required** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), with a Claude account (subscription or API) | Centaur is a Claude Code plugin; Claude does the work |
+| **required** | the [GitHub CLI](https://cli.github.com/) `gh`, logged in, and a GitHub repository you can push to | the issue → PR → merge flow |
+| **recommended** | the [Codex CLI](https://github.com/openai/codex), with a ChatGPT or OpenAI account | a second, *different* model reviews every change. Without it a fresh Claude subagent reviews instead — independent of the author, but sharing Claude's blind spots |
+
 ## Install
 
 ```text
@@ -56,8 +64,10 @@ Claude Code loads them every session. Run it again to change the selection, or u
 | `package-manager` | npm, yarn, pnpm or bun — you pick |
 | `japanese-prose` | for Japanese readers: no English words dropped mid-sentence |
 
-**Optional:** install the [Codex CLI](https://github.com/openai/codex) (`npm i -g @openai/codex`) for
-the two-model review loop. Without it, `/godmode` reviews with a fresh Claude subagent instead.
+**Recommended:** install the [Codex CLI](https://github.com/openai/codex) (`npm i -g @openai/codex`,
+then `codex login`) for the two-model review loop. Without it, `/godmode` reviews with a fresh Claude
+subagent instead. The traps of running `codex` from an agent — calls that hang or return nothing — are
+collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 
 ## Skills
 

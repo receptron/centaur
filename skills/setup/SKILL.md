@@ -37,12 +37,15 @@ Hash with `shasum -a 256` (macOS) or `sha256sum` (Linux).
 
 ## 0. Read the argument
 
-- `status` (or no argument and `installed.json` exists): for each owned file, say whether it is
-  unchanged since install (hash), and whether it matches what this plugin version would write now —
-  render the source first (the package-manager substitution below, with the recorded manager), then
-  compare. Report edited and stale files separately, and stop.
+- `status`: for each owned file, say whether it is unchanged since install (hash), and whether it
+  matches what this plugin version would write now — render the source first (the package-manager
+  substitution below, with the recorded manager), then compare. Report edited and stale files
+  separately, and stop.
 - `remove`: go to **Remove**.
-- `install`, `update`, or no argument: continue. `update` keeps the recorded modules and manager.
+- `update`: keep the recorded modules and manager, and continue at step 2.
+- `install`, or no argument: continue at step 1. When `installed.json` exists, show the `status`
+  report first, then ask with the recorded selection preselected — this is how a user changes which
+  modules are loaded.
 
 ## 1. Ask which modules
 

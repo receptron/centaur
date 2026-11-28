@@ -6,7 +6,7 @@ description: Local Codex review of a diff BEFORE it becomes a PR — no GitHub r
 
 A pre-PR second opinion. Codex reviews the local diff read-only; you evaluate its findings with full context. Nothing is pushed, nothing is posted to GitHub.
 
-**Requires:** Claude Code with this plugin, GNU `timeout` (on macOS `brew install coreutils`), and the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`). No GitHub access is needed.
+**Requires:** Claude Code with this plugin, GNU `timeout` (on macOS `brew install coreutils`; the examples below write `timeout` — where only `gtimeout` exists, run that name instead), and the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`). No GitHub access is needed.
 
 **Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`**: close stdin (`< /dev/null`), wrap the call in `timeout`, keep stderr in a file and read it when the answer is empty, and know the silent failures — outside a trusted git directory codex refuses unless given `--skip-git-repo-check`, and a model the account refuses leaves stdout empty.
 

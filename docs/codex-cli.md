@@ -22,7 +22,8 @@ an exit code or a line you can read.
 ## The call shape that does not hang
 
 ```bash
-timeout 2400 codex exec --sandbox workspace-write \
+TIMEOUT=$(command -v timeout || command -v gtimeout)   # GNU coreutils; see "Set up once"
+"$TIMEOUT" 2400 codex exec --sandbox workspace-write \
   -c 'sandbox_workspace_write.network_access=true' \
   "$(cat prompt.txt)" < /dev/null > raw.txt 2> err.txt
 echo "exit=$?"
@@ -33,7 +34,7 @@ Every part is there for a reason:
 | part | without it |
 |---|---|
 | `< /dev/null` | When stdin is not a terminal (any agent tool call), codex prints `Reading additional input from stdin...` to stderr and **waits forever**. It was once seen at 0% CPU for hours, and `\| tail` on the output hid the line. |
-| `timeout <seconds>` | A hang never ends, and nothing tells you. With it, a hang becomes an exit code. |
+| `"$TIMEOUT" <seconds>` | A hang never ends, and nothing tells you. With it, a hang becomes an exit code. |
 | run in the background when long | A real review round can run past ten minutes. Killed at a tool's foreground time limit, it leaves a **zero-byte** transcript, which looks exactly like a round that found nothing. Use the agent's own background mode (in Claude Code, the Bash tool's `run_in_background`, which notifies you on exit) — not a trailing `&` nothing waits for. |
 | `> raw.txt 2> err.txt` | stdout is written at the END, so an empty `raw.txt` mid-run says nothing. Hangs, refusals and model errors show up in `err.txt`. Read it whenever a call is silent for longer than it should be. |
 | `-c 'sandbox_workspace_write.network_access=true'` | `--sandbox workspace-write` alone has NO network. Measured: the test runner exits 1, socket bind exits 1, `curl` to GitHub returns 000, and `gh` cannot connect. The review still ends with a verdict — about code it could not run, and one it cannot post. |

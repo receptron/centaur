@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.2 — 2026-11-29
+
+Two skills removed; the bot-review loop now lives in one doc.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+/centaur:setup update
+```
+
+Run the second command even if you changed nothing: the installed `centaur-core.md` and `centaur-issues-prs.md` still name the removed skills until it refreshes them.
+
+### Removed
+
+- **`/gh-review-loop`** and **`/codex-local-review`** (#10).
+  - PR review is `/codex-cross-review`.
+  - Bot comments are triaged by the loop in `docs/pr-bot-review.md`, which `/godmode`, `/pr-babysit`, `/pr-merge-tidy` and `/dep-upgrade-safe` now point at.
+
+### Changed
+
+- **`docs/pr-bot-review.md` states the loop** the removed skill ran (#10): wait for the reviews of the head you pushed, read top-level comments, inline threads and review bodies before fixing anything, leave late comments to the next pass, and count a bot that did not review as missing, not clean.
+- **"Docs-only" excludes Markdown an agent follows** (#10): `CLAUDE.md`, `AGENTS.md`, rule files, `SKILL.md`, and any doc a rule or skill sends the agent to. A PR changing those waits for CI and review like code.
+
 ## 0.1.1 — 2026-11-28
 
 Documentation for what Centaur needs, and how it calls Codex safely. No behaviour change in the rules.

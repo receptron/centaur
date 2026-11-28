@@ -1,7 +1,7 @@
 {
   "name": "centaur",
   "displayName": "Centaur",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build software fast AND correct with AI agents: evidence-first rules, a two-model review loop, and /godmode to take an issue all the way to a merged PR.",
   "author": { "name": "receptron", "url": "https://github.com/receptron" },
   "homepage": "https://receptron.github.io/centaur/",

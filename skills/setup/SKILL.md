@@ -28,7 +28,9 @@ Setup only ever touches what it wrote itself, and it knows what it wrote from a 
 
 - **Owned** means: the path is in `files` AND its current sha256 still equals the recorded one.
 - A path in `files` whose hash differs was **edited by the user**: never overwrite or delete it
-  silently — show the diff and ask (keep theirs, take Centaur's, or leave it unmanaged).
+  silently — show the diff and ask (keep theirs, take Centaur's, or leave it unmanaged). "Take
+  Centaur's" backs the user's version up first, exactly like an owned file (step 3), so their bytes
+  are always recoverable.
 - A `centaur-*.md` in `~/.claude/rules/`, or a file under `~/.claude/centaur/docs/`, that is NOT in
   `files` is the user's, whatever its name: never overwrite or delete it. If installing would need
   that path, stop and ask.
@@ -114,7 +116,7 @@ setup owns**, then get the yes (plan mode's approval, or ask explicitly). Then:
    is there, and `grep -r '{{' <staging>` finds nothing. Compute each file's sha256. On any failure,
    delete the staging directory and stop — nothing outside it has changed.
 3. **Snapshot the pre-run state** in `~/.claude/centaur/backups/<UTC timestamp>/`: a copy of every
-   owned file you will replace or remove (relative paths kept), the current `installed.json` if any,
+   owned or user-edited file you will replace or remove (relative paths kept), the current `installed.json` if any,
    and `created.txt` — the list of every destination that does NOT exist yet and will be created
    (on a first install, that is every destination).
 4. **Swap in**: copy each staged file to its destination (`~/.claude/rules/…`,

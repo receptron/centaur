@@ -3,7 +3,7 @@
 When asked to fix a bug or implement a feature:
 
 1. MUST discuss and clarify requirements with the user
-2. MUST create a GitHub issue once scope is clear — **before** the work, not after it is written. Duplicate check, reachability, observed-vs-inferred, regression archaeology, thresholds → `~/.claude/centaur/docs/issue-filing.md`, or use `/issue-draft`
+2. MUST record the agreed scope in the project's tracker once it is clear — **before** the work, not after it is written. Where the repository uses GitHub issues, that is an issue, created after the user has seen the draft; where it uses another tracker, or none, or the user says not to, ask where the scope should live instead (a plan file is the fallback). Duplicate check, reachability, observed-vs-inferred, regression archaeology, thresholds → `~/.claude/centaur/docs/issue-filing.md`, or use `/issue-draft`
 3. MUST create a plan file under the repo's `plans/` directory (`plans/fix-xxx.md`, `plans/feat-xxx.md`), committed to the repo
 4. MUST implement based on the plan
 5. The PR description MUST open with **Summary** and **Items to Confirm / Review** — what changed, and what the author specifically wants a human to check (risky decisions, assumptions, unverified behaviour). AI-generated code makes this mandatory, not optional

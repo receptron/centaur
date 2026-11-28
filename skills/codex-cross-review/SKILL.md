@@ -159,7 +159,10 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    each its own git worktree. And never `git checkout` while a round or a suite is running.
 
    **A `codex exec` that takes longer than the harness's per-call ceiling must run in the
-   background** — and every backgrounded call needs `< /dev/null` and a `timeout`:
+   background** — through the harness's own background mode (in Claude Code: the Bash tool with
+   `run_in_background: true`, which notifies you when it exits), never a trailing `&` that nothing
+   waits on. The command itself is the one below, and every backgrounded call needs `< /dev/null`
+   and a `timeout`:
 
    ```bash
    timeout 2400 codex exec --sandbox workspace-write \

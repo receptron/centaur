@@ -39,7 +39,7 @@ Decide explicitly and tell the user what you're reviewing:
 `--sandbox read-only` is mandatory: this is a review, Codex must not edit files.
 
 ```bash
-codex exec --sandbox read-only "Review ONLY the uncommitted change in this repo. Run \`git diff <paths>\` to see it, and read the surrounding code for context. Do NOT modify any files.
+timeout 1200 codex exec --sandbox read-only "Review ONLY the uncommitted change in this repo. Run \`git diff <paths>\` to see it, and read the surrounding code for context. Do NOT modify any files.
 
 Context: <what the change is for, and WHY — Codex cannot infer intent from the diff>
 
@@ -48,10 +48,10 @@ Evaluate strictly:
 2. <specific question 2>
 ...
 
-End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list." </dev/null
+End with a line 'CODEX VERDICT: LGTM' or 'CODEX VERDICT: CHANGES REQUESTED' + bullet list." </dev/null > review.txt 2> review-err.txt
 ```
 
-`</dev/null` is required: run from a tool call, `codex exec` otherwise prints `Reading additional input from stdin...` and waits forever with no verdict.
+`</dev/null` is required: run from a tool call, `codex exec` otherwise prints `Reading additional input from stdin...` and waits forever with no verdict. The `timeout` turns any other hang into an exit code; when `review.txt` is empty, read `review-err.txt` first — a refused model, an untrusted directory and a hang all show up there, never in stdout.
 
 Three things make or break this call:
 

@@ -83,8 +83,8 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
    EVERY call in the loop, not just the pre-flight.
 
    ```bash
-   codex exec --sandbox workspace-write \
-     -c 'sandbox_workspace_write.network_access=true' \
+   timeout 600 codex exec --sandbox workspace-write \
+     -c 'sandbox_workspace_write.network_access=true' < /dev/null > probe.txt 2> probe-err.txt \
      "Do not review anything. Run these and report each command's EXIT CODE verbatim:
         1. <EVERY suite the review will lean on — ONE LINE EACH, see below>
         2. <the repo's typecheck command>
@@ -288,8 +288,8 @@ Two rows always go in FULL, because they are the ones a compaction turns back in
 Run Codex non-interactively under the **one-pass completeness contract**. The contract is the round-reducing device: a reviewer that may hold findings back turns one round into as many rounds as it has findings, and no amount of care on your side can recover that.
 
 ```bash
-codex exec --sandbox workspace-write \
-  -c 'sandbox_workspace_write.network_access=true' < /dev/null \
+timeout 2400 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' < /dev/null > raw-<k>.txt 2> err-<k>.txt \
   "Review PR #<N> at https://github.com/<owner>/<repo>/pull/<N>.
 
    ── THIS IS THE ONLY ROUND YOU ARE GUARANTEED ────────────────────────────────
@@ -500,8 +500,8 @@ Apply MUST-FIX + VALID-NIT in this iteration, **all of them, in one batch** — 
 For everything you are NOT fixing — FALSE-POSITIVE and DEFER — do not push the rebuttal and wait for the next verdict. **That costs a round per disagreement, and it is the second-largest source of round inflation after trickled findings.** Put the rebuttals in front of Codex now, before you push, in one call:
 
 ```bash
-codex exec --sandbox workspace-write \
-  -c 'sandbox_workspace_write.network_access=true' < /dev/null \
+timeout 900 codex exec --sandbox workspace-write \
+  -c 'sandbox_workspace_write.network_access=true' < /dev/null > cbis-<k>.txt 2> cbis-err-<k>.txt \
   "Follow-up on PR #<N>, round <k>. Do NOT re-review the PR and do NOT post anything.
 
    I am declining these findings from your review this round. For each one, say

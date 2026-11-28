@@ -42,7 +42,9 @@ Hash with `shasum -a 256` (macOS) or `sha256sum` (Linux).
   substitution below, with the recorded manager), then compare. Report edited and stale files
   separately, and stop.
 - `remove`: go to **Remove**.
-- `update`: keep the recorded modules and manager, and continue at step 2.
+- `update`: keep the recorded modules and manager, and continue at step 2. Without a readable
+  `installed.json` there is nothing recorded to keep: say Centaur is not installed, offer `install`,
+  and stop.
 - `install`, or no argument: continue at step 1. When `installed.json` exists, show the `status`
   report first, then ask with the recorded selection preselected — this is how a user changes which
   modules are loaded.
@@ -119,8 +121,10 @@ Verify by hashing every destination file against the new `files` map. Then tell 
    is gone). Show both lists; for edited files, ask whether to delete them too. Get the yes.
 3. Back up everything that will be deleted to `~/.claude/centaur/backups/<UTC timestamp>/`, with the
    manifest.
-4. Delete exactly those paths — never a glob, never a directory tree. Then remove
-   `~/.claude/centaur/docs/` and `~/.claude/centaur/` only if they are now EMPTY apart from
-   `backups/`, and delete `installed.json`.
+4. Delete exactly those paths — never a glob, never a directory tree. If any deletion fails, restore
+   every already-deleted file from the step-3 backup, keep `installed.json` as it was, and report the
+   failure — the installation stays whole. Only after every deletion succeeded, delete
+   `installed.json`, then remove `~/.claude/centaur/docs/` and `~/.claude/centaur/` only if they are
+   now EMPTY apart from `backups/`.
 
 Never touch a file that is not in `files`, and never the user's own `CLAUDE.md`.

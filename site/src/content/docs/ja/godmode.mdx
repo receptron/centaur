@@ -5,8 +5,9 @@ description: Centaur が issue を取り込み済みの PR まで進める流れ
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-`/godmode` は全自動だ。質問は一度だけで、戻ってくると PR が取り込まれている。`/mortal` は同じ流れを動かすが、
-各段階、コミット、push、取り込みの前に必ずあなたの了承を待つ。
+`/godmode` は全自動だ。質問は一度だけで、関門をすべて満たせば PR の取り込みまで進む。止まるのは
+[止まって聞く場面](#止まって聞く場面)に挙げたときだけだ。`/mortal` は同じ流れを動かすが、
+各段階、コミット、プッシュ、取り込みの前に必ずあなたの了承を待つ。
 
 | 入力するもの | 起きること |
 |---|---|
@@ -39,7 +40,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
    - 未解決の `[human]` 項目がない。
 
    取り込む直前に先頭のコミットを読み直し、`--match-head-commit` で取り込みを固定する。
-   その間に push があれば拒否される。
+   その間にプッシュがあれば拒否される。
 9. **取り込んだ後。** issue にコメントし、ブランチを消し、計画ファイルを片付ける。
 
 </Steps>
@@ -54,7 +55,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 - 解消のしかたに判断が要る衝突。
 
 <Aside type="caution" title="/godmode が許可すること">
-`/godmode` を呼ぶことは、ブランチを切り、コミットし、push し、PR を開き、**すべての関門が成り立つときに**
+`/godmode` を呼ぶことは、ブランチを切り、コミットし、プッシュし、PR を開き、**すべての関門が成り立つときに**
 取り込むことへの許可だ。上の一覧にあることへの許可ではない。取り込みは常に merge commit で行う。
-squash も rebase も強制 push も決してしない。
+squash も rebase も強制プッシュも決してしない。
 </Aside>

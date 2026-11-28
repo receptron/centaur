@@ -5,7 +5,8 @@ description: How Centaur takes an issue all the way to a merged PR — and when 
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-`/godmode` is full-auto: you are asked once, then you come back to a merged PR. `/mortal` runs the
+`/godmode` is full-auto: you are asked once, and it runs on to a merged PR whenever every gate holds
+— stopping only for the cases in [When it stops and asks](#when-it-stops-and-asks). `/mortal` runs the
 same flow but waits for your yes before every phase, commit, push and merge.
 
 | you type | what happens |

@@ -88,13 +88,16 @@ setup owns**, then get the yes (plan mode's approval, or ask explicitly). Then:
 2. **Verify the staging copy before touching anything real**: every chosen module is there, every doc
    is there, and `grep -r '{{' <staging>` finds nothing. Compute each file's sha256. On any failure,
    delete the staging directory and stop — nothing outside it has changed.
-3. **Back up** every owned file you will replace or remove to
-   `~/.claude/centaur/backups/<UTC timestamp>/`, keeping relative paths, plus the current
-   `installed.json`.
+3. **Snapshot the pre-run state** in `~/.claude/centaur/backups/<UTC timestamp>/`: a copy of every
+   owned file you will replace or remove (relative paths kept), the current `installed.json` if any,
+   and `created.txt` — the list of every destination that does NOT exist yet and will be created
+   (on a first install, that is every destination).
 4. **Swap in**: copy each staged file to its destination (`~/.claude/rules/…`,
-   `~/.claude/centaur/docs/…`), and delete owned files that are no longer chosen. If any step
-   fails, restore every file from the backup of step 3, restore the old `installed.json`, and report
-   the failure — the previous installation is what remains.
+   `~/.claude/centaur/docs/…`), and delete owned files that are no longer chosen. If any step fails,
+   roll back from the snapshot: delete every path listed in `created.txt` that now exists, restore
+   every backed-up file, restore the old `installed.json` (or delete the new one when there was
+   none), and report the failure — the pre-run state is what remains, on a first install as much
+   as on an update.
 5. **Write `installed.json` last**, with the new `files` map (absolute destination path → sha256 of
    the staged copy). Delete the staging directory.
 

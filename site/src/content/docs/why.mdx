@@ -38,7 +38,8 @@ happen costs a real review and hides the real defect.
 
 ## 4. Review findings carry evidence
 
-A second model reviews every PR. A finding holds the merge only with evidence:
+A second reviewer checks every PR — Codex when it is installed, otherwise a fresh Claude subagent that
+did not write the code. A finding holds the merge only with evidence:
 
 - a **run** — the command and what it printed;
 - a **static proof** — the entry point, the caller, AND what is wrong at the line (reaching the line

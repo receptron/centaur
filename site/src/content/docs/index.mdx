@@ -19,7 +19,8 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 In chess, a **centaur** is a human and an engine playing as one team, and it beats either of them
 alone. Centaur is a Claude Code plugin that brings that to software. It has rules that make the
 agent **prove** its work instead of arguing it, skills that encode how to do the proving, and one
-command that takes an issue all the way to a merged PR.
+command that takes an issue all the way to a merged PR whenever every gate holds — and stops for what
+only you can decide.
 
 ```text
 /godmode issue 124            # read the issue, ask once, then implement → prove → PR → review → merge
@@ -38,7 +39,8 @@ command that takes an issue all the way to a merged PR.
 		Invert the condition, drop the call — a test has to go red, or the change gets one.
 	</Card>
 	<Card title="Findings carry evidence" icon="magnifier">
-		A second model reviews the PR. Only a finding with a run, a static proof or a quoted rule
+		A second reviewer checks the PR — Codex when it is installed, otherwise a fresh Claude subagent.
+		Only a finding with a run, a static proof or a quoted rule
 		blocks the merge.
 	</Card>
 	<Card title="Merge the head you checked" icon="random">

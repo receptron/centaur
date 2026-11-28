@@ -33,7 +33,8 @@ same flow but waits for your yes before every phase, commit, push and merge.
    run when the change sits on a path every request passes through.
 6. **Open the PR.** Summary, Items to Confirm (anything only a human can settle is marked
    `[human]`), the user's prompt, and what was verified.
-7. **Review and CI.** The cross-model review loop runs to one clean round on an unchanged head.
+7. **Review and CI.** The review loop — with Codex when installed, otherwise a fresh Claude subagent —
+   runs to one clean round on an unchanged head.
    Every other bot comment is answered, and CI is green.
 8. **Merge** — only here, and only when, for one commit:
    - the last review round on it is clean;

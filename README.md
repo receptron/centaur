@@ -5,7 +5,7 @@
 In chess, a *centaur* is a human and an engine playing together, and it beats either one alone.
 Centaur is a Claude Code plugin that brings that to software: rules that make the agent prove its
 work instead of arguing it, skills that encode how to do the proving, and one command that takes an
-issue all the way to a merged PR.
+issue all the way to a merged PR whenever every gate holds — and stops for what only you can decide.
 
 ```text
 /godmode issue 124            # read the issue, ask once, then implement → prove → PR → review → merge
@@ -22,7 +22,8 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
   the new code over generated inputs (`/refactor-safely`).
 - **Every decision is broken once.** Invert the condition, drop the call, and a test has to go red
   (`/mutation-check`).
-- **Review findings carry evidence.** A second model reviews the PR (`/codex-cross-review`). A
+- **Review findings carry evidence.** A second reviewer checks the PR (`/codex-cross-review`) — Codex when
+  it is installed, otherwise a fresh Claude subagent. A
   finding holds the merge only with a run, a static proof of what is wrong, or a quoted rule it
   breaks.
 - **CI is green on the exact PR head that merges**, and the review round that passed was on that same

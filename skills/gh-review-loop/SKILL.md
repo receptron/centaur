@@ -444,14 +444,16 @@ your branch's CI.
 1. If the diff touches UI files, offer a manual click-through (or the
    repo's UI / e2e check) before merging — a green suite does not show
    how a screen looks.
-2. Verify in chat with the user: "Codex LGTM + my evaluation clear +
-   all CI green. Ready to merge?" The one exception: when this loop was
-   invoked by `/godmode`, that invocation is the user's merge
-   permission and its own gates replace this question.
-3. On confirmation: `gh pr merge <N> --merge --delete-branch` — a
+2. **Invoked by `/godmode`? Do not merge** — report "review loop
+   complete on <sha>" and return; `/godmode`'s Phase 8 merges after
+   checking its own gates.
+3. Otherwise verify in chat with the user: "Codex LGTM + my evaluation
+   clear + all CI green. Ready to merge?"
+4. On confirmation: `gh pr merge <N> --merge --delete-branch
+   --match-head-commit <the sha that was reviewed and checked>` — a
    merge commit, NEVER squash and NEVER rebase, unless the user
    explicitly overrides.
-4. After merge: `git checkout "$DEFAULT_BRANCH" && git pull`, confirm
+5. After merge: `git checkout "$DEFAULT_BRANCH" && git pull`, confirm
    `mergeCommit.oid`, report final state.
 5. If `pr-merge-tidy` skill is available and the PR linked an issue
    or introduced a plan file, suggest running it as a follow-up.

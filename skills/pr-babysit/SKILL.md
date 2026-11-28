@@ -15,8 +15,8 @@ Iterate over every open PR in the repo until the queue is empty.
    - Read ALL bot reviewers' comments (CodeRabbit, Sourcery, Codex) —
      triage per `~/.claude/centaur/docs/pr-bot-review.md` (or /gh-review-loop); fix or reply
    - Conflicts? merge the base branch INTO the PR branch (never rebase)
-   - Green + triaged → confirm with the user (unless this run was started by
-     /godmode), then `gh pr merge <n> --merge` (merge commit; never squash, never rebase). Close linked issues that the merge resolves.
+   - Green + triaged → confirm with the user, then
+     `gh pr merge <n> --merge --match-head-commit <the sha you checked>` (merge commit; never squash, never rebase). Close linked issues that the merge resolves.
 3. **After each merge**: `git checkout <default> && git pull`, then update
    remaining PR branches that now conflict (merge default in, never rebase).
 4. **Loop** to the next PR until the queue is empty.
@@ -24,8 +24,7 @@ Iterate over every open PR in the repo until the queue is empty.
 
 ## Rules
 
-- One PR at a time; never batch-merge without per-PR confirmation (a /godmode
-  run carries that go-ahead itself).
+- One PR at a time; never batch-merge without per-PR confirmation.
 - A PR that needs human product judgment (design questions, unclear intent):
   mark "blocked — needs user", summarize the open question, move on.
 - If asked to also release afterward ("merge them, then publish a release"),

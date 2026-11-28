@@ -55,6 +55,11 @@ any ancestor is a symlink, put the resolved directory in the plan ("rules will b
 /path/to/dotfiles/rules/ via the ~/.claude/rules symlink"). The yes covers those real locations;
 if the user did not expect them, stop.
 
+**Trust boundary, stated plainly:** `installed.json` lives in the user's own `~/.claude`, so it is
+trusted as written by their account — setup cannot tell a manifest it wrote from one the user wrote
+by hand. That is why nothing is deleted on the manifest's word alone: `remove` always shows the
+exact list and waits for the yes, and every file it deletes is backed up first.
+
 Hash with `shasum -a 256` (macOS) or `sha256sum` (Linux).
 
 ## 0. Read the argument

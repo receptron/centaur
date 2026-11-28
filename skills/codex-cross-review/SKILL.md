@@ -863,8 +863,9 @@ Do not ignore a failing CI just because it looks unrelated to your changes — a
 
 ## Merge (once both reviewers are OK AND CI is green)
 
-1. Confirm with the user: "Codex LGTM + my evaluation clear + all CI checks green. Ready to merge?" — unless the loop was invoked by `/godmode`, whose invocation is the merge permission and whose gates replace this question. Name the tier in that line, because the user is approving the tiering as much as the merge. For tier T say it plainly: "no Codex round — tier T (<the one-sentence reason>), two self-review passes clean."
-2. On user confirmation: `gh pr merge <N> --merge` — a merge commit, NEVER squash and NEVER rebase, unless the user explicitly overrides.
+0. **Invoked by `/godmode`? Do not merge.** Report "review loop complete on <sha>" with the verdict and the ledger, and return: `/godmode`'s Phase 8 merges, after checking its own gates (every bot comment answered, no `[human]` item) that this loop does not.
+1. Confirm with the user: "Codex LGTM + my evaluation clear + all CI checks green. Ready to merge?" Name the tier in that line, because the user is approving the tiering as much as the merge. For tier T say it plainly: "no Codex round — tier T (<the one-sentence reason>), two self-review passes clean."
+2. On user confirmation: `gh pr merge <N> --merge --match-head-commit <the sha that was reviewed and checked>` — a merge commit, NEVER squash and NEVER rebase, unless the user explicitly overrides.
 3. After merge: delete the local branch, confirm the mergeCommit SHA, and report the final state.
 
 ## Safety rules (always)

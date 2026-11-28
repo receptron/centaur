@@ -26,7 +26,7 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
   finding holds the merge only with a run, a static proof of what is wrong, or a quoted rule it
   breaks.
 - **CI is green on the exact PR head that merges**, and the review round that passed was on that same
-  head. Merges use a merge commit. Nothing is force-pushed.
+  head — the merge is refused if anything is pushed in between. Merges use a merge commit. Nothing is force-pushed.
 - **It stops for what only you can decide**: how something looks, anything irreversible, auth and
   secrets.
 

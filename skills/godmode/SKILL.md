@@ -132,12 +132,18 @@ Push, open the PR, and comment its link on the issue.
 
 ## Phase 8 — Merge
 
-Merge with `gh pr merge <PR> --merge` (never squash, never rebase) only when ALL hold:
+Only this phase merges — the review loops of Phase 7 return without merging when `/godmode` runs
+them. Merge only when ALL hold for one sha, the one you reviewed:
 
-- the last review round on the current head is clean;
-- every required check is green on that head;
+- the last review round on that sha is clean;
+- every required check is green on that sha;
 - every bot comment is answered;
 - no Item to Confirm is marked `[human]`.
+
+Immediately before merging, read the PR again (`gh pr view <PR> --json headRefOid,statusCheckRollup`)
+and stop if its head is no longer that sha. Then merge with
+`gh pr merge <PR> --merge --match-head-commit <sha>` (never squash, never rebase): GitHub refuses the
+merge if anything was pushed in between.
 
 Confirm with `gh pr view <PR> --json state,mergedAt` — a merge is never reported from the command's
 exit alone.

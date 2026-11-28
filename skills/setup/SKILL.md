@@ -46,6 +46,13 @@ Two more checks, before every command (status, install, update, remove) acts on 
 Write each destination by copying to a temporary file in the SAME directory and then `mv -f` onto
 the destination: a rename replaces the directory entry, never the target of a link.
 
+**Show where files really land.** `~/.claude/rules`, `~/.claude/centaur` or `docs` may legitimately
+be symlinks — many people keep `~/.claude` in a dotfiles repository — so they are not refused. But
+before install, update or remove acts, resolve each destination's real parent (`realpath`) and, when
+any ancestor is a symlink, put the resolved directory in the plan ("rules will be written to
+/path/to/dotfiles/rules/ via the ~/.claude/rules symlink"). The yes covers those real locations;
+if the user did not expect them, stop.
+
 Hash with `shasum -a 256` (macOS) or `sha256sum` (Linux).
 
 ## 0. Read the argument

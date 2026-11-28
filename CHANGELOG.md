@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.1 — 2026-11-28
+
+Documentation for what Centaur needs, and how it calls Codex safely. No behaviour change in the rules.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+/centaur:setup update
+```
+
+The second command installs the new `docs/codex-cli.md` into `~/.claude/centaur/docs/`.
+
+### Changed
+
+- **Requirements stated up front** in the README, the docs site and `/godmode` (#6).
+  - Required: Claude Code and the GitHub CLI `gh`, logged in. `/godmode` now says so and stops when `gh` cannot run the issue and PR flow.
+  - Recommended: the Codex CLI, plus GNU `timeout` (`brew install coreutils` on macOS, where it may be `gtimeout`). Without Codex, the review falls back to a fresh Claude subagent.
+- **New doc, `docs/codex-cli.md`**: the Codex CLI traps in one place (#6, #7).
+  - The call shape that does not hang: `< /dev/null`, a timeout, background runs for long reviews, stdout and stderr to separate files, network enabled in the sandbox.
+  - What returns nothing or the wrong thing: outside a git repository, a refused model, deletes blocked by policy, one review per working tree, a missing posted verdict.
+- **Every `codex exec` example** in `codex-cross-review` and `codex-local-review` now uses that call shape, and `/godmode` points every call at the doc (#7).
+
 ## 0.1.0 — 2026-11-28
 
 The first release: the evidence-first workflow, packaged as a Claude Code plugin.

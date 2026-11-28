@@ -1,0 +1,14 @@
+{
+  "name": "centaur",
+  "owner": { "name": "receptron", "url": "https://github.com/receptron" },
+  "description": "Centaur: a human, Claude and Codex building software as one team.",
+  "plugins": [
+    {
+      "name": "centaur",
+      "source": ".",
+      "description": "Evidence-first rules, a two-model review loop, and /godmode.",
+      "category": "development",
+      "tags": ["workflow", "review", "testing", "refactoring"]
+    }
+  ]
+}

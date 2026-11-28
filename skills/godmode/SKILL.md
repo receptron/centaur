@@ -1,0 +1,170 @@
+---
+name: godmode
+description: Centaur's full-auto mode. `/godmode issue 124` takes a GitHub issue all the way to a merged PR — read it, ask every open question in ONE batch up front, then plan, implement, prove, open the PR, run the cross-model review loop and CI, and merge only when every gate holds. `/godmode pr 88` drives an existing PR to mergeable (every review finding answered, CI green). `/godmode "fix the login screen"` turns a request into an issue first, then drives it. Use when the user types /godmode, or asks to take an issue or PR "all the way" without stopping. For the same flow with a confirmation before every step, see /mortal.
+argument-hint: "issue <n> | pr <n> | \"<request>\""
+---
+
+# /godmode — fast AND correct, all the way to merge
+
+The user hands over a piece of work and expects to be asked once, then to come back to a merged PR.
+Every stop after the question batch costs them a context switch, so this mode stops later only for
+the cases in **When to stop**.
+
+**God, but careful.** Speed comes from not stopping; correctness comes from the gates. Nothing merges
+on an argument: behaviour preservation is proved by running old and new side by side, every decision
+is broken once to prove a test notices, review findings must carry evidence, and CI is green on the
+exact head that merges. Invoking `/godmode` is the user's explicit permission to branch, commit,
+push, open the PR and — when every gate holds — merge it with a merge commit. It is not permission
+for anything in **When to stop**.
+
+The user's rules (`~/.claude/CLAUDE.md`, `~/.claude/rules/`, the repo's `CLAUDE.md`) apply throughout
+and win over anything here. Reply in the user's language.
+
+## Route the argument
+
+| argument | what happens |
+|---|---|
+| `issue <n>` or an issue URL | the full flow below, from Phase 1 |
+| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8 |
+| a quoted request | draft an issue from it with `/issue-draft`, show the draft in the Phase 2 question batch, create it on approval, then run the full flow |
+| nothing | ask which of the three |
+
+A bare number means the repository of the current checkout
+(`gh repo view --json nameWithOwner -q .nameWithOwner`).
+
+## What this mode delegates
+
+This skill orchestrates; the depth lives in the skills it calls. Do not re-implement them:
+
+| step | skill |
+|---|---|
+| review loop on the PR | `/codex-cross-review` when the `codex` CLI is installed (`command -v codex`); otherwise the same loop with a fresh Claude subagent as the reviewer (see Phase 7) |
+| bot comments the loop did not cover | `/gh-review-loop` |
+| a red CI run | `/ci-fix` |
+| running locally what CI will run | `/ci-parity` |
+| a change claiming "behaves the same" | `/refactor-safely` |
+| proving the tests notice a broken decision | `/mutation-check` |
+| tidy after the merge | `/pr-merge-tidy` |
+
+## Phase 1 — Understand (no questions yet)
+
+1. `gh issue view <N> --json title,body,author,state,labels,comments`. Stop and report if it is
+   closed, or if `gh pr list --state all --search "<N> in:body"` shows a PR already working on it.
+2. Read the repo's `CLAUDE.md` / `AGENTS.md` / `CONTRIBUTING.md` and every doc they point to for the
+   area the issue touches.
+3. **Establish the claim.** A bug: reproduce it, or trace one concrete call chain from a real entry
+   point to the line, naming the caller that supplies the input. A feature: find where it would
+   live and what already does half of it. If a bug cannot be reproduced or reached, say what was
+   checked and stop — that IS the result.
+4. **Widen.** Which other call sites decide the same thing, which sibling inputs take the same
+   branch, which layer the rule belongs in. Note the scope you would choose and what you would
+   leave out.
+
+## Phase 2 — Ask everything, once
+
+Collect every question whose answer changes what gets built: direction when the issue offers
+options, scope edges found in Phase 1, defaults, names the user will see, anything irreversible. Ask
+them in ONE round (AskUserQuestion, up to four questions per call; several calls back to back if
+needed, with no work between them). Put the recommended option first, marked `(Recommended)`, with
+the reason in its description.
+
+Do NOT ask what the code, the docs or a sensible default already answers. **After the answers, do
+not stop again** except for **When to stop**. A follow-up the answers raise is decided by the most
+conservative reading and recorded as an Item to Confirm in the PR.
+
+## Phase 3 — Branch and plan
+
+1. `git status --porcelain` and the current branch. A dirty tree or an unmerged feature branch is
+   someone's work in progress: ask, do not touch it.
+2. `git fetch`, check `git log HEAD..origin/<default>`, and branch from the up-to-date default:
+   `fix/<N>-<slug>` for a defect, `feat/<N>-<slug>` for anything new.
+3. Write `plans/{fix,feat}-<N>-<slug>.md`: the problem, the Phase 2 decisions in the user's words,
+   the approach, what is out of scope, and how it will be verified. Commit it.
+
+## Phase 4 — Implement
+
+- Put the decision the issue is about into a pure function in its own file and route the caller
+  through it. Test it in both directions: normal inputs, and empty / malformed / boundary / thrown.
+- Commit after each meaningful step, adding files one by one.
+- Update README and the docs that describe the changed behaviour, in the same PR.
+
+## Phase 5 — Prove it before the first push
+
+All of these, every time:
+
+1. The repo's format → lint → build → typecheck, and **the full test suite** — or `/ci-parity`.
+2. **Break each decision you added** — invert it, delete the call, drop the wiring — and confirm a
+   test goes red; restore and confirm the tree is clean (`/mutation-check`). A decision no test
+   notices gets a test before the PR opens.
+3. **Behaviour preservation is run, not argued.** Any part of the change claiming "same behaviour"
+   goes through `/refactor-safely`.
+4. **Run the app** when the change sits on a path every request or caller passes through, or the
+   issue is about behaviour a user sees. Drive the happy path and the rejection against the process
+   you started from this checkout, and name what you could not exercise.
+
+## Phase 6 — The PR
+
+Body, in this order:
+
+- **Summary** — what changed and why.
+- **Items to Confirm / Review** — risky decisions, assumptions, anything unverified. Mark each one
+  that **only a human can settle** with `[human]`.
+- **User Prompt** — the issue link plus the Phase 2 answers in the user's own words.
+- Approach and key decisions, and **Verification** — what was run and what it showed, naming the
+  command rather than quoting counts.
+- `Closes #<N>` only when the PR resolves the whole issue; otherwise `Refs #<N>`.
+
+Push, open the PR, and comment its link on the issue.
+
+## Phase 7 — Review and CI
+
+1. **Cross-model review to convergence.** With `codex` installed, run `/codex-cross-review <PR>` to
+   its exit: one clean round on an unchanged head. Without it, run the same loop with a fresh Claude
+   subagent as the reviewer: give it the PR, the head sha and the rules of `/codex-cross-review`'s
+   prompt (every finding at once, every site, severity, evidence, a verdict line naming the head),
+   and never let the subagent that wrote the code review it.
+2. Findings without evidence do not block: record them, answer them, move on.
+3. Then read every other bot's comments on the final head (`/gh-review-loop`): answer or fix each.
+   A fix pushed here sends the PR back to step 1 for its own round.
+4. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
+5. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
+   the result.
+
+## Phase 8 — Merge
+
+Merge with `gh pr merge <PR> --merge` (never squash, never rebase) only when ALL hold:
+
+- the last review round on the current head is clean;
+- every required check is green on that head;
+- every bot comment is answered;
+- no Item to Confirm is marked `[human]`.
+
+Confirm with `gh pr view <PR> --json state,mergedAt` — a merge is never reported from the command's
+exit alone.
+
+## Phase 9 — After the merge
+
+1. **Comment on the issue**, in the reporter's language: what changed, how to try it, what was
+   verified, and anything still open for them.
+2. Switch back to the default branch, pull, and delete the local branch.
+3. `/pr-merge-tidy <PR>` to file the plan away.
+4. Do not release. Say whether the change is worth a release and let the user ask for it.
+
+## When to stop and ask
+
+Only these, and each stop says exactly what is needed:
+
+- **`[human]` items at merge time** — behaviour only the user can judge or reach (how a UI looks, a
+  real device, an external account), a product choice Phase 2 did not settle, anything destructive
+  or irreversible, and any change to auth, permissions, secrets or billing. Stop with the PR green
+  and reviewed, and list what to test and how.
+- **The claim does not hold** (Phase 1, step 3).
+- **The review concludes the PR should not merge as is** — a split, a different approach, or a
+  close. Present the reasoning; the user decides.
+- **CI stays red for a reason outside the change.**
+- **A conflict with the default branch whose resolution is a judgement call.**
+
+## Report
+
+One report at the end, not per phase: the PR and merge state (checked with `gh`), what was proved
+and how, the review outcome, the issue comment link, and anything left open with the reason.

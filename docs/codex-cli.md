@@ -13,6 +13,11 @@ an exit code or a line you can read.
 - Install and log in: `npm i -g @openai/codex`, then `codex login`. A ChatGPT plan or an OpenAI API
   key both work. Check with `command -v codex`.
 - `codex exec` reads the prompt from its argument. Pass a long prompt as `"$(cat prompt.txt)"`.
+- **`timeout` is GNU coreutils** and is not on a stock macOS. Check with
+  `command -v timeout || command -v gtimeout`. On macOS, `brew install coreutils` provides it
+  (sometimes only as `gtimeout` — use that name then). If neither exists and cannot be installed,
+  give the tool call itself a time limit instead (in Claude Code, the Bash tool's `timeout`), and
+  say in the review that the shell-level timeout was not available.
 
 ## The call shape that does not hang
 

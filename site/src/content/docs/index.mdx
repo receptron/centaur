@@ -54,7 +54,7 @@ only you can decide.
 |---|---|---|
 | **required** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), with a Claude account (subscription or API) | Centaur is a Claude Code plugin; Claude does the work |
 | **required** | the [GitHub CLI](https://cli.github.com/) `gh`, logged in, and a GitHub repository you can push to | the issue → PR → merge flow |
-| **recommended** | the [Codex CLI](https://github.com/openai/codex), with a ChatGPT or OpenAI account | a second, *different* model reviews every change. Without it a fresh Claude subagent reviews instead — independent of the author, but sharing Claude's blind spots |
+| **recommended** | the [Codex CLI](https://github.com/openai/codex), with a ChatGPT or OpenAI account, and GNU `timeout` (on macOS: `brew install coreutils`) | a second, *different* model reviews every change. Without it a fresh Claude subagent reviews instead — independent of the author, but sharing Claude's blind spots |
 
 ## Install in three lines
 

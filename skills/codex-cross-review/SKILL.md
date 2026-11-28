@@ -6,7 +6,7 @@ description: Dual-reviewer loop on a GitHub PR, tuned to converge in as FEW roun
 
 Two-reviewer convergence loop. Codex raises findings; you (Claude Code) evaluate them with full context, apply real fixes, and request a follow-up review. Both reviewers must sign off before merge.
 
-**Requires:** Claude Code with this plugin, the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
+**Requires:** Claude Code with this plugin, GNU `timeout` (on macOS `brew install coreutils`; see the doc below), the `codex` CLI installed and logged in (`npm i -g @openai/codex`, then `codex login`), and `gh` authenticated (`gh auth status`) for a repo you can push to. Without `codex`, this skill cannot run as written; `/godmode` falls back to running the same loop with a fresh Claude subagent as the second reviewer.
 
 **Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`** — the call shape that does not hang
 (`< /dev/null`, `timeout`, background runs, `err.txt`, the sandbox network flag) and the ways a call
@@ -57,7 +57,7 @@ The user supplies a PR URL (`https://github.com/<owner>/<repo>/pull/<N>`) or jus
 3. `gh pr checkout <N>` — check out the branch locally.
 4. Resolve the default branch: `DEFAULT_BRANCH=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)`. Then record `BASE_SHA = git merge-base "origin/$DEFAULT_BRANCH" HEAD` so you can detect new default-branch commits during the loop.
 5. Read `CLAUDE.md` in the repo root (if present) for project-specific rules — they apply to every fix you commit.
-6. Ensure `codex` CLI is installed (`command -v codex`). If missing, stop and tell the user to install it (`npm i -g @openai/codex`, then `codex login`) — or, under `/godmode`, hand back so it can use its Claude-subagent reviewer instead.
+6. Ensure `gh` is logged in (`gh auth status`). If it fails, stop and tell the user to run `gh auth login` — this loop reads and posts on the PR and cannot run without it. Ensure `timeout` exists (`command -v timeout || command -v gtimeout`; see `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md` if not). Ensure `codex` CLI is installed (`command -v codex`). If missing, stop and tell the user to install it (`npm i -g @openai/codex`, then `codex login`) — or, under `/godmode`, hand back so it can use its Claude-subagent reviewer instead.
 7. Read the whole diff (`git diff "$BASE_SHA"...HEAD`) and **tier the PR** — see the next section. Say the tier and the reason to the user before round 1.
 8. **Prove Codex's sandbox works, before round 1.** This is the cheapest step on this page and the one whose absence has cost the most rounds:
 

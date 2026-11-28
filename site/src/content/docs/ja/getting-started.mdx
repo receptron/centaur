@@ -53,7 +53,7 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 |---|---|---|
 | **必須** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)（Claude のアカウント。契約か API） | Centaur は Claude Code のプラグインで、作業するのは Claude |
 | **必須** | [GitHub CLI](https://cli.github.com/) の `gh`（ログイン済み）と、プッシュできる GitHub のリポジトリ | issue → PR → 取り込みの流れ |
-| **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント） | 二人目の、*別の*モデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
+| **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント）と GNU の `timeout`（macOS では `brew install coreutils`） | 二人目の、*別の*モデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
 
 規則はどのリポジトリでも使える。issue と PR のスキルは GitHub を前提にしている。
 

@@ -63,12 +63,12 @@ the two-model review loop. Without it, `/godmode` reviews with a fresh Claude su
 
 | skill | what it does |
 |---|---|
-| `/godmode`, `/mortal` | take an issue or PR all the way, either without stopping or one step at a time |
+| `/godmode`, `/mortal` | take an issue or PR to a merge — `/godmode` stops only for what you must decide, `/mortal` at every step |
 | `/refactor-safely` | prove a refactor preserves behaviour by running old and new side by side |
 | `/mutation-check` | prove the tests notice when a decision is broken |
 | `/decompose-function` | split a long function safely |
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
-| `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges |
+| `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |
 | `/codex-local-review` | the same review on a local diff, before it is a PR |
 | `/gh-review-loop` | triage every bot reviewer on a PR |
 | `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |

@@ -59,12 +59,12 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 
 | スキル | すること |
 |---|---|
-| `/godmode`、`/mortal` | issue や PR を最後まで運ぶ（止まらずに／一歩ずつ） |
+| `/godmode`、`/mortal` | issue や PR を取り込みまで運ぶ。`/godmode` はあなたが決めることでだけ止まり、`/mortal` は一歩ごとに止まる |
 | `/refactor-safely` | 新旧を並べて走らせ、リファクタで挙動が変わっていないことを証明する |
 | `/mutation-check` | 判断を壊したら、テストが気づくことを証明する |
 | `/decompose-function` | 長い関数を安全に分ける |
 | `/harden-pure-logic` | 判断を純粋な関数に切り出し、両方向で網羅する |
-| `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで |
+| `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで（Codex CLI が要る。ない場合、`/godmode` は新しく立てた Claude のサブエージェントを使う） |
 | `/codex-local-review` | PR にする前の手元の差分に、同じレビューをする |
 | `/gh-review-loop` | PR に付いたすべてのボットの指摘に対応する |
 | `/ci-parity`、`/ci-fix` | push 前に CI と同じものを走らせる。赤い CI を直す |

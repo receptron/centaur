@@ -16,12 +16,33 @@ The plugin's own files are under `${CLAUDE_PLUGIN_ROOT}`:
 - `${CLAUDE_PLUGIN_ROOT}/rules/<module>.md` — one rule module per file;
 - `${CLAUDE_PLUGIN_ROOT}/docs/*.md` — the depth the rules point at.
 
+## What setup owns
+
+Setup only ever touches what it wrote itself, and it knows what it wrote from a manifest,
+`~/.claude/centaur/installed.json`:
+
+```json
+{ "version": "<plugin version>", "modules": ["core", "..."], "packageManager": "pnpm",
+  "installedAt": "<date -u>", "files": { "<absolute path>": "<sha256 of what setup wrote>" } }
+```
+
+- **Owned** means: the path is in `files` AND its current sha256 still equals the recorded one.
+- A path in `files` whose hash differs was **edited by the user**: never overwrite or delete it
+  silently — show the diff and ask (keep theirs, take Centaur's, or leave it unmanaged).
+- A `centaur-*.md` in `~/.claude/rules/`, or a file under `~/.claude/centaur/docs/`, that is NOT in
+  `files` is the user's, whatever its name: never overwrite or delete it. If installing would need
+  that path, stop and ask.
+
+Hash with `shasum -a 256` (macOS) or `sha256sum` (Linux).
+
 ## 0. Read the argument
 
-- `status` (or no argument and something is already installed): list which `~/.claude/rules/centaur-*.md`
-  exist, whether each matches the plugin's current copy (`diff -q`), and stop.
+- `status` (or no argument and `installed.json` exists): for each owned file, say whether it is
+  unchanged since install (hash), and whether it matches what this plugin version would write now —
+  render the source first (the package-manager substitution below, with the recorded manager), then
+  compare. Report edited and stale files separately, and stop.
 - `remove`: go to **Remove**.
-- `install`, `update`, or no argument: continue.
+- `install`, `update`, or no argument: continue. `update` keeps the recorded modules and manager.
 
 ## 1. Ask which modules
 
@@ -46,38 +67,54 @@ Before asking, check what the user already has (`ls ~/.claude/rules/`, and `~/.c
 point out any module whose subject their own rules already cover, so they do not load two opinions on
 one subject. Their own files are never touched.
 
-## 2. Show the plan, then write
+## 2. Show the plan, then write — staged, so a failure changes nothing
 
-List every file that will be written, and every existing `centaur-*.md` that will be replaced or
-removed, then get the yes (plan mode's approval, or ask explicitly). Then:
+List every file that will be written, replaced or removed (and why), plus any conflict from **What
+setup owns**, then get the yes (plan mode's approval, or ask explicitly). Then:
 
-1. Back up every file you will replace or remove to
-   `~/.claude/centaur/backups/<UTC timestamp>/` — keep the relative path.
-2. For each chosen module, copy `${CLAUDE_PLUGIN_ROOT}/rules/<module>.md` to
-   `~/.claude/rules/centaur-<module>.md`. For `package-manager`, replace the placeholders as you copy:
+1. **Render into a staging directory**, `~/.claude/centaur/staging/<UTC timestamp>/`, mirroring the
+   destination layout:
+   - each chosen module `${CLAUDE_PLUGIN_ROOT}/rules/<module>.md` → `rules/centaur-<module>.md`;
+     for `package-manager`, replace the placeholders:
 
-   | manager | `{{PM}}` | `{{PM_ADD}}` | `{{PM_REMOVE}}` |
-   |---|---|---|---|
-   | npm | npm | `npm install` | `npm uninstall` |
-   | yarn | yarn | `yarn add` | `yarn remove` |
-   | pnpm | pnpm | `pnpm add` | `pnpm remove` |
-   | bun | bun | `bun add` | `bun remove` |
+     | manager | `{{PM}}` | `{{PM_ADD}}` | `{{PM_REMOVE}}` | `{{PM_PUBLISH}}` |
+     |---|---|---|---|---|
+     | npm | npm | `npm install` | `npm uninstall` | `npm publish` |
+     | yarn | yarn | `yarn add` | `yarn remove` | `yarn npm publish` (Berry) / `yarn publish` (Classic) |
+     | pnpm | pnpm | `pnpm add` | `pnpm remove` | `pnpm publish` |
+     | bun | bun | `bun add` | `bun remove` | `bun publish` |
 
-3. Remove any `~/.claude/rules/centaur-*.md` for a module the user turned OFF (it is backed up first).
-4. Copy `${CLAUDE_PLUGIN_ROOT}/docs/*.md` to `~/.claude/centaur/docs/`, replacing what is there.
-5. Write `~/.claude/centaur/installed.json`: `{ "version": "<plugin version from ${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json>", "modules": [...], "packageManager": "<or null>", "installedAt": "<date -u>" }`.
+   - every `${CLAUDE_PLUGIN_ROOT}/docs/*.md` → `docs/<file>`.
+2. **Verify the staging copy before touching anything real**: every chosen module is there, every doc
+   is there, and `grep -r '{{' <staging>` finds nothing. Compute each file's sha256. On any failure,
+   delete the staging directory and stop — nothing outside it has changed.
+3. **Back up** every owned file you will replace or remove to
+   `~/.claude/centaur/backups/<UTC timestamp>/`, keeping relative paths, plus the current
+   `installed.json`.
+4. **Swap in**: copy each staged file to its destination (`~/.claude/rules/…`,
+   `~/.claude/centaur/docs/…`), and delete owned files that are no longer chosen. If any step
+   fails, restore every file from the backup of step 3, restore the old `installed.json`, and report
+   the failure — the previous installation is what remains.
+5. **Write `installed.json` last**, with the new `files` map (absolute destination path → sha256 of
+   the staged copy). Delete the staging directory.
 
-Verify by listing the written files and diffing each against its source (the package-manager one
-after substitution, so check that no `{{` is left in it). Then tell the user:
+Verify by hashing every destination file against the new `files` map. Then tell the user:
 
 - the rules load from the NEXT session (start a new one, or run `/clear`);
 - `/centaur:setup` again changes the selection, `/centaur:setup update` refreshes the files after a
-  plugin update, `/centaur:setup remove` takes them away;
-- where the backups are.
+  plugin update, `/centaur:setup status` checks them, `/centaur:setup remove` takes them away;
+- where the backup is.
 
 ## Remove
 
-Show the files that will go — every `~/.claude/rules/centaur-*.md`, `~/.claude/centaur/docs/`, and
-`installed.json` — get the yes, back them up to `~/.claude/centaur/backups/<UTC timestamp>/`, then
-delete exactly those paths. Never delete a file whose name does not start with `centaur-`, and never
-touch the user's own `CLAUDE.md`.
+1. Read `installed.json`. Without it there is nothing setup can prove it owns: say so, list any
+   `~/.claude/rules/centaur-*.md` the user may want to delete by hand, and stop.
+2. Sort every path in `files` into **owned** (hash unchanged) and **edited** (hash differs or the file
+   is gone). Show both lists; for edited files, ask whether to delete them too. Get the yes.
+3. Back up everything that will be deleted to `~/.claude/centaur/backups/<UTC timestamp>/`, with the
+   manifest.
+4. Delete exactly those paths — never a glob, never a directory tree. Then remove
+   `~/.claude/centaur/docs/` and `~/.claude/centaur/` only if they are now EMPTY apart from
+   `backups/`, and delete `installed.json`.
+
+Never touch a file that is not in `files`, and never the user's own `CLAUDE.md`.

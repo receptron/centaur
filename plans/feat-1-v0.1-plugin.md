@@ -17,12 +17,17 @@ they load.
   - the rules are modules under `rules/`;
   - `/centaur:setup` copies the chosen ones to `~/.claude/rules/centaur-<module>.md`, which load
     every session;
-  - setup backs up what it replaces, and `remove` deletes only files it named `centaur-*`.
+  - setup records what it wrote in `~/.claude/centaur/installed.json` (path → sha256). It touches
+    only those paths, and only while their hash is unchanged. A file the user edited, or one that
+    merely shares the `centaur-` prefix, is never overwritten or deleted without asking (Codex
+    round 1).
+  - It renders and verifies everything in a staging directory first, backs up what it replaces, and
+    restores the backup if the swap fails.
 - **Depth docs go to `~/.claude/centaur/docs/`, not `rules/`.** Everything in `rules/` loads every
   session. The docs are read on demand, and `${CLAUDE_PLUGIN_ROOT}` is substituted only in skill
   bodies, not in rule files. So the rules point at a fixed path setup fills.
-- **The package manager is a choice.** `rules/package-manager.md` holds `{{PM}}`, `{{PM_ADD}}` and
-  `{{PM_REMOVE}}`, and setup substitutes them. Skills detect the manager from the lockfile.
+- **The package manager is a choice.** `rules/package-manager.md` holds `{{PM}}`, `{{PM_ADD}}`,
+  `{{PM_REMOVE}}` and `{{PM_PUBLISH}}`, and setup substitutes them. Skills detect the manager from the lockfile.
 - **`/godmode` and `/mortal` are the entry points.** `/godmode` is `auto-drive` generalised, plus
   routing for `issue` / `pr` / free text. `/mortal` is the same flow with a yes before every step.
 - **Codex is optional.** Without the `codex` CLI, the review loop uses a fresh Claude subagent as

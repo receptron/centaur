@@ -5,7 +5,7 @@ import path from "node:path";
 
 const ROOTS = ["rules", "skills"];
 const PERSONAL = /\b(isamu|mulmoterminal|mulmoclaude|TNE_CHORE_MERGE)\b|~\/ss\//i;
-const PM_PLACEHOLDERS = ["{{PM}}", "{{PM_ADD}}", "{{PM_REMOVE}}"];
+const PM_PLACEHOLDERS = ["{{PM}}", "{{PM_ADD}}", "{{PM_REMOVE}}", "{{PM_PUBLISH}}"];
 
 const filesUnder = (dir) =>
   readdirSync(dir).flatMap((name) => {

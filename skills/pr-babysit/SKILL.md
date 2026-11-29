@@ -13,7 +13,7 @@ Iterate over every open PR in the repo until the queue is empty.
 2. **Per PR**:
    - `gh pr checks <n>` — red? apply the /ci-fix flow on that branch
    - Read ALL bot reviewers' comments (CodeRabbit, Sourcery, Codex) —
-     triage per `~/.claude/centaur/docs/pr-bot-review.md`; fix or reply
+     triage per `${CLAUDE_PLUGIN_ROOT}/docs/pr-bot-review.md`; fix or reply
    - Conflicts? merge the base branch INTO the PR branch (never rebase)
    - Green + triaged → confirm with the user, then
      `gh pr merge <n> --merge --match-head-commit <the sha you checked>` (merge commit; never squash, never rebase). Close linked issues that the merge resolves.

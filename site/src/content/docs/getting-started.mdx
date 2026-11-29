@@ -31,7 +31,16 @@ import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
    the code, but the same model. The traps of running `codex` from an agent (calls that hang or return
    nothing) are collected in [`docs/codex-cli.md`](https://github.com/receptron/centaur/blob/main/docs/codex-cli.md).
 
-5. **Try it one step at a time first.**
+5. **Not sure what to run? Ask.**
+
+   ```text
+   /centaur:help
+   ```
+
+   It checks that `gh`, the repository and the rules are ready, asks what you want to do, and hands
+   off to the skill that does it — saying its name, so next time you can type it yourself.
+
+6. **Try it one step at a time first.**
 
    ```text
    /mortal issue 12

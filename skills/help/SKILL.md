@@ -1,0 +1,110 @@
+---
+name: help
+description: Centaur's front door. Says in a few lines what Centaur can do, checks that the ground is ready (gh logged in, a GitHub repository, Centaur's rules installed, Codex optional), asks what the user wants to do, and hands off to the skill that does it — naming the skill so they learn it. Use when the user runs /centaur:help, asks "what can Centaur do", "where do I start", "which skill should I use", says they are new to this, or describes a goal without naming a skill. Explains issue, branch, PR, CI and merge in plain words when the user is unsure.
+argument-hint: "[what you want to do]"
+---
+
+# /centaur:help — what Centaur does, and which skill does it
+
+The person running this may be new to working with an agent, or to software development itself.
+The aim is that they still work the way an experienced developer does — an issue first, a plan,
+proof that the change works, a review, a merge — without having to know any skill's name first.
+
+Reply in the user's language. Keep every screen short: they asked for help, not a manual.
+
+## 1. Check the ground
+
+Run these quietly, then report only the gaps, each with the one command that fixes it, plus any
+uncommitted work:
+
+| check | how | when it fails |
+|---|---|---|
+| `gh` is installed | `command -v gh` | blocks the issue and PR flow: install it from https://cli.github.com (on a Mac, `brew install gh`), then check again |
+| `gh` is logged in | `gh auth status` | blocks it too: `gh auth login` |
+| inside a GitHub repository | `git rev-parse --show-toplevel`, then `gh repo view --json nameWithOwner` | blocks it too: `cd` into the project, or create one on GitHub first |
+| allowed to push there | `gh repo view --json viewerPermission` is `ADMIN`, `MAINTAIN` or `WRITE` | blocks opening a PR from a branch here: fork it (`gh repo fork`) or ask the owner for write access |
+| Centaur's rules are installed | `~/.claude/centaur/installed.json` exists — a presence check only | missing: the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup`. Present: say that `/centaur:setup status` checks each installed file |
+| Codex CLI (optional) | `command -v codex` | `/godmode` and `/mortal` review with a fresh Claude instead of a second model; `/codex-cross-review` needs it. Fine to start without |
+| uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |
+
+Never install, log in or run `/centaur:setup` for them — say what to type. Put blocking gaps
+first. When nothing is missing, say so in one line.
+
+If the user passed what they want as an argument, skip to step 3 with it.
+
+## 2. Show what Centaur does — one screen
+
+Say, in a few lines:
+
+- Centaur makes the agent prove its work before it says "done": run old and new side by side, break
+  each decision once to see a test notice, have someone else review, merge only on green CI.
+- The usual path is **issue → plan → change → proof → PR → review → merge**. `/mortal` walks it
+  with the user, stopping before every step; `/godmode` walks it without asking at each step, and
+  still stops for anything only the user can decide.
+- Then the goal column of the **Skill map** below, one line per group — not every row.
+
+## 3. Ask what they want to do
+
+ONE question (AskUserQuestion), options by goal:
+
+- **Build or fix something** (Recommended when they are new) — go to step 4 with `/mortal`.
+- **Turn an idea into an issue** — `/issue-draft`.
+- **A PR or CI needs attention** — ask which (red CI, review comments, many open PRs, after a merge).
+- **Improve existing code safely** — ask which (refactor, split a function, add tests, upgrade a package).
+
+A free-text answer is matched against the Skill map. If nothing fits, say so plainly — do not
+stretch a skill to cover it — and offer `/mortal "<their request>"`, which turns any request into an
+issue first. Ask at most one follow-up question.
+
+## 4. Hand off
+
+- Invoke the chosen skill with the Skill tool, passing what the user said as its argument. Say in
+  one line which skill it is and why, so next time they can type it themselves.
+- **`/centaur:setup` cannot be started by the agent** (it changes files in `~/.claude`): tell them
+  to type it.
+- **New users go to `/mortal`, not `/godmode`.** `/mortal` shows each step and waits for a yes,
+  which is how they learn what a good change looks like. Start `/godmode` only when the user
+  named it or confirmed it.
+- A request without an issue: `/mortal "<request>"` drafts the issue first. An existing issue:
+  `/mortal issue <n>`. An open PR: `/mortal pr <n>`.
+
+## Explaining terms
+
+When the user asks what a word means, or their answer shows they are unsure, explain it in one or
+two plain sentences and carry on:
+
+- **issue** — a note on GitHub saying what should change and why. Work starts from one so the
+  reason is written down.
+- **branch** — a separate copy of the code to change, so the main version stays working.
+- **commit** — a saved step of the change, with a message saying what it did.
+- **PR (pull request)** — the request to put a branch's changes into the main version, where they
+  are reviewed and tested first.
+- **CI** — tests GitHub runs on every PR. Green means they passed.
+- **review** — someone other than the author reads the change and points out problems.
+- **merge** — putting the PR's changes into the main version.
+
+## Skill map
+
+`scripts/check-help.mjs` reads the table right below this paragraph and fails CI when a skill under
+`skills/` has no row, or a row's skill column does not name exactly one existing skill. A new skill
+gets a row in the same PR.
+
+| goal | skill |
+|---|---|
+| Start here: find out what to use | `/centaur:help` |
+| Start here: install, update, check or remove the rules (type it yourself) | `/centaur:setup` |
+| Start here: build or fix something, approving each step | `/mortal` |
+| Start here: the same, asking only what you must decide — for when you trust the flow | `/godmode` |
+| Plan: turn a rough idea into an issue | `/issue-draft` |
+| Prove: refactor without changing what the code does | `/refactor-safely` |
+| Prove: check the tests notice when a decision is broken | `/mutation-check` |
+| Prove: split a function that is too long | `/decompose-function` |
+| Prove: put untested logic under tests | `/harden-pure-logic` |
+| Review: have Codex review a PR until it is clean | `/codex-cross-review` |
+| CI: run what CI runs, before pushing | `/ci-parity` |
+| CI: fix a red CI run | `/ci-fix` |
+| PRs: answer every bot comment nobody answered | `/pr-quality-sweep` |
+| PRs: take every open PR to done, one by one | `/pr-babysit` |
+| PRs: tidy up after a merge | `/pr-merge-tidy` |
+| Dependencies: upgrade a package with its breaking changes checked | `/dep-upgrade-safe` |
+| Parallel work: a JS/TS worktree that builds in seconds | `/js-worktree-setup` |

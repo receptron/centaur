@@ -4,7 +4,7 @@ import path from "node:path";
 
 const HELP = "skills/help/SKILL.md";
 const MAP_HEADING = "## Skill map";
-const SKILL_TOKEN = /`\/(?:centaur:)?([a-z0-9-]+)[^`]*`/g;
+const SKILL_TOKEN = /`\/(?:centaur:)?([a-z0-9-]+)(?: [^`]*)?`/g;
 
 const shipped = readdirSync("skills").filter((name) => statSync(path.join("skills", name)).isDirectory());
 

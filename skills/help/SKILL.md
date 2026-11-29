@@ -19,8 +19,10 @@ uncommitted work:
 
 | check | how | when it fails |
 |---|---|---|
-| `gh` is installed and logged in | `gh auth status` | blocks the issue and PR flow: `gh auth login` |
+| `gh` is installed | `command -v gh` | blocks the issue and PR flow: install it from https://cli.github.com (on a Mac, `brew install gh`), then check again |
+| `gh` is logged in | `gh auth status` | blocks it too: `gh auth login` |
 | inside a GitHub repository | `git rev-parse --show-toplevel`, then `gh repo view --json nameWithOwner` | blocks it too: `cd` into the project, or create one on GitHub first |
+| allowed to push there | `gh repo view --json viewerPermission` is `ADMIN`, `MAINTAIN` or `WRITE` | blocks opening a PR from a branch here: fork it (`gh repo fork`) or ask the owner for write access |
 | Centaur's rules are installed | `~/.claude/centaur/installed.json` exists — a presence check only | missing: the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup`. Present: say that `/centaur:setup status` checks each installed file |
 | Codex CLI (optional) | `command -v codex` | `/godmode` and `/mortal` review with a fresh Claude instead of a second model; `/codex-cross-review` needs it. Fine to start without |
 | uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |

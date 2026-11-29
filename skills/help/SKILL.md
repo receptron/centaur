@@ -20,7 +20,7 @@ Run these quietly, then report ONLY what is missing, each with the one command t
 |---|---|---|
 | `gh` is installed and logged in | `gh auth status` | blocks the issue and PR flow: `gh auth login` |
 | inside a GitHub repository | `git rev-parse --show-toplevel`, then `gh repo view --json nameWithOwner` | blocks it too: `cd` into the project, or create one on GitHub first |
-| Centaur's rules are installed | `~/.claude/centaur/installed.json` exists | the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup` |
+| Centaur's rules are installed | `~/.claude/centaur/installed.json` exists — a presence check only | missing: the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup`. Present: say that `/centaur:setup status` checks each installed file |
 | Codex CLI (optional) | `command -v codex` | reviews use a fresh Claude instead of a second model; fine to start without |
 | uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |
 
@@ -36,7 +36,8 @@ Say, in a few lines:
 - Centaur makes the agent prove its work before it says "done": run old and new side by side, break
   each decision once to see a test notice, have someone else review, merge only on green CI.
 - The usual path is **issue → plan → change → proof → PR → review → merge**. `/mortal` walks it
-  with the user, stopping before every step; `/godmode` walks it without stopping.
+  with the user, stopping before every step; `/godmode` walks it without asking at each step, and
+  still stops for anything only the user can decide.
 - Then the goal column of the **Skill map** below, one line per group — not every row.
 
 ## 3. Ask what they want to do
@@ -81,15 +82,16 @@ two plain sentences and carry on:
 
 ## Skill map
 
-`scripts/check-help.mjs` fails CI when a skill under `skills/` is missing here, or when a row names
-a skill that does not exist. A new skill gets a row in the same PR.
+`scripts/check-help.mjs` reads the table right below this paragraph and fails CI when a skill under
+`skills/` has no row, or a row's skill column does not name exactly one existing skill. A new skill
+gets a row in the same PR.
 
 | goal | skill |
 |---|---|
 | Start here: find out what to use | `/centaur:help` |
 | Start here: install, update, check or remove the rules (type it yourself) | `/centaur:setup` |
 | Start here: build or fix something, approving each step | `/mortal` |
-| Start here: the same, without stopping — for when you trust the flow | `/godmode` |
+| Start here: the same, asking only what you must decide — for when you trust the flow | `/godmode` |
 | Plan: turn a rough idea into an issue | `/issue-draft` |
 | Prove: refactor without changing what the code does | `/refactor-safely` |
 | Prove: check the tests notice when a decision is broken | `/mutation-check` |

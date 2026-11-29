@@ -27,3 +27,5 @@ jobs:
         run: claude plugin validate .claude-plugin/marketplace.json
       - name: Rules carry no personal coupling
         run: node scripts/check-rules.mjs
+      - name: The help skill's map covers every skill
+        run: node scripts/check-help.mjs

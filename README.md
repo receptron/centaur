@@ -73,6 +73,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 
 | skill | what it does |
 |---|---|
+| `/centaur:help` | not sure where to start: checks your setup, asks what you want to do, and hands off to the skill that does it |
 | `/godmode`, `/mortal` | take an issue or PR to a merge — `/godmode` stops only for what you must decide, `/mortal` at every step |
 | `/refactor-safely` | prove a refactor preserves behaviour by running old and new side by side |
 | `/mutation-check` | prove the tests notice when a decision is broken |

@@ -81,7 +81,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
 | `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |
 | `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |
-| `/issue-draft` | turn a rough idea into an issue worth implementing |
+| `/issue-draft` | turn a rough idea into an issue worth implementing — on request, questions you in rounds until no decision is left open |
 | `/pr-merge-tidy`, `/pr-babysit`, `/pr-quality-sweep` | after-merge chores, sweeping open PRs to done, unanswered bot comments |
 | `/dep-upgrade-safe` | upgrade a dependency with its breaking changes researched |
 | `/js-worktree-setup` | a JS/TS worktree that builds and tests in seconds |

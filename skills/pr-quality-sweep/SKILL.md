@@ -103,7 +103,8 @@ Skip:
 - **Sourcery** rate-limit messages: bodies like "Sorry @user, you have reached your weekly rate limit" mean the bot didn't actually review — note the PR as "not yet reviewed by Sourcery" and move on, don't treat it as a finding.
 - Marketing / signup CTAs from either bot.
 
-Only triage comments that describe a concrete code issue.
+Only triage comments that describe a concrete code issue, and triage them per
+`${CLAUDE_PLUGIN_ROOT}/docs/pr-bot-review.md`.
 
 #### 5. Check each comment's current status
 

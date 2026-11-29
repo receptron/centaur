@@ -51,4 +51,4 @@ as `<pm> run <script>`; yarn, pnpm and bun also accept `<pm> <script>`.
 7. **PR**: unique feature branch, and include the investigation results in
    the PR body: breaking changes found,
    affected/not-affected judgment, migration applied.
-8. Hand off to CI watching (/ci-fix) and bot-review triage (`~/.claude/centaur/docs/pr-bot-review.md`).
+8. Hand off to CI watching (/ci-fix) and bot-review triage (`${CLAUDE_PLUGIN_ROOT}/docs/pr-bot-review.md`).

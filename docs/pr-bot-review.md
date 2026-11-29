@@ -1,6 +1,6 @@
 # Triaging PR bot reviews
 
-Every skill that triages bot comments (`/godmode`, `/pr-babysit` and others) follows this: the loop
+Every skill that triages bot comments (`/godmode`, `/pr-babysit`, `/pr-merge-tidy`, `/pr-quality-sweep`, `/dep-upgrade-safe`) follows this: the loop
 below, and the principles after it.
 
 ## The loop, after every push

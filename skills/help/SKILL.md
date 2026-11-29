@@ -98,6 +98,7 @@ gets a row in the same PR.
 | Plan: turn a rough idea into an issue | `/issue-draft` |
 | Prove: refactor without changing what the code does | `/refactor-safely` |
 | Prove: check the tests notice when a decision is broken | `/mutation-check` |
+| Prove: find what a change can break outside its diff | `/blast-radius` |
 | Prove: split a function that is too long | `/decompose-function` |
 | Prove: put untested logic under tests | `/harden-pure-logic` |
 | Review: have Codex review a PR until it is clean | `/codex-cross-review` |

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.3 — 2026-11-29
+
+A front door for people new to Centaur, and skills that find their docs without setup.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+/centaur:setup update
+```
+
+The second command refreshes the copy of `docs/pr-bot-review.md` under `~/.claude/centaur/docs/`. The rules themselves did not change.
+
+### Added
+
+- **`/centaur:help`** (#14). Checks that `gh`, the repository, push access and the rules are ready and says what to type for anything missing; shows on one screen what Centaur does; asks what you want to do; and hands off to the skill that does it, naming it. New users are sent to `/mortal`. A plain-word glossary covers issue, branch, commit, PR, CI, review and merge.
+- **`scripts/check-help.mjs`** in CI (#14): fails when a skill has no row in the help map, has two, or a row names a skill that does not exist.
+
+### Fixed
+
+- **Skills read `pr-bot-review.md` from the plugin** (#12). `/pr-merge-tidy`, `/pr-babysit` and `/dep-upgrade-safe` pointed at `~/.claude/centaur/docs/`, which exists only after `/centaur:setup`; they now use `${CLAUDE_PLUGIN_ROOT}/docs/`. `/pr-quality-sweep` now follows the doc too, and the doc names every skill that does.
+
 ## 0.1.2 — 2026-11-29
 
 Two skills removed; the bot-review loop now lives in one doc.

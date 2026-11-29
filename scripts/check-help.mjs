@@ -33,6 +33,9 @@ const named = rows.flatMap((row) => {
   if (names.length !== 1) problems.push(`row does not name exactly one skill: ${row}`);
   return names;
 });
+named
+  .filter((name, index) => named.indexOf(name) !== index)
+  .forEach((name) => problems.push(`has more than one row for /${name}`));
 named.filter((name) => !shipped.includes(name)).forEach((name) => problems.push(`names /${name}, which is not under skills/`));
 shipped.filter((name) => !named.includes(name)).forEach((name) => problems.push(`has no row for /${name}`));
 

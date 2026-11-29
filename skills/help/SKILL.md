@@ -14,14 +14,15 @@ Reply in the user's language. Keep every screen short: they asked for help, not 
 
 ## 1. Check the ground
 
-Run these quietly, then report ONLY what is missing, each with the one command that fixes it:
+Run these quietly, then report only the gaps, each with the one command that fixes it, plus any
+uncommitted work:
 
 | check | how | when it fails |
 |---|---|---|
 | `gh` is installed and logged in | `gh auth status` | blocks the issue and PR flow: `gh auth login` |
 | inside a GitHub repository | `git rev-parse --show-toplevel`, then `gh repo view --json nameWithOwner` | blocks it too: `cd` into the project, or create one on GitHub first |
 | Centaur's rules are installed | `~/.claude/centaur/installed.json` exists — a presence check only | missing: the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup`. Present: say that `/centaur:setup status` checks each installed file |
-| Codex CLI (optional) | `command -v codex` | reviews use a fresh Claude instead of a second model; fine to start without |
+| Codex CLI (optional) | `command -v codex` | `/godmode` and `/mortal` review with a fresh Claude instead of a second model; `/codex-cross-review` needs it. Fine to start without |
 | uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |
 
 Never install, log in or run `/centaur:setup` for them — say what to type. Put blocking gaps

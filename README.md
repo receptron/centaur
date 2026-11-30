@@ -77,6 +77,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/godmode`, `/mortal` | take an issue or PR to a merge — `/godmode` stops only for what you must decide, `/mortal` at every step |
 | `/refactor-safely` | prove a refactor preserves behaviour by running old and new side by side |
 | `/mutation-check` | prove the tests notice when a decision is broken |
+| `/blast-radius` | find what a change can break outside its diff, and prove the fact it is safe because of with a run |
 | `/decompose-function` | split a long function safely |
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
 | `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |

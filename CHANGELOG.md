@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.4 — 2026-11-30
+
+A skill for what a change breaks outside its diff, a questioning phase for `/issue-draft`, and the debugging doc's missing middle: from a reproduced bug to its cause.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+/centaur:setup update
+```
+
+The second command refreshes `~/.claude/rules/centaur-core.md` (it now names `/blast-radius`) and `~/.claude/centaur/docs/debugging-methodology.md`.
+
+### Added
+
+- **`/blast-radius`** (#20). Names the one fact a change is safe because of, follows it past where a symbol search stops (stored data, config and flags, where a throw is caught, timing, the dependency's own source, other call sites deciding the same rule), and proves it with a run. Each fact is graded asserted, located, walked, run or reproduced. Reports risks with `file:line`, what was cleared, and the cheapest check before merging; it does not fix.
+- **Questioning in rounds for `/issue-draft`** (#19). When the decisions depend on each other, it asks in rounds: only what can be asked now, a recommended answer for each, facts looked up rather than asked. It ends when every decision is made or explicitly left open, and open ones go to *Decisions needed*. Runs when asked ("grill me", "詰めて"), is offered when exploring finds dependent decisions, and is not offered under `/godmode`.
+
+### Changed
+
+- **`docs/debugging-methodology.md` gains *From a reproduced bug to its cause*** (#21): a command that goes red before any hypothesis, a minimised repro, several ranked hypotheses that each state a prediction, one probe per prediction with tagged temporary logs, and a baseline failure rate with its spread for a flaky bug. `rules/core.md` points at it and at `/blast-radius`.
+
 ## 0.1.3 — 2026-11-29
 
 A front door for people new to Centaur, and skills that find their docs without setup.

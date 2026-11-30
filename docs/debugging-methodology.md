@@ -15,6 +15,52 @@ Settle this BEFORE designing anything, in this order, and record the answer:
 - When the issue is real but the reported CAUSE is wrong, MUST say both. Fixing the reported cause closes the report and leaves the bug live.
 - "Not reproducible" / "unreachable" is a **result**, and MUST be reported with what was checked and what could not be — never dropped silently, or the next person re-runs the same investigation from zero.
 
+## From a reproduced bug to its cause
+
+Reading code to build a theory before there is a way to test it is the failure this section
+prevents. The order is: a loop, a smaller repro, several hypotheses, one probe per prediction.
+
+- **A loop that goes red comes first.** MUST NOT form a hypothesis until there is ONE command that
+  has already been run and that (a) drives the real code path, (b) asserts the symptom the report
+  describes — not "did not crash", and not a different failure that happens to be nearby, (c) gives
+  a verdict you can trust — the same one every run for a deterministic bug, a measured baseline
+  rate for a flaky one (below), and (d) is quick enough to re-run after every change,
+  ideally seconds. Build it at the cheapest seam that still reaches the bug: a failing test, a
+  script against the running server, a CLI run diffed against a known-good output, a headless
+  browser script, a captured request replayed in isolation, or old and new versions run side by
+  side. When the bug arrived between two known states, `git bisect run` drives that command across
+  revisions — the speed requirement is for one run of the command, not for the whole bisect.
+  - A flaky bug needs a reproduction RATE, not a clean repro: loop it, add load, narrow the timing
+    window until it fails often enough to debug against. Then run the same batch several times and
+    record the failure rate and how far it varies between batches — that is the baseline. A change
+    counts only when its rate falls outside that spread; a rate inside it is no result, so run more
+    batches or raise the rate rather than read it.
+  - If no loop can be built, MUST say what was tried and ask for what would make one possible
+    (access to the environment that shows it, a captured log or payload, temporary instrumentation)
+    — not proceed on a guess.
+- **Then make it small.** Remove inputs, callers, config and steps one at a time, re-running the loop
+  after each, until every remaining part is needed for it to go red. Each part removed is one less
+  suspect, and the minimal repro is what becomes the regression test. Keep the reported input
+  verbatim as a separate case (see *Shaping the fix*).
+- **Several hypotheses, ranked, each falsifiable.** Write down several candidate causes before
+  testing any — the first plausible one anchors everything after it. Each MUST state its
+  prediction: "if X is the cause, changing Y makes the failure go away" (or "changing Z makes it
+  worse"). A cause with no prediction is not a hypothesis yet. Show the ranked list to the user when
+  they are present: they often know which one was just deployed, or already ruled out.
+- **One probe per prediction, one variable at a time.** A debugger breakpoint beats ten log lines;
+  logs go at the boundaries that tell the hypotheses apart, never "log everything and grep". Tag
+  every temporary log with a unique marker (`[dbg-4f2a]`) so `grep` finds all of them before the
+  commit — untagged debug output ships.
+- **A performance regression is measured, not logged.** Take a baseline with the same harness
+  first, then bisect or change one thing at a time against it.
+- **A red that was forced is checked.** When the loop only went red after editing code or a
+  fixture, diff against a clean copy to confirm the edit actually landed before trusting the red
+  (`/mutation-check` carries the traps).
+- **Close the loop.** After the fix: the original, unminimised loop is green, the regression test
+  fails without the fix and passes with it, no tagged log remains, and the commit or PR names the
+  hypothesis that turned out to be right — so the next person starts from the cause, not the
+  symptom.
+
 ## Shaping the fix
 
 - Before writing it, MUST answer: which layer **owns** this rule, what other inputs reach the same branch, and what would have to be true for this to be the only affected site. The call-site sweep below is the mechanical half of that question; this is the design half.

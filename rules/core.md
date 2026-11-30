@@ -57,7 +57,7 @@ A passing suite proves the code you thought about still behaves. It does not pro
 - MUST check git history / diffs when investigating a regression
 - MUST verify a fix against an **external ground truth**, never against another of your own outputs. Two things you produced agreeing proves only that they share your assumptions. Find the authority that already knows the answer — the terminal's own screen, the server's own log, the real file on disk — and diff against that
 - MUST vary the conditions the fix depends on before declaring it verified. One run at one size, one timing, one ordering tests a single point — and the bug lives in what you held constant
-- Judging whether a report is real, bug-family matrices, sweeping a rule across every call site, deterministic per-branch repro → `~/.claude/centaur/docs/debugging-methodology.md`. MUST read before a non-trivial bug hunt
+- Judging whether a report is real, getting from a reproduced bug to its cause (a loop that goes red before any hypothesis, a minimised repro, ranked falsifiable hypotheses), bug-family matrices, sweeping a rule across every call site, deterministic per-branch repro → `~/.claude/centaur/docs/debugging-methodology.md`. MUST read before a non-trivial bug hunt
 
 ## Review findings carry evidence
 

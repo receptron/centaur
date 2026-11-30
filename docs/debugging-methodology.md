@@ -23,12 +23,15 @@ prevents. The order is: a loop, a smaller repro, several hypotheses, one probe p
 - **A loop that goes red comes first.** MUST NOT form a hypothesis until there is ONE command that
   has already been run and that (a) drives the real code path, (b) asserts the symptom the report
   describes — not "did not crash", and not a different failure that happens to be nearby, (c) gives
-  the same verdict every run, and (d) finishes in seconds. Build it at the cheapest seam that still
-  reaches the bug: a failing test, a script against the running server, a CLI run diffed against a
-  known-good output, a headless browser script, a captured request replayed in isolation, old and
-  new versions run side by side, or `git bisect run` when the bug arrived between two known states.
+  a stable verdict — the same one every run for a deterministic bug, a failure rate that holds across
+  repeated batches for a flaky one (below), and (d) is quick enough to re-run after every change,
+  ideally seconds. Build it at the cheapest seam that still reaches the bug: a failing test, a
+  script against the running server, a CLI run diffed against a known-good output, a headless
+  browser script, a captured request replayed in isolation, or old and new versions run side by
+  side. When the bug arrived between two known states, `git bisect run` drives that command across
+  revisions — the speed requirement is for one run of the command, not for the whole bisect.
   - A flaky bug needs a reproduction RATE, not a clean repro: loop it, add load, narrow the timing
-    window until it fails often enough to debug against.
+    window until it fails often enough to debug against, and use "the rate moved" as the verdict.
   - If no loop can be built, MUST say what was tried and ask for what would make one possible
     (access to the environment that shows it, a captured log or payload, temporary instrumentation)
     — not proceed on a guess.

@@ -15,6 +15,7 @@ The harness lists every available skill with its description — check it before
 - Cross-model review of a PR until it converges → `/codex-cross-review`
 - Any change claiming "this behaves the same" → `/refactor-safely`
 - Prove the tests would notice if a change's decisions were broken → `/mutation-check`
+- Find what a change can break outside its diff, and prove the fact it is safe because of → `/blast-radius`
 - Run locally what CI will run, before pushing → `/ci-parity`
 
 ## When today's date is needed
@@ -40,7 +41,7 @@ Any change whose claim is behaviour preservation — an extraction, a rule lifte
 
 ### A wide blast radius is verified by RUNNING THE APP, not by a green suite
 
-A passing suite proves the code you thought about still behaves. It does not prove the app boots, the route is still wired, or the middleware still runs in the order the framework needs. When a change touches something EVERY request or EVERY caller passes through — a route entry point, a middleware, a handler signature, a shared function with many call sites — MUST start the stack and drive the real path: the happy path AND the rejection, varying what the change assumes. MUST name what you could NOT exercise locally and why; silence reads as "the run covered everything". Confirm the process you started is the checkout you changed — something already answering on the port is not evidence.
+A passing suite proves the code you thought about still behaves. It does not prove the app boots, the route is still wired, or the middleware still runs in the order the framework needs. When a change touches something EVERY request or EVERY caller passes through — a route entry point, a middleware, a handler signature, a shared function with many call sites — MUST start the stack and drive the real path: the happy path AND the rejection, varying what the change assumes. MUST name what you could NOT exercise locally and why; silence reads as "the run covered everything". Confirm the process you started is the checkout you changed — something already answering on the port is not evidence. To find the radius in the first place — what the change reaches beyond its diff — use `/blast-radius`.
 
 ### The point of an extraction is SAFETY, not size — and a costed "no" beats a risky lift
 

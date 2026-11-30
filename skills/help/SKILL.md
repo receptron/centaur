@@ -95,7 +95,7 @@ gets a row in the same PR.
 | Start here: install, update, check or remove the rules (type it yourself) | `/centaur:setup` |
 | Start here: build or fix something, approving each step | `/mortal` |
 | Start here: the same, asking only what you must decide — for when you trust the flow | `/godmode` |
-| Plan: turn a rough idea into an issue | `/issue-draft` |
+| Plan: turn a rough idea into an issue, questioned in rounds when you want | `/issue-draft` |
 | Prove: refactor without changing what the code does | `/refactor-safely` |
 | Prove: check the tests notice when a decision is broken | `/mutation-check` |
 | Prove: find what a change can break outside its diff | `/blast-radius` |

@@ -1,5 +1,5 @@
 ---
-description: Turn a rough idea into a well-structured GitHub issue — explore the code, enumerate design options, surface the decisions needed, then file with gh issue create. When the decisions depend on each other, it can first question the user in rounds until none is left open. Use when the user dumps a half-formed feature/bug idea and says "think this through and file an issue", "make this an issue", "turn this into an issue", "issue first", or asks to be grilled or questioned on a plan before it becomes an issue ("grill me", "詰めて"). Issue only — never start implementing.
+description: Turn a rough idea into a well-structured GitHub issue — explore the code, enumerate design options, surface the decisions needed, then file with gh issue create. When the decisions depend on each other, it can first question the user in rounds until every decision is made or the user has explicitly left it open. Use when the user dumps a half-formed feature/bug idea and says "think this through and file an issue", "make this an issue", "turn this into an issue", "issue first", or asks to be grilled or questioned on a plan before it becomes an issue ("grill me", "詰めて"). Issue only — never start implementing.
 ---
 
 # Issue Draft
@@ -34,8 +34,9 @@ Think a rough idea through and file it as a GitHub issue.
 ## Questioning in rounds
 
 A single batch of questions cannot ask what depends on an answer it has
-not heard yet. This phase asks in rounds instead, until nothing that
-changes what gets built is left open.
+not heard yet. This phase asks in rounds instead, until every decision
+that changes what gets built is either made or explicitly left open by
+the user.
 
 - **Map the decisions.** List every open decision and, for each, which
   other decisions must be settled before it can be asked sensibly.
@@ -52,9 +53,11 @@ changes what gets built is left open.
   wide); only questions that depend on that fact wait for it.
 - **Re-map after every round.** An answer can settle a decision, open new
   ones, or make some irrelevant — drop those rather than asking them.
-- **Done when no open decision is left.** Restate the decisions in a few
-  lines and get a yes before drafting. A decision the user explicitly
-  leaves open goes in **Decisions needed**, not into a guess.
+- **Done when every decision is made or deferred.** A decision the user
+  explicitly leaves open ("decide later", "skip") is deferred: it is no
+  longer asked, and it goes in **Decisions needed**, not into a guess.
+  When nothing is left but made and deferred decisions, restate both in
+  a few lines and get a yes before drafting.
 
 Not offered when `/godmode` runs this skill: `/godmode` asks everything in
 one batch by design, and shows the draft there.

@@ -16,7 +16,7 @@ settles what is left by its most conservative reading.
 
 Between exploring and drafting: treat the open decisions as a tree, ask each round only the
 questions whose prerequisites are answered, each with a recommended answer worded so "yes" accepts
-it; look facts up instead of asking them; stop when no question is open, restate the decisions and
+it; look facts up instead of asking them; stop when every decision is made or deferred by the user, restate both and
 get a yes. The decisions go into the issue body as decided.
 
 ## Out of scope

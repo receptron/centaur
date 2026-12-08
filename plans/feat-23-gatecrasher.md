@@ -22,8 +22,9 @@ hold such a change against. gatecrasher writes the app's intended authorization 
   (`npx -y gatecrasher@0.1`, Node ≥ 24), what `/godmode` may edit in `.gatecrasher/` itself
   (`surface.json` mapping of already-decided cells) and what it may not (`policy.json` decisions),
   and where the findings file goes. The skills point to it.
-- `/godmode`: run it in Phase 5 for every change in a repo with `.gatecrasher/`, not only changes
-  that look auth-related; the verdict must be on the sha that merges (Phase 8); narrow the
+- `/godmode`: run it for every change in a repo with `.gatecrasher/`, not only changes that look
+  auth-related — in Phase 5 on the branch, and in Phase 7 on the PR against its `baseRefName`; the
+  verdict must be on the sha that merges (Phase 8); narrow the
   auth/permissions part of **When to stop**. Secrets and billing still always stop.
 - `/blast-radius`: `gatecrasher cells` lists the entry points and cells a change reaches.
 - `/centaur:help`: an optional check row and a route for "who can access what". The Skill map is

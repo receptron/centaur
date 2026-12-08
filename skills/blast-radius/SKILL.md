@@ -48,7 +48,8 @@ script importing the same module the app ships and calling the function in quest
    - **Timing** — order of async work, teardown and unmount, retries, a handler now running twice.
    - **The dependency itself** — its source at the pinned version, and any local patch.
    - **Who can now reach what** — when the repository has `.gatecrasher/` and Node ≥ 24,
-     `npx -y gatecrasher@0.1 cells --base origin/<default> --json --fail-on-uncovered` lists the
+     `npx -y gatecrasher@0.1 cells --base origin/<base> --json --fail-on-uncovered`, `<base>` being
+     the branch the change merges into (a PR's `baseRefName`), lists the
      entry points the change touches and every role's cell for them; a shared auth helper reaches
      every entry that imports it, which `cells` does not follow — add those by hand. Details and
      exit codes: `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`.

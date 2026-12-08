@@ -143,8 +143,11 @@ Push, open the PR, and comment its link on the issue.
 3. Then read every other bot's comments on the final head, inline threads included, and triage them
    per `${CLAUDE_PLUGIN_ROOT}/docs/pr-bot-review.md`: answer or fix each.
    A fix pushed here sends the PR back to step 1 for its own round.
-4. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
-5. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
+4. When the repository has `.gatecrasher/`, run `/gatecrasher:review <PR>` on the head that will
+   merge (`${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*); a push after it needs
+   another.
+5. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
+6. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
    the result.
 
 ## Phase 8 — Merge
@@ -156,7 +159,7 @@ them. Merge only when ALL hold for one sha, the one you reviewed:
 - every required check is green on that sha;
 - every bot comment is answered;
 - when the repository has `.gatecrasher/` and the plugin ran, its last verdict is **not blocking**
-  and was given on that sha;
+  and was given on that sha against the PR's `baseRefName`;
 - no Item to Confirm is marked `[human]`.
 
 Immediately before merging, read the PR again (`gh pr view <PR> --json headRefOid,statusCheckRollup`)

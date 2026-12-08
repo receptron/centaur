@@ -22,26 +22,35 @@ Check all three, quietly, at the start of the phase that needs them:
 | Node is new enough for the CLI | `node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)'` exits 0 |
 
 The CLI, when Centaur calls it directly, is `npx -y gatecrasher@0.1 <command>`, pinned to the minor
-because a 0.x CLI may change between minors. Run it in the target repository. Inside a checkout of
+because a 0.x CLI may change between minors. It is published to npm even where gatecrasher's own
+README says otherwise; `npm view gatecrasher version` is the check. Run it in the target repository. Inside a checkout of
 gatecrasher itself, `npx` resolves the local, unbuilt package and fails with
 `gatecrasher: command not found` — run it from a copy instead.
 
 | command | exit codes |
 |---|---|
 | `validate` | `0` valid (warnings, such as an `undecided` cell, do not fail); `1` an error — or a warning too, with `--strict` |
-| `cells --base origin/<default> --json --fail-on-uncovered` | `0` every changed file that can define an entry point is mapped; `2` one is not (`uncoveredFiles`). `--files <path> ...` takes the paths directly instead of `--base` |
+| `cells --base origin/<base> --json --fail-on-uncovered` | `0` every changed file that can define an entry point is mapped; `2` one is not (`uncoveredFiles`). `--files <path> ...` takes the paths directly instead of `--base` |
+
+`<base>` is the branch the change will merge into: for an open PR its `baseRefName`
+(`gh pr view <PR> --json baseRefName -q .baseRefName`), which is not always the default branch;
+before a PR exists, the branch this one was cut from.
 
 `cells` prints `entries` (the entry points the change touches), `cells` (every role's cell for them,
 with its decision), `effects` (indirect operations) and `uncoveredFiles`.
 
 ## In `/godmode`: the three cases
 
-Run this in Phase 5 on **every** change in a repository that has `.gatecrasher/`, not only on
-changes that look auth-related: a shared helper, a serializer or a query builder can change who
-reaches what without mentioning auth.
+Run this on **every** change in a repository that has `.gatecrasher/`, not only on changes that
+look auth-related: a shared helper, a serializer or a query builder can change who reaches what
+without mentioning auth. It runs twice: in Phase 5 on the branch, to catch a problem before the
+PR opens, and in Phase 7 on the PR itself — `/godmode pr <n>` starts there — for the verdict that
+counts.
 
 **1. `.gatecrasher/` present, plugin installed, Node ≥ 24** — run `/gatecrasher:review` on the
-branch against the default branch. It validates the documents, maps the diff to cells, checks policy
+branch against the base it was cut from (Phase 5), and `/gatecrasher:review <PR>` on the PR (Phase
+7), which reads the PR's own `baseRefName`. A verdict counts only when its base is the PR's
+`baseRefName` and its head is the sha that will merge. It validates the documents, maps the diff to cells, checks policy
 changes for widening, and judges each affected cell. Its reply leads with **blocking / not
 blocking**.
 

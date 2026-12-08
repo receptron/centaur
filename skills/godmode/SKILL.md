@@ -39,7 +39,7 @@ and win over anything here. Reply in the user's language.
 | argument | what happens |
 |---|---|
 | `issue <n>` or an issue URL | the full flow below, from Phase 1 |
-| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8. When the PR changes what users see and carries no `/ui-review` report for its current screens, run `/ui-review` first (Phase 5, step 4) and add the report to the PR |
+| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8. When the PR changes what users see and carries no `/ui-review` report naming its current head, run `/ui-review` first (Phase 5, step 4) and add the report to the PR |
 | a quoted request | draft an issue from it with `/issue-draft`, show the draft in the Phase 2 question batch, create it on approval, then run the full flow |
 | nothing | ask which of the three |
 
@@ -153,8 +153,10 @@ Push, open the PR, and comment its link on the issue.
 4. When the repository has `.gatecrasher/`, run `/gatecrasher:review <PR>` on the head that will
    merge (`${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*); a push after it needs
    another.
-5. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
-6. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
+5. A push in this phase that changes UI files makes the `/ui-review` report stale: run it again on
+   the screens that push touched, so the report names the head that will merge.
+6. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
+7. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
    the result.
 
 ## Phase 8 — Merge

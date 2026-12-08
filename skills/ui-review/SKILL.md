@@ -55,8 +55,8 @@ For each screen, in this order:
    lands each time. A control focus never reaches, a focus you cannot see, or a trap you cannot
    Tab out of is a finding.
 5. **Press the main action** (viewpoint 4). Something on screen must change right away. Then try
-   to undo it. A confirmation dialog on a routine action is a finding; so is an irreversible one
-   without it.
+   to undo it. A confirmation dialog on a routine action is a finding; so is an irreversible action
+   with serious consequences (lost work, a large cost) that has neither a confirmation nor an undo.
 6. **Trigger an error** (viewpoints 4 and 8). Submit empty, then submit a value in a different but
    valid format (full-width digits, a hyphenated phone number, spaces around an email). Where does
    the error appear, does it say how to fix it, is the typed input still there, and was the
@@ -116,6 +116,8 @@ lint and fold its output in as evidence.
 
 One report, in this order:
 
+- **The head** — the commit the screens were checked on, so a later push can be seen to make the
+  report stale.
 - **Screens** — each with its route, the state it was checked in, and its screenshots.
 - **Findings by viewpoint** (1 to 8), each with:
   - **severity** — *blocks* (someone cannot finish the task: a keyboard trap, lost input, an
@@ -151,6 +153,8 @@ When `/godmode` runs this for a change that touches what a user sees:
   the report in the PR under Verification, with the screenshots it took. A check that could not
   run is listed as **not checked**, never left out; with no working browser, say that no
   screenshots could be taken instead of leaving them out silently.
+- A later push that changes UI files makes the report stale: run it again on the screens that push
+  touched, so the report in the PR names the head that will merge.
 - Fix the *blocks* and *hurts* findings that the change introduced or that its own new behaviour
   needs. A finding that was already there before the change — on a touched screen or not — is
   recorded in the report, not fixed: it is outside the issue's scope.

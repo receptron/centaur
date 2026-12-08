@@ -158,7 +158,7 @@ Try it, on every screen, as a first-time user: *Where am I? What do I do next? C
 
 **Operation**
 - [ ] Something on screen changes right after every press
-- [ ] Actions can be undone; only irreversible ones ask for confirmation
+- [ ] Actions can be undone; only an irreversible one with serious consequences (lost work, a large cost) asks for confirmation
 - [ ] Errors appear beside the field, with how to fix them; the input is kept
 - [ ] A multi-screen procedure shows which step this is
 - [ ] Frequent fields have defaults; rarely used settings are folded away
@@ -184,7 +184,7 @@ belong where the agent reads them every time — the project's `CLAUDE.md`:
 - Setting labels are positive ("Do X"); no negatives, no double negatives
 - Every icon has a word beside it; an icon-only button has a text alternative
 - Error messages appear beside the field, with how to fix it
-- Confirmation dialogs only for irreversible actions
+- Confirmation dialogs only for irreversible actions with serious consequences (lost work, a large cost)
 - State is never shown by colour alone; text contrast at least 4.5:1
 - Buttons, fields and headings use the shared components; no per-screen copies
 - One primary button per screen. Saving is either auto-save or a Save button, decided once; a Save button is always bottom right

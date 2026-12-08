@@ -29,6 +29,10 @@ and win over anything here. Reply in the user's language.
   a second, different model; without it a fresh Claude subagent reviews — independent of the author,
   but sharing the model's blind spots. Say which one this run uses at the start of Phase 7.
 - Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`.
+- **Optional:** the [gatecrasher](https://github.com/receptron/gatecrasher) plugin, in a repository
+  with a `.gatecrasher/` access policy. With it, an auth or permission change is held against the
+  written policy and stops only when access widens; without it, such a change always stops. The
+  whole procedure is `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`.
 
 ## Route the argument
 
@@ -54,6 +58,7 @@ This skill orchestrates; the depth lives in the skills it calls. Do not re-imple
 | a change claiming "behaves the same" | `/refactor-safely` |
 | proving the tests notice a broken decision | `/mutation-check` |
 | tidy after the merge | `/pr-merge-tidy` |
+| judging the change against the app's access policy, when `.gatecrasher/` exists | `/gatecrasher:review` (see `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`) |
 
 ## Phase 1 — Understand (no questions yet)
 
@@ -110,6 +115,8 @@ All of these, every time:
 4. **Run the app** when the change sits on a path every request or caller passes through, or the
    issue is about behaviour a user sees. Drive the happy path and the rejection against the process
    you started from this checkout, and name what you could not exercise.
+5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
+   looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
 
 ## Phase 6 — The PR
 
@@ -148,6 +155,8 @@ them. Merge only when ALL hold for one sha, the one you reviewed:
 - the last review round on that sha is clean;
 - every required check is green on that sha;
 - every bot comment is answered;
+- when the repository has `.gatecrasher/` and the plugin ran, its last verdict is **not blocking**
+  and was given on that sha;
 - no Item to Confirm is marked `[human]`.
 
 Immediately before merging, read the PR again (`gh pr view <PR> --json headRefOid,statusCheckRollup`)
@@ -172,8 +181,10 @@ Only these, and each stop says exactly what is needed:
 
 - **`[human]` items at merge time** — behaviour only the user can judge or reach (how a UI looks, a
   real device, an external account), a product choice Phase 2 did not settle, anything destructive
-  or irreversible, and any change to auth, permissions, secrets or billing. Stop with the PR green
-  and reviewed, and list what to test and how.
+  or irreversible, and any change to secrets or billing. A change to auth or permissions stops
+  too, unless `/gatecrasher:review` judged it **not blocking** against the repository's
+  `.gatecrasher/` policy on the sha that merges (`${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`); a
+  widened cell always stops. Stop with the PR green and reviewed, and list what to test and how.
 - **The claim does not hold** (Phase 1, step 3).
 - **The review concludes the PR should not merge as is** — a split, a different approach, or a
   close. Present the reasoning; the user decides.

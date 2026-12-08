@@ -43,3 +43,18 @@ each is in [`skills/`](https://github.com/receptron/centaur/blob/main/skills).
 | [`/pr-quality-sweep`](https://github.com/receptron/centaur/blob/main/skills/pr-quality-sweep/SKILL.md) | find bot comments nobody answered |
 | [`/dep-upgrade-safe`](https://github.com/receptron/centaur/blob/main/skills/dep-upgrade-safe/SKILL.md) | upgrade a dependency with its breaking changes researched |
 | [`/js-worktree-setup`](https://github.com/receptron/centaur/blob/main/skills/js-worktree-setup/SKILL.md) | a JS/TS worktree that builds and tests in seconds |
+
+## Raising a repository's quality
+
+From [ever-better](https://github.com/isamu/ever-better), copied at a pinned upstream commit. The CLI runs from TypeScript source, so these need Node 22.18+.
+
+| skill | what it does |
+|---|---|
+| [`/ever-better`](https://github.com/receptron/centaur/blob/main/skills/ever-better/SKILL.md) | the entry point: what tooling the repository lacks, what each gap costs, and which skill closes it |
+| [`/ever-better-run`](https://github.com/receptron/centaur/blob/main/skills/ever-better-run/SKILL.md) | the whole process, unattended: diagnose, install, freeze, then drain rule by rule until the backlog is empty |
+| [`/ever-better-prepare`](https://github.com/receptron/centaur/blob/main/skills/ever-better-prepare/SKILL.md) | check the agent instructions the process depends on exist, before a first run |
+| [`/ever-better-bootstrap`](https://github.com/receptron/centaur/blob/main/skills/ever-better-bootstrap/SKILL.md) | install the missing lint, format, test and CI tooling, and review the generated config |
+| [`/ever-better-freeze`](https://github.com/receptron/centaur/blob/main/skills/ever-better-freeze/SKILL.md) | pin today's violations as a ceiling that can only fall, and wire CI to enforce it |
+| [`/ever-better-drain`](https://github.com/receptron/centaur/blob/main/skills/ever-better-drain/SKILL.md) | work the frozen backlog down one rule at a time, with tests for the bugs it exposes |
+| [`/ever-better-dry`](https://github.com/receptron/centaur/blob/main/skills/ever-better-dry/SKILL.md) | turn duplication into shared functions and dead code into deletions |
+| [`/ever-better-migrate`](https://github.com/receptron/centaur/blob/main/skills/ever-better-migrate/SKILL.md) | move a JavaScript repository to TypeScript in one pass |

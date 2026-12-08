@@ -31,7 +31,16 @@ centaur user has to find and install it separately.
 - `--check` regenerates into a temporary directory and fails on any difference, extra file or
   missing file. CI clones upstream at the pinned commit and runs it, so the copy cannot drift.
 - The pinned commit must build to the published npm version: checked by building it and
-  diffing `dist/` against the npm tarball (command in the PR).
+  diffing `dist/` against the npm tarball. For 1.1.0 the only difference is
+  `dist/util/jsonIndent.*`, present in the tarball, imported by nothing and with no source in
+  upstream history — a stale file in the publisher's local build, so no command behaves
+  differently. The pin is still not byte-identical; the next upstream release should be published
+  from a clean build, and the pin moved to it.
+- Generated skills are recognised by their notice line: a sync removes every generated skill
+  directory before writing, and `--check` compares those directories whole, so a skill upstream
+  deletes, or a stray file in a generated directory, fails the check.
+- Upstream's entry skill falls back to `npm install -g ever-better`; the sync replaces that one
+  sentence (counted, so a changed upstream wording fails the sync) with "reinstall Centaur".
 - `/centaur:help` skill map, README / README.ja, site skills pages (en/ja) list the skills.
 
 ## Not in scope

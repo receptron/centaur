@@ -95,8 +95,8 @@ Two halves, and the split is about what can tell you when something broke:
 
 ## Start here
 
-1. **Check the CLI is reachable.** `node "${CLAUDE_PLUGIN_ROOT}/tools/ever-better/src/cli.ts" --help`. If npx cannot find it, install it:
-   `npm install -g ever-better`, or run it from a clone.
+1. **Check the CLI is reachable.** `node "${CLAUDE_PLUGIN_ROOT}/tools/ever-better/src/cli.ts" --help`. If it fails, check that Node is 22.18 or newer and that the file exists; if the file is
+   missing, reinstall the Centaur plugin. Do not install ever-better from npm instead: this copy is pinned.
 
 2. **Diagnose, read-only.** From the repo root:
 

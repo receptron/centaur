@@ -47,12 +47,16 @@ without mentioning auth. It runs twice: in Phase 5 on the branch, to catch a pro
 PR opens, and in Phase 7 on the PR itself — `/godmode pr <n>` starts there — for the verdict that
 counts.
 
-**1. `.gatecrasher/` present, plugin installed, Node ≥ 24** — run `/gatecrasher:review` on the
-branch against the base it was cut from (Phase 5), and `/gatecrasher:review <PR>` on the PR (Phase
-7), which reads the PR's own `baseRefName`. A verdict counts only when its base is the PR's
-`baseRefName` and its head is the sha that will merge. It validates the documents, maps the diff to cells, checks policy
-changes for widening, and judges each affected cell. Its reply leads with **blocking / not
-blocking**.
+**1. `.gatecrasher/` present, plugin installed, Node ≥ 24** — run `/gatecrasher:review`:
+
+- **Phase 5, on the branch:** `/gatecrasher:review origin/<base>`, naming the base the branch was
+  cut from. Always pass it: with no argument the skill compares against `origin/main`, which is
+  wrong for a `master` default or a release branch.
+- **Phase 7, on the PR:** `/gatecrasher:review <PR>`, which reads the PR's own `baseRefName`.
+
+A verdict counts only when its base is the PR's `baseRefName` and its head is the sha that will
+merge. The skill validates the documents, maps the diff to cells, checks policy changes for
+widening, and judges each affected cell. Its reply leads with **blocking / not blocking**.
 
 - **Not blocking**: the auth/permission part of **When to stop** does not apply. Record the verdict
   and the cells reviewed under Verification in the PR body. Secrets and billing still always stop.

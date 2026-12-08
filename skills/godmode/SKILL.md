@@ -116,8 +116,9 @@ All of these, every time:
 4. **Run the app** when the change sits on a path every request or caller passes through, or the
    issue is about behaviour a user sees. Drive the happy path and the rejection against the process
    you started from this checkout, and name what you could not exercise. When the change touches
-   what a user sees, run `/ui-review` on the screens it changes: fix its *blocks* and *hurts*
-   findings in those screens now, and keep the report and screenshots for the PR.
+   what a user sees, run `/ui-review` on the screens it changes: fix the *blocks* and *hurts*
+   findings the change introduced, record the ones that were already there, and keep the report
+   and screenshots for the PR.
 5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
    looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
 

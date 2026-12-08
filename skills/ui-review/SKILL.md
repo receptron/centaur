@@ -38,7 +38,7 @@ Use whatever browser tool the session has (the Playwright MCP's `browser_*` tool
 Chrome, or a Playwright script). A tool that is listed may still fail to launch its browser — an
 MCP server configured for another machine's browser path is common — so fall back to a Playwright
 script (`chromium.launch()`, `page.keyboard.press("Tab")`, `page.evaluate`) before giving up.
-With no working browser, say so, skip to step 3, and mark every live item **not checked**.
+With no working browser, say so, skip to section 3, and mark every live item **not checked**.
 
 For each screen, in this order:
 
@@ -75,22 +75,38 @@ For each screen, in this order:
 
 ## 3. Check the code
 
-Read the files from step 1 for what is decidable statically. These searches find candidates; each
-hit is read before it becomes a finding (an `outline: none` with a `:focus-visible` ring beside it
-is fine). Quote the globs — `--include='*.vue'` — and skip `node_modules` and build output: an
-unquoted `--include=*.vue` is expanded by zsh and the search fails before it runs.
+Read the files from section 1 for what is decidable statically. The searches below find
+candidates; each hit is read before it becomes a finding (an `outline: none` with a
+`:focus-visible` ring beside it is fine). They are POSIX extended regular expressions, so they
+work with the BSD `grep` on macOS as well as GNU `grep`. Quote the globs: an unquoted
+`--include=*.vue` is expanded by zsh and the search fails before it runs.
 
-| looking for | candidate search | viewpoint |
+```bash
+UI=(src)   # the directories that hold the screens
+X=(--exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build)   # arrays: zsh does not word-split a plain $X
+# 3: "OK" / "Yes" / bare "Submit" buttons, in markup and in i18n values
+grep -rnE '>[[:space:]]*(OK|Yes|No|Submit|はい|いいえ)[[:space:]]*<' "${UI[@]}" "${X[@]}" --include='*.vue' --include='*.tsx' --include='*.jsx' --include='*.html'
+grep -rnE "[:=][[:space:]]*[\"']?(OK|Yes|No|Submit|はい|いいえ)[\"']?[[:space:]]*,?$" "${UI[@]}" "${X[@]}" --include='*.ts' --include='*.js' --include='*.json' --include='*.yaml'
+# 3: negative setting labels
+grep -rnE "(Disable|Don't|Do not|Hide|Turn off|無効|非表示|ない[\"'<])" "${UI[@]}" "${X[@]}" --include='*.vue' --include='*.tsx' --include='*.ts' --include='*.json'
+# 4: confirmation dialogs (then check which actions open them)
+grep -rnE '\bconfirm\(' "${UI[@]}" "${X[@]}" --include='*.vue' --include='*.ts' --include='*.tsx'
+# 7: in-screen Back
+grep -rnE 'history\.back|router\.back|navigate\(-1\)|>[[:space:]]*(Back|戻る)[[:space:]]*<' "${UI[@]}" "${X[@]}" --include='*.vue' --include='*.ts' --include='*.tsx'
+# 8: paste blocked
+grep -rnE 'onPaste|@paste|onpaste' "${UI[@]}" "${X[@]}" --include='*.vue' --include='*.tsx' --include='*.jsx'
+# 6: removed focus outline (read each: is there a replacement focus style?)
+grep -rnE 'outline:[[:space:]]*(none|0)|focus:outline-none' "${UI[@]}" "${X[@]}" --include='*.vue' --include='*.css' --include='*.scss' --include='*.tsx'
+```
+
+What no search finds reliably is read in the components instead:
+
+| looking for | where to read | viewpoint |
 |---|---|---|
-| "OK" / "Yes" buttons, bare "Submit" | `grep -rnE '>(OK\|Yes\|No\|Submit\|はい\|いいえ)<' <ui dirs>` and the i18n files | 3 |
-| negative setting labels | labels or i18n strings containing `Disable`, `Don't`, `Hide`, `Turn off`, `しない`, `無効`, `非表示` | 3 |
 | a checkbox for one yes/no question; a switch that only applies on Save | the switch / checkbox components and where their value is saved | 3 |
 | placeholder used as a label | inputs with a `placeholder` and no `<label>`, `aria-label` or `aria-labelledby` | 3 |
 | icon-only buttons without a name | buttons whose only child is an icon or `<svg>`, with no `aria-label` | 2, 6 |
-| confirmation on routine actions | `confirm(`, dialog components opened before saves or edits | 4 |
-| paste blocked, password never shown | `onPaste` / `@paste` / `onpaste` with `preventDefault`, a password field with no visibility toggle, a second email field | 8 |
-| in-screen Back | `history.back`, `router.back`, `navigate(-1)`, buttons labelled "Back" / `戻る` | 7 |
-| removed focus outline | `outline: none` / `outline: 0` / `focus:outline-none` without a replacement focus style | 6 |
+| a password field with no visibility toggle; a second email field | the login and sign-up forms | 8 |
 | one-off copies of shared parts | a button or input styled inline instead of using the shared component | 1 |
 
 If the repository lints with eslint-plugin-jsx-a11y or eslint-plugin-vuejs-accessibility, run the
@@ -130,9 +146,11 @@ Propose them; do not write them. Changing a project's rules is the user's call.
 
 When `/godmode` runs this for a change that touches what a user sees:
 
-- Run steps 1 to 4 on the changed screens before the PR opens, and put the report in the PR under
-  Verification, with the screenshots.
-- *blocks* and *hurts* findings in the change's own screens are fixed in the PR before it opens; a
-  finding in a screen the change did not touch is recorded, not fixed.
+- Run the whole procedure — sections 1 to 4, including every live check in section 2 — on the
+  changed screens before the PR opens, and put the report in the PR under Verification, with the
+  screenshots. A check that could not run is listed as **not checked**, never left out.
+- Fix the *blocks* and *hurts* findings that the change introduced or that its own new behaviour
+  needs. A finding that was already there before the change — on a touched screen or not — is
+  recorded in the report, not fixed: it is outside the issue's scope.
 - The `[human]` item for how the UI looks stays. The report is what the human checks against: list
   the screenshots and the checklist lines marked **not checked**.

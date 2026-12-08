@@ -32,8 +32,9 @@ same flow but waits for your yes before every phase, commit, push and merge.
 5. **Prove it.** Format, lint, build, typecheck and the full suite. Every decision is broken once
    to show a test notices. Any "behaves the same" claim goes through `/refactor-safely`. The app is
    run when the change sits on a path every request passes through. A change to what users see goes
-   through `/ui-review`, and its report and the screenshots it took go into the PR (with no working
-   browser, the report says so and lists the live checks as not checked).
+   through `/ui-review` — on a local or test instance, never pressing an action that sends, pays,
+   publishes or deletes real data — and its report and the screenshots it took go into the PR (with
+   no working browser, the report says so and lists the live checks as not checked).
 6. **Open the PR.** Summary, Items to Confirm (anything only a human can settle is marked
    `[human]`), the user's prompt, and what was verified.
 7. **Review and CI.** The review loop — with Codex when installed, otherwise a fresh Claude subagent —

@@ -116,7 +116,9 @@ All of these, every time:
 4. **Run the app** when the change sits on a path every request or caller passes through, or the
    issue is about behaviour a user sees. Drive the happy path and the rejection against the process
    you started from this checkout, and name what you could not exercise. When the change touches
-   what a user sees, run `/ui-review` on the screens it changes: fix the *blocks* and *hurts*
+   what a user sees, run `/ui-review` on the screens it changes, against a local or test instance
+   only — it never fires an action with an effect outside the screen (send, pay, publish, delete
+   real data), and reports such an action as not checked: fix the *blocks* and *hurts*
    findings the change introduced, record the ones that were already there, and keep the report
    and the screenshots it took for the PR. With no working browser the report says so and lists
    the live checks as **not checked**; that report is what goes in the PR.

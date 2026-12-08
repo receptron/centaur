@@ -32,6 +32,15 @@ list) before starting.
 
 ## 2. Check them live
 
+**Only against an instance nothing real depends on.** Drive a local or test instance with test
+data and a test account — never production, a shared staging others are using, or the user's own
+account, even when the argument is a URL. Before pressing any action or submitting any form, ask
+what it does beyond this screen: sending a message or email, charging money, publishing,
+deleting data that is not disposable test data, calling an external service. If it does, do not
+press it: mark that check **not checked**, name the action, and check what can be checked without
+firing it (its label, its confirmation, whether an undo is offered). A URL you cannot confirm is a
+disposable instance gets the screenshot, word and Tab checks only.
+
 Start the app the way the repository says (README, `package.json` scripts) and confirm the process
 you are talking to is this checkout — something already answering on the port is not evidence.
 Use whatever browser tool the session has (the Playwright MCP's `browser_*` tools, Claude in
@@ -54,10 +63,12 @@ For each screen, in this order:
 4. **Tab through to the end** (viewpoint 6). Press Tab repeatedly from the top, noting where focus
    lands each time. A control focus never reaches, a focus you cannot see, or a trap you cannot
    Tab out of is a finding.
-5. **Press the main action** (viewpoint 4). Something on screen must change right away. Then try
+5. **Press the main action** (viewpoint 4), within the rule at the top of this section. Something
+   on screen must change right away. Then try
    to undo it. A confirmation dialog on a routine action is a finding; so is an irreversible action
    with serious consequences (lost work, a large cost) that has neither a confirmation nor an undo.
-6. **Trigger an error** (viewpoints 4 and 8). Submit empty, then submit a value in a different but
+6. **Trigger an error** (viewpoints 4 and 8), within the same rule — a valid submission is a real
+   submission. Submit empty, then submit a value in a different but
    valid format (full-width digits, a hyphenated phone number, spaces around an email). Where does
    the error appear, does it say how to fix it, is the typed input still there, and was the
    valid-but-different format accepted?

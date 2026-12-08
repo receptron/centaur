@@ -39,7 +39,7 @@ and win over anything here. Reply in the user's language.
 | argument | what happens |
 |---|---|
 | `issue <n>` or an issue URL | the full flow below, from Phase 1 |
-| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8 |
+| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8. When the PR changes what users see and carries no `/ui-review` report for its current screens, run `/ui-review` first (Phase 5, step 4) and add the report to the PR |
 | a quoted request | draft an issue from it with `/issue-draft`, show the draft in the Phase 2 question batch, create it on approval, then run the full flow |
 | nothing | ask which of the three |
 
@@ -118,7 +118,8 @@ All of these, every time:
    you started from this checkout, and name what you could not exercise. When the change touches
    what a user sees, run `/ui-review` on the screens it changes: fix the *blocks* and *hurts*
    findings the change introduced, record the ones that were already there, and keep the report
-   and screenshots for the PR.
+   and the screenshots it took for the PR. With no working browser the report says so and lists
+   the live checks as **not checked**; that report is what goes in the PR.
 5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
    looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
 
@@ -131,8 +132,9 @@ Body, in this order:
   that **only a human can settle** with `[human]`.
 - **User Prompt** — the issue link plus the Phase 2 answers in the user's own words.
 - Approach and key decisions, and **Verification** — what was run and what it showed, naming the
-  command rather than quoting counts. A UI change includes the `/ui-review` report and its
-  screenshots, and the `[human]` item for how it looks lists what the review marked **not checked**.
+  command rather than quoting counts. A UI change includes the `/ui-review` report and the
+  screenshots it took (or its statement that no browser could run), and the `[human]` item for how
+  it looks lists what the review marked **not checked**.
 - `Closes #<N>` only when the PR resolves the whole issue; otherwise `Refs #<N>`.
 
 Push, open the PR, and comment its link on the issue.

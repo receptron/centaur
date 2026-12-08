@@ -147,8 +147,10 @@ Propose them; do not write them. Changing a project's rules is the user's call.
 When `/godmode` runs this for a change that touches what a user sees:
 
 - Run the whole procedure — sections 1 to 4, including every live check in section 2 — on the
-  changed screens before the PR opens, and put the report in the PR under Verification, with the
-  screenshots. A check that could not run is listed as **not checked**, never left out.
+  changed screens before the PR opens — or, for `/godmode pr <n>`, before its review loop — and put
+  the report in the PR under Verification, with the screenshots it took. A check that could not
+  run is listed as **not checked**, never left out; with no working browser, say that no
+  screenshots could be taken instead of leaving them out silently.
 - Fix the *blocks* and *hurts* findings that the change introduced or that its own new behaviour
   needs. A finding that was already there before the change — on a touched screen or not — is
   recorded in the report, not fixed: it is outside the issue's scope.

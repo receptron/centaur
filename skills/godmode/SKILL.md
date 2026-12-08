@@ -29,9 +29,9 @@ and win over anything here. Reply in the user's language.
   a second, different model; without it a fresh Claude subagent reviews — independent of the author,
   but sharing the model's blind spots. Say which one this run uses at the start of Phase 7.
 - Every `codex exec` call follows `${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md`.
-- **Optional:** the [gatecrasher](https://github.com/receptron/gatecrasher) plugin, in a repository
-  with a `.gatecrasher/` access policy. With it, an auth or permission change is held against the
-  written policy and stops only when access widens; without it, such a change always stops. The
+- **Optional:** the [gatecrasher](https://github.com/receptron/gatecrasher) plugin and Node 24+, in
+  a repository with a `.gatecrasher/` access policy. With them, an auth or permission change is held against the
+  written policy and stops only when access widens; without any of them, such a change always stops. The
   whole procedure is `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`.
 
 ## Route the argument

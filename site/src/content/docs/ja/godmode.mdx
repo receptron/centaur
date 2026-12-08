@@ -49,7 +49,7 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 
 - 取り込みの時点で残っている `[human]` 項目。画面の見た目、実機や実際のアカウント、誰も決めていない製品上の判断、
   取り消せない操作、認証、権限、秘密情報、課金。ただしリポジトリに [gatecrasher](https://github.com/receptron/gatecrasher)
-  のアクセス方針（`.gatecrasher/`）があり、プラグインが入っていれば、`/gatecrasher:review` が問題なしと判定した認証や権限の変更は
+  のアクセス方針（`.gatecrasher/`）があり、プラグインが入っていて Node が 24 以上なら、`/gatecrasher:review` が問題なしと判定した認証や権限の変更は
   そのまま進む。アクセスを広げるセルは必ず止まる（[`docs/gatecrasher.md`](https://github.com/receptron/centaur/blob/main/docs/gatecrasher.md)）。
 - バグの主張が成り立たない。
 - レビューの結論が、PR を分ける、方向を変える、閉じる、のいずれかになった。

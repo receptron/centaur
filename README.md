@@ -29,7 +29,9 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 - **CI is green on the exact PR head that merges**, and the review round that passed was on that same
   head — the merge is refused if anything is pushed in between. Merges use a merge commit. Nothing is force-pushed.
 - **It stops for what only you can decide**: how something looks, anything irreversible, auth and
-  secrets.
+  secrets. With a [gatecrasher](https://github.com/receptron/gatecrasher) access policy in the
+  repository, the gatecrasher plugin installed and Node 24+, an auth change that keeps the policy
+  goes through; one that widens access still stops.
 
 ## What you need
 
@@ -38,6 +40,7 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 | **required** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), with a Claude account (subscription or API) | Centaur is a Claude Code plugin; Claude does the work |
 | **required** | the [GitHub CLI](https://cli.github.com/) `gh`, logged in, and a GitHub repository you can push to | the issue → PR → merge flow |
 | **recommended** | the [Codex CLI](https://github.com/openai/codex), with a ChatGPT or OpenAI account, and GNU `timeout` (on macOS: `brew install coreutils`) | a second, *different* model reviews every change. Without it a fresh Claude subagent reviews instead — independent of the author, but sharing Claude's blind spots |
+| **optional** | the [gatecrasher](https://github.com/receptron/gatecrasher) plugin and Node 24+, for an app with logins and roles | `/gatecrasher:init` writes the app's intended access policy into the repository. With the plugin, Node 24+ and that policy, `/godmode` holds every auth or permission change against that policy and stops only when access widens; without any of them, it stops on every such change |
 
 ## Install
 

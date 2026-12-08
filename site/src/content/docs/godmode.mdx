@@ -36,11 +36,15 @@ same flow but waits for your yes before every phase, commit, push and merge.
    `[human]`), the user's prompt, and what was verified.
 7. **Review and CI.** The review loop — with Codex when installed, otherwise a fresh Claude subagent —
    runs to one clean round on an unchanged head.
-   Every other bot comment is answered, and CI is green.
+   Every other bot comment is answered, and CI is green. In a repository with a
+   [gatecrasher](https://github.com/receptron/gatecrasher) access policy (`.gatecrasher/`), the
+   gatecrasher plugin installed and Node 24+, `/gatecrasher:review <PR>` judges the head that will
+   merge against the PR's base.
 8. **Merge** — only here, and only when, for one commit:
    - the last review round on it is clean;
    - every required check is green on it;
    - every bot comment is answered;
+   - when gatecrasher ran, its last verdict on it, against the PR's base, is not blocking;
    - no `[human]` item is open.
 
    The head is re-read right before merging, and the merge is pinned with `--match-head-commit`,
@@ -52,7 +56,11 @@ same flow but waits for your yes before every phase, commit, push and merge.
 ## When it stops and asks
 
 - `[human]` items at merge time: how a UI looks, a real device or account, a product choice
-  nobody settled, anything irreversible, auth, permissions, secrets or billing.
+  nobody settled, anything irreversible, auth, permissions, secrets or billing. In a repository with
+  a [gatecrasher](https://github.com/receptron/gatecrasher) access policy (`.gatecrasher/`), the
+  plugin installed and Node 24+, an auth or permission change that `/gatecrasher:review` judges not blocking goes
+  through; a cell that widens access always stops
+  ([`docs/gatecrasher.md`](https://github.com/receptron/centaur/blob/main/docs/gatecrasher.md)).
 - The bug's claim does not hold.
 - The review concludes the PR should be split, redirected or closed.
 - CI stays red for a reason outside the change.

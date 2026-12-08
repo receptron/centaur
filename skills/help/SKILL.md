@@ -25,6 +25,7 @@ uncommitted work:
 | allowed to push there | `gh repo view --json viewerPermission` is `ADMIN`, `MAINTAIN` or `WRITE` | blocks opening a PR from a branch here: fork it (`gh repo fork`) or ask the owner for write access |
 | Centaur's rules are installed | `~/.claude/centaur/installed.json` exists — a presence check only | missing: the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup`. Present: say that `/centaur:setup status` checks each installed file |
 | Codex CLI (optional) | `command -v codex` | `/godmode` and `/mortal` review with a fresh Claude instead of a second model; `/codex-cross-review` needs it. Fine to start without |
+| gatecrasher (optional) | `.gatecrasher/` exists in the repository, `/gatecrasher:review` is among the skills this session can invoke, and Node is 24 or newer (the predicate in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *What is available*) | only matters for apps with logins and roles. Without all three, `/godmode` stops on every auth or permission change; with them, only when access widens. On an older Node, say that upgrading it is what is missing. `/plugin install gatecrasher@gatecrasher` after `/plugin marketplace add receptron/gatecrasher`, then `/gatecrasher:init` once per repository. Fine to start without |
 | uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |
 
 Never install, log in or run `/centaur:setup` for them — say what to type. Put blocking gaps
@@ -52,7 +53,11 @@ ONE question (AskUserQuestion), options by goal:
 - **A PR or CI needs attention** — ask which (red CI, review comments, many open PRs, after a merge).
 - **Improve existing code safely** — ask which (refactor, split a function, add tests, upgrade a package).
 
-A free-text answer is matched against the Skill map. If nothing fits, say so plainly — do not
+A free-text answer is matched against the Skill map. A question about who can read or change what
+in their app ("can one customer see another's orders?", "check our permissions") belongs to the
+gatecrasher plugin, not to a Centaur skill: `/gatecrasher:init` writes the access policy down,
+`/gatecrasher:audit` checks every entry point against it, `/gatecrasher:investigate` answers one
+such question. If the plugin is not installed, say how to add it (step 1) and stop there. If nothing fits, say so plainly — do not
 stretch a skill to cover it — and offer `/mortal "<their request>"`, which turns any request into an
 issue first. Ask at most one follow-up question.
 

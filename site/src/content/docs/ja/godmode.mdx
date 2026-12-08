@@ -32,11 +32,14 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 6. **PR を開く。** Summary、Items to Confirm（人間にしか決められないものには `[human]` を付ける）、
    利用者の依頼、何を確かめたか。
 7. **レビューと CI。** 二人目のレビュー役（Codex を入れていれば Codex、なければ新しく立てた Claude のサブエージェント）とのレビューの往復を、変わっていないコミットの上で指摘ゼロの回が一回出るまで続ける。
-   他のボットのコメントにはすべて答え、CI を緑にする。
+   他のボットのコメントにはすべて答え、CI を緑にする。リポジトリに [gatecrasher](https://github.com/receptron/gatecrasher)
+   のアクセス方針（`.gatecrasher/`）があり、gatecrasher プラグインが入っていて Node が 24 以上なら、
+   `/gatecrasher:review <PR>` が、取り込むコミットを PR の取り込み先と比べて判定する。
 8. **取り込む** — ここでだけ、しかも一つのコミットについて次がすべて成り立つときだけ取り込む。
    - そのコミットに対する最後のレビューの回で指摘がない。
    - 必須の検査がすべてそのコミットで緑。
    - ボットのコメントにすべて答えてある。
+   - gatecrasher を走らせたときは、そのコミットについて PR の取り込み先と比べた最後の判定が「問題なし」。
    - 未解決の `[human]` 項目がない。
 
    取り込む直前に先頭のコミットを読み直し、`--match-head-commit` で取り込みを固定する。
@@ -48,7 +51,9 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 ## 止まって聞く場面
 
 - 取り込みの時点で残っている `[human]` 項目。画面の見た目、実機や実際のアカウント、誰も決めていない製品上の判断、
-  取り消せない操作、認証、権限、秘密情報、課金。
+  取り消せない操作、認証、権限、秘密情報、課金。ただしリポジトリに [gatecrasher](https://github.com/receptron/gatecrasher)
+  のアクセス方針（`.gatecrasher/`）があり、プラグインが入っていて Node が 24 以上なら、`/gatecrasher:review` が問題なしと判定した認証や権限の変更は
+  そのまま進む。アクセスを広げるセルは必ず止まる（[`docs/gatecrasher.md`](https://github.com/receptron/centaur/blob/main/docs/gatecrasher.md)）。
 - バグの主張が成り立たない。
 - レビューの結論が、PR を分ける、方向を変える、閉じる、のいずれかになった。
 - 変更と関係のない理由で CI が赤いまま。

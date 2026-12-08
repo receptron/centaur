@@ -58,6 +58,7 @@ This skill orchestrates; the depth lives in the skills it calls. Do not re-imple
 | a change claiming "behaves the same" | `/refactor-safely` |
 | proving the tests notice a broken decision | `/mutation-check` |
 | tidy after the merge | `/pr-merge-tidy` |
+| checking the screens a change touches against the UI design principles | `/ui-review` |
 | judging the change against the app's access policy, when `.gatecrasher/` exists | `/gatecrasher:review` (see `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`) |
 
 ## Phase 1 — Understand (no questions yet)
@@ -114,7 +115,9 @@ All of these, every time:
    goes through `/refactor-safely`.
 4. **Run the app** when the change sits on a path every request or caller passes through, or the
    issue is about behaviour a user sees. Drive the happy path and the rejection against the process
-   you started from this checkout, and name what you could not exercise.
+   you started from this checkout, and name what you could not exercise. When the change touches
+   what a user sees, run `/ui-review` on the screens it changes: fix its *blocks* and *hurts*
+   findings in those screens now, and keep the report and screenshots for the PR.
 5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
    looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
 
@@ -127,7 +130,8 @@ Body, in this order:
   that **only a human can settle** with `[human]`.
 - **User Prompt** — the issue link plus the Phase 2 answers in the user's own words.
 - Approach and key decisions, and **Verification** — what was run and what it showed, naming the
-  command rather than quoting counts.
+  command rather than quoting counts. A UI change includes the `/ui-review` report and its
+  screenshots, and the `[human]` item for how it looks lists what the review marked **not checked**.
 - `Closes #<N>` only when the PR resolves the whole issue; otherwise `Refs #<N>`.
 
 Push, open the PR, and comment its link on the issue.

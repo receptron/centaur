@@ -8,7 +8,7 @@ change against it. Centaur uses it when it is there and changes nothing when it 
 it treats Codex.
 
 Without it, `/godmode` has nothing to hold an auth or permission change against, so it stops on
-every one. With it, it stops only when access widens or the change cannot be shown to keep the
+every one. With it, the gatecrasher plugin and Node 24+, it stops only when access widens or the change cannot be shown to keep the
 policy.
 
 ## What is available

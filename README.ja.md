@@ -24,7 +24,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 - **判断はすべて一度壊す。** 条件を反転し、呼び出しを外して、テストが赤くなることを確かめる（`/mutation-check`）。
 - **レビューの指摘には証拠が要る。** 二人目のレビュー役が PR を確かめる（`/codex-cross-review`）。Codex を入れていれば Codex、入れていなければ新しく立てた Claude のサブエージェント。merge を止められるのは、証拠のある指摘だけ。証拠とは、走らせた結果、何が間違っているかの証明、破っている規則の引用のどれか。
 - **merge する PR の最新の commit で、CI が全部合格している。** 通ったレビューの回も、その同じ commit に対するもの。その間に何かが push されたら、merge は拒まれる。merge commit で取り込み、強制 push はしない。
-- **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。リポジトリに [gatecrasher](https://github.com/receptron/gatecrasher) のアクセス方針があれば、方針を守る認証の変更はそのまま進み、アクセスを広げる変更だけが止まる。
+- **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。リポジトリに [gatecrasher](https://github.com/receptron/gatecrasher) のアクセス方針があり、gatecrasher プラグインが入っていて Node が 24 以上なら、方針を守る認証の変更はそのまま進み、アクセスを広げる変更だけが止まる。
 
 ## 必要なもの
 
@@ -33,7 +33,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | **必須** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)（Claude のアカウント。契約か API） | Centaur は Claude Code のプラグインで、作業するのは Claude |
 | **必須** | [GitHub CLI](https://cli.github.com/) の `gh`（ログイン済み）と、push できる GitHub のリポジトリ | issue → PR → merge の流れ |
 | **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント）と GNU の `timeout`（macOS では `brew install coreutils`） | 二人目の、別のモデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
-| **任意** | [gatecrasher](https://github.com/receptron/gatecrasher) プラグインと Node 24 以上（ログインや役割のあるアプリ向け） | `/gatecrasher:init` が、誰が何をしてよいかという意図をリポジトリに書き残す。あれば `/godmode` は認証や権限の変更をその方針と突き合わせ、アクセスが広がるときだけ止まる。なければ、そうした変更のたびに止まる |
+| **任意** | [gatecrasher](https://github.com/receptron/gatecrasher) プラグインと Node 24 以上（ログインや役割のあるアプリ向け） | `/gatecrasher:init` が、誰が何をしてよいかという意図をリポジトリに書き残す。プラグイン、Node 24 以上、その方針の三つが揃えば `/godmode` は認証や権限の変更をその方針と突き合わせ、アクセスが広がるときだけ止まる。一つでも欠ければ、そうした変更のたびに止まる |
 
 ## 入れ方
 

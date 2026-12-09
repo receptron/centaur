@@ -29,8 +29,11 @@ Either way, first find what the repository already says and stores:
 
 - the model document (`docs/data-model.md`, or a schema file, Zod/JSON Schema, ORM models,
   migrations, SQL DDL) — the machine-readable shape, if any, is a second source to compare;
-- where data is written: `grep` for file writes and database calls (`writeFile`, `fs.write`,
-  `INSERT`, `.save(`, `.set(`, `.update(`) and list each site;
+- where data is written: start from the store, not from verbs — the data paths (`data/`, the
+  file names in the model) and the store's client or connection — and list every call that writes
+  through them. Verbs help find candidates (`writeFile`, `appendFile`, write streams, `INSERT`,
+  `.save(`, `.create(`, `insert*`, `bulkWrite`, `replace*`, `upsert`, `.set(`, `.update(`) but a
+  project's own repository methods are found only from the store side;
 - the stored data itself, or samples (`data/`, `sample-data/`, fixtures, seeds);
 - the project's `CLAUDE.md` / `AGENTS.md` data rules.
 
@@ -96,6 +99,10 @@ commit: a later push makes the report stale.
 For each item, a finding needs `file:line` and the rule it breaks; an item you could not decide
 is **not checked**, with why.
 
+The **how** column names starting points, not the whole search. Each hit is read before it
+becomes a finding (a search term can match a harmless line), and a case no listed term matches
+is still in scope: the rule in the **check** column is what is being reviewed.
+
 | check | how | ch. |
 |---|---|---|
 | the shape changed and the model document did not, or the reverse | compare fields written/read in the diff with the tables; diff `docs/data-model.md` | 10 |
@@ -111,9 +118,9 @@ is **not checked**, with why.
 | a write outside the gate | every write site from section 0 that does not go through the gate | 12 |
 | the gate checks nothing, stops at the first problem, or has no test that refuses bad records | read the gate: does it compare the record with the model (a schema, Zod, field-by-field checks) and collect every problem before refusing? A gate that pushes and writes without looking is the first case. Then the tests: is there one where a malformed record (missing field, value off its list) must be refused? | 12 |
 | the shape changed and stored data was not migrated | when the diff adds, renames, retypes or removes a stored field (or a kind of record): look for a migration program in the diff (`migrations/`, `scripts/migrate*`, or the project's own place) that rewrites the stored data, can run twice without changing the result, and is run with the check before and after. Defaults in the reading code instead of a migration are a finding: the old records stay in the old shape | 16 |
-| a hard delete of something pointed at; `isDeleted` booleans; deleted-filters per screen | delete sites: where stored records are removed — SQL `DELETE`, `.remove(`, `.delete(`, `.destroy(`, `deleteOne` / `deleteMany`, `unlink` / `rm`, the `delete` operator on a stored record, and in a file store a collection narrowed (`.filter(`) or mutated (`.splice(`, `.pop(`, `.shift(`) whose result is then saved; a `.filter(` that only feeds a screen is not one. Against the document's deletion rules. Separately, read paths: is "leave out deleted records" written in one read function, or repeated in each screen or query? | 17 |
+| a hard delete of something pointed at; `isDeleted` booleans; deleted-filters per screen | delete sites: where stored records are removed — SQL `DELETE`, `.remove(`, `.delete(`, `.destroy(`, `deleteOne` / `deleteMany`, `unlink` / `rm`, the `delete` operator on a stored record, and in a file store a collection narrowed (`.filter(`) or mutated (`.splice(`, `.pop(`, `.shift(`) whose result replaces the stored collection it came from; a `.filter(` feeding a screen, an export, a cache or an index is not one. Against the document's deletion rules. Separately, read paths: is "leave out deleted records" written in one read function, or repeated in each screen or query? | 17 |
 | a direct overwrite of the data file | writes not going through temp file, `fsync`, `rename` | 18 |
-| read-modify-write with no version check; check-then-write outside the gate; repeatable requests with no key; sequential IDs from two places | save paths: a save with no `version` compared; a read, an `if` on what was read, then a write, outside the gate's one-at-a-time section; request handlers that create records with no request key (`idempotencyKey` or similar); IDs from `max + 1`, a counter or `Date.now()` | 19 |
+| read-modify-write with no version check; check-then-write outside the gate; repeatable requests with no key; sequential IDs from two places | save paths: a save with no `version` compared; a read, an `if` on what was read, then a write, outside the gate's one-at-a-time section; request handlers that create records with no request key (`idempotencyKey` or similar); IDs built from `max + 1`, a counter or `Date.now()` (a `Date.now()` timestamp field is not an ID) | 19 |
 | personal data or keys committed; real data in samples, fixtures or the PR | `git diff --name-only`, `.gitignore`, sample contents | 20 |
 
 ### Check the data

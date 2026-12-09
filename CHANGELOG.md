@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.6 — 2026-12-09
+
+A skill for making PR CI fast without checking less, built from what worked — and what did not — in two real repositories' CI history.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+! claude plugin update centaur@centaur
+```
+
+Then restart Claude Code and run `/centaur:setup update`: it refreshes `~/.claude/centaur/docs/cross-platform-ci.md`, which changed.
+
+### Added
+
+- **`/ci-speedup`** (#45). Measures where PR CI time goes — queue time apart from run time, and the job that finishes last — then fixes in order of cost and risk and proves each change with before/after run IDs. Covers the organisation-wide concurrent-job limit and its signature, a small gating job that doubles the longest job's queue, cancelling superseded runs per workflow, moving a slow OS off PRs only when it is the critical path, `merge_group` for merge queues, sharding only the last job (Vitest and Playwright), cache keys defined once, and a failure route for every run moved off PRs. Ships `scripts/ci-timing.sh`. Never speeds CI up by checking less.
+
+### Changed
+
+- **`docs/cross-platform-ci.md`** (#45): GitHub-hosted Windows images already have Defender's real-time scan off, so turning it off is for self-hosted runners; `setup-node` caches automatically only for npm; the concurrency example uses one group per workflow, so two workflows that copy it no longer cancel each other.
+
 ## 0.1.5 — 2026-12-09
 
 Five new skills — data design, screen review, branch protection, and tuning a skill against its own test cases — plus ever-better and chaff bundled in, gatecrasher as an optional companion, and a help skill and README that are easier to start from.

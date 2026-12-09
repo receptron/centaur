@@ -49,3 +49,6 @@ jobs:
         run: yarn ever-better check --no-write
       - name: Unit tests for the sync scripts
         run: yarn test
+      - name: Types and unit tests for the skill-gepa engine
+        working-directory: tools/skill-gepa
+        run: yarn install --frozen-lockfile && yarn typecheck && yarn test

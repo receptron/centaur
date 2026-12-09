@@ -26,7 +26,7 @@ uncommitted work:
 | Centaur's rules are installed | `~/.claude/centaur/installed.json` exists — a presence check only | missing: the skills work, but the rules that keep the agent honest are not loaded: type `/centaur:setup`. Present: say that `/centaur:setup status` checks each installed file |
 | Codex CLI (optional) | `command -v codex` | `/godmode` and `/mortal` review with a fresh Claude instead of a second model; `/codex-cross-review` needs it. Fine to start without |
 | gatecrasher (optional) | `.gatecrasher/` exists in the repository, `/gatecrasher:review` is among the skills this session can invoke, and Node is 24 or newer (the predicate in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *What is available*) | only matters for apps with logins and roles. Without all three, `/godmode` stops on every auth or permission change; with them, only when access widens. On an older Node, say that upgrading it is what is missing. `/plugin install gatecrasher@gatecrasher` after `/plugin marketplace add receptron/gatecrasher`, then `/gatecrasher:init` once per repository. Fine to start without |
-| Node 22.18 or newer (for ever-better) | `node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a*1000+b>=22018?0:1)'` | only the `/ever-better*` skills need it: their CLI runs from TypeScript source. Say that upgrading Node is what is missing. Fine to start without |
+| Node 22.18 or newer (for ever-better and skill-gepa) | `node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a*1000+b>=22018?0:1)'` | only the `/ever-better*` skills and `/skill-gepa` need it: their CLIs run from TypeScript source. Say that upgrading Node is what is missing. Fine to start without |
 | Node 24 or newer (for chaff) | `node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)'` | only `/chaff` and `/godmode`'s check of edited documents need it; without it that check is reported as not run. Fine to start without |
 | uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |
 
@@ -45,15 +45,25 @@ Say, in a few lines:
   with the user, stopping before every step; `/godmode` walks it without asking at each step, and
   still stops for anything only the user can decide.
 - Then the goal column of the **Skill map** below, one line per group — not every row.
+- Then three lines they can copy, so the names stick:
+
+  ```text
+  /mortal "the login button does nothing"     start from a request, confirming each step
+  /godmode issue 12                           take issue 12 all the way to a merge
+  /data-design review 34                      check PR 34 against the app's data model
+  ```
 
 ## 3. Ask what they want to do
 
 ONE question (AskUserQuestion), options by goal:
 
 - **Build or fix something** (Recommended when they are new) — go to step 4 with `/mortal`.
-- **Turn an idea into an issue** — `/issue-draft`.
+- **Plan or design before building** — ask which: turn an idea into an issue (`/issue-draft`),
+  decide what the app stores (`/data-design`), check a screen is usable (`/ui-review`).
 - **A PR or CI needs attention** — ask which (red CI, review comments, many open PRs, after a merge).
-- **Improve existing code safely** — ask which (refactor, split a function, add tests, upgrade a package).
+- **Improve or protect what exists** — ask which: refactor, split a function, add tests, upgrade a
+  package, raise the repository's quality tooling (`/ever-better`), make `main` accept changes only
+  through PRs (`/repo-protect`), check prose (`/chaff`), improve a skill (`/skill-fixtures`, then `/skill-gepa`).
 
 A free-text answer is matched against the Skill map. A question about who can read or change what
 in their app ("can one customer see another's orders?", "check our permissions") belongs to the
@@ -74,6 +84,19 @@ issue first. Ask at most one follow-up question.
   named it or confirmed it.
 - A request without an issue: `/mortal "<request>"` drafts the issue first. An existing issue:
   `/mortal issue <n>`. An open PR: `/mortal pr <n>`.
+
+## Installing, updating, removing
+
+When the user asks how to install Centaur, update it, or take it away, give the commands — they
+type them, the agent does not:
+
+| to | type |
+|---|---|
+| install | `/plugin marketplace add receptron/centaur`, `/plugin install centaur@centaur`, then `/centaur:setup` |
+| update | `/plugin marketplace update centaur`, then `! claude plugin update centaur@centaur` and a restart of Claude Code, then `/centaur:setup update` (refreshes the installed rules). A `/skill-gepa` user repeats its one-time install |
+| remove | `/centaur:setup remove` first (takes the rules out of `~/.claude`), then `! claude plugin uninstall centaur@centaur` |
+
+A leading `!` runs the rest as a terminal command from inside Claude Code.
 
 ## Explaining terms
 
@@ -103,11 +126,11 @@ gets a row in the same PR.
 | Start here: build or fix something, approving each step | `/mortal` |
 | Start here: the same, asking only what you must decide — for when you trust the flow | `/godmode` |
 | Plan: turn a rough idea into an issue, questioned in rounds when you want | `/issue-draft` |
+| Design: decide what an app stores and in what shape, and check changes against it | `/data-design` |
 | Prove: refactor without changing what the code does | `/refactor-safely` |
 | Prove: check the tests notice when a decision is broken | `/mutation-check` |
 | Prove: find what a change can break outside its diff | `/blast-radius` |
 | Prove: check a screen is usable without explanation, before a human looks | `/ui-review` |
-| Design: decide what an app stores and in what shape, and check changes against it | `/data-design` |
 | Prove: split a function that is too long | `/decompose-function` |
 | Prove: put untested logic under tests | `/harden-pure-logic` |
 | Review: have Codex review a PR until it is clean | `/codex-cross-review` |

@@ -77,7 +77,11 @@ no other plugin or skill claims that name.
 	<TabItem label="Update the plugin">
 		```text
 		/plugin marketplace update centaur
+		! claude plugin update centaur@centaur
 		```
+		The first line fetches the new version's listing; the second installs it (the `!` runs a
+		terminal command from inside Claude Code). Restart Claude Code afterwards. If you use
+		`/skill-gepa`, repeat its one-time install: the update replaces the plugin's folder.
 	</TabItem>
 	<TabItem label="Refresh the rules">
 		```text
@@ -91,5 +95,12 @@ no other plugin or skill claims that name.
 		/centaur:setup remove
 		```
 		Deletes exactly the files setup wrote, after showing the list. Everything is backed up first.
+	</TabItem>
+	<TabItem label="Remove the plugin">
+		```text
+		/centaur:setup remove
+		! claude plugin uninstall centaur@centaur
+		```
+		Take the rules out first: uninstalling the plugin leaves the copies in `~/.claude/rules/`.
 	</TabItem>
 </Tabs>

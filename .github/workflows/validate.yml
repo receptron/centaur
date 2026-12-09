@@ -41,5 +41,11 @@ jobs:
         run: node tools/ever-better/src/cli.ts diagnose
       - name: The chaff skill matches its pinned npm package
         run: node scripts/sync-chaff.mjs --check
+      - name: Install the lint tooling
+        run: yarn install --frozen-lockfile
+      - name: Lint the hand-written code
+        run: yarn lint
+      - name: No lint violation rose above the frozen baseline
+        run: yarn ever-better check --no-write
       - name: Unit tests for the sync scripts
-        run: node --test "test/*.mjs"
+        run: yarn test

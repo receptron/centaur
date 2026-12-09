@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "tool": "ever-better",
+  "phase": "drain",
+  "updatedAt": "2026-12-09T04:31:40.926Z",
+  "frozenAt": "2026-12-09T04:30:48.568Z",
+  "diagnosedAt": "2026-12-09T04:31:40.921Z",
+  "diagnosedCommit": "4835d61d2ab832fc8c23ea179286be68f80147a9",
+  "diagnosis": {
+    "packageManager": "yarn",
+    "language": "javascript",
+    "framework": "none",
+    "runtime": "node",
+    "typescriptFileRatio": 0.9166666666666666,
+    "tooling": {
+      "eslint": "flat",
+      "prettier": false,
+      "testRunner": "node:test",
+      "knip": false,
+      "jscpd": false,
+      "secretScanning": false,
+      "agentInstructions": []
+    },
+    "scripts": {
+      "lint": true,
+      "format": false,
+      "build": false,
+      "typecheck": false,
+      "test": true
+    },
+    "ci": {
+      "present": true,
+      "runners": [
+        "ubuntu-latest"
+      ],
+      "runsLint": true,
+      "runsTest": true,
+      "runsBuild": true,
+      "runsTypecheck": false,
+      "runsEverBetterCheck": true
+    },
+    "sizes": {
+      "total": 96,
+      "overFileLimit": 0,
+      "largest": []
+    },
+    "generatedSources": 0,
+    "gaps": [
+      {
+        "id": "typescript",
+        "title": "No TypeScript",
+        "detail": "Types are the cheapest rule set there is, and the type-aware lint tier cannot run without them. `ever-better migrate --all` converts the repo and prices the type errors.",
+        "phase": "bootstrap"
+      },
+      {
+        "id": "prettier",
+        "title": "No formatter",
+        "detail": "Formatting must land before linting starts, or the first drain PR is a diff nobody can read.",
+        "phase": "bootstrap"
+      },
+      {
+        "id": "knip",
+        "title": "No dead-code detection",
+        "detail": "knip reports unused exports and files. Report-only at first; a counter later.",
+        "phase": "tighten"
+      },
+      {
+        "id": "jscpd",
+        "title": "No duplication detection",
+        "detail": "jscpd is what turns 'this feels repetitive' into a number that can only go down.",
+        "phase": "split"
+      },
+      {
+        "id": "secret-scan",
+        "title": "Nothing would notice a committed credential",
+        "detail": "The one check with no baseline: a leaked key is already public, so it gates from the first run. GitHub's own push protection is a repository setting and cannot be seen from here, so ignore this if that is on.",
+        "phase": "bootstrap"
+      },
+      {
+        "id": "agent-instructions",
+        "title": "No CLAUDE.md / AGENTS.md",
+        "detail": "Draining is done by agents. Rules that live only in your head produce a different fix every session.",
+        "phase": "drain"
+      },
+      {
+        "id": "scripts",
+        "title": "Missing package scripts: format, build, typecheck",
+        "detail": "CI runs scripts, not commands. A gate with no script behind it cannot be enforced.",
+        "phase": "bootstrap"
+      },
+      {
+        "id": "ci-runners",
+        "title": "CI does not run on macos, windows",
+        "detail": "Path handling and file watching break per platform, and only per platform.",
+        "phase": "review"
+      }
+    ]
+  },
+  "rules": {},
+  "counters": {
+    "eslint:warnings": {
+      "baseline": 0,
+      "current": 0
+    }
+  },
+  "log": []
+}

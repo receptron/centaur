@@ -75,6 +75,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `/refactor-safely` | 新旧を並べて走らせ、リファクタで挙動が変わっていないことを証明する |
 | `/mutation-check` | 判断を壊したら、テストが気づくことを証明する |
 | `/blast-radius` | 変更が差分の外で何を壊しうるかを洗い出し、安全だと言える根拠の事実を実行で証明する |
+| `/ui-review` | 動いている画面を開いて操作し、コードも読んで、UI 設計の八つの観点で確かめる。指摘にはスクリーンショットを添え、繰り返す指摘はルールにする案を出す |
 | `/decompose-function` | 長い関数を安全に分ける |
 | `/harden-pure-logic` | 判断を純粋な関数に切り出し、両方向で網羅する |
 | `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで（Codex CLI が要る。ない場合、`/godmode` は新しく立てた Claude のサブエージェントを使う） |

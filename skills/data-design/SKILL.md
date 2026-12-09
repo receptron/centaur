@@ -4,7 +4,7 @@ description: Model an app's stored data before it is built, and hold changes to 
 argument-hint: "[design [feature or app] | review [PR number | branch] — default: what the request asks for; otherwise design when there is no docs/data-model.md, review when there is]"
 ---
 
-# What gets stored, and in what shape?
+# /data-design — what gets stored, and in what shape?
 
 Screens can be regenerated; six months of data in the wrong shape cannot. An agent fills every
 gap it is not told about with something plausible — `date` on one screen, `reservedAt` on the

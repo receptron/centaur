@@ -1,8 +1,10 @@
 ---
+name: decompose-function
 description: Take a large or complex function apart, one region at a time, without changing behaviour by accident. Use when a lint bound (max-lines-per-function, complexity, cognitive-complexity), a review, or your own reading says a function is too big — or when the user says "decompose this function", "this is too long, break it up", "split this function", "extract this block", "clear the ratchet entry". Covers the phase/frame model, how to pick the next region, the move catalogue, the adjacency invariants a split silently breaks (suspension, continuity, shared answers), re-pointing source-text guards that fail OPEN, and the per-tranche loop with its stop conditions. For proving equivalence in general — deletions, unifications, regex rewrites, lint sweeps — use /refactor-safely.
+argument-hint: "[file and function name]"
 ---
 
-# Decompose a complex function
+# /decompose-function — split a long function without changing what it does
 
 A big function is taken apart **one region per change**, and each change carries the same
 obligation: *say what the region was, show that moving it changed nothing, and leave the next

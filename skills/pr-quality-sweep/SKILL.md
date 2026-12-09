@@ -1,8 +1,10 @@
 ---
+name: pr-quality-sweep
 description: Sweep PRs in the current repo for unaddressed bot review comments (CodeRabbit, Sourcery, Codex) and refactoring needs, then fix them. Defaults to single-PR mode on the current branch's PR; pass a time window like "3d" / "72h" / "24h" for sweep mode across recent PRs.
+argument-hint: "[PR number | time window such as 3d or 72h] — default: the PR of the current branch"
 ---
 
-## PR Quality Sweep
+# /pr-quality-sweep — answer the review comments nobody answered
 
 Audit pull requests updated within a recent time window, triage CodeRabbit findings, and fix everything that is a real issue. Intended to run daily.
 

@@ -1,9 +1,10 @@
 ---
 name: skill-gepa
 description: Improve one Claude Code skill (a SKILL.md) with GEPA reflective prompt evolution — run the skill on its test fixtures, score each output (expected text + an LLM judge), let a teacher model rewrite the skill from the low-scoring cases, keep only rewrites that beat their parent, and pick the winner on held-out fixtures it never trained on. Writes candidates and a report to a separate folder and never overwrites the skill. Use when the user asks to "GEPAで改善", tune, optimise, shorten or harden a skill, or asks whether a rewritten skill is actually better. Needs at least 4 usable fixtures; when there are fewer, run /skill-fixtures first.
+argument-hint: "<skill folder> [--yes] [options]"
 ---
 
-# skill-gepa — evolve a skill against its fixtures, choose on held-out ones
+# /skill-gepa — evolve a skill against its fixtures, choose on held-out ones
 
 The engine is in the plugin's `tools/skill-gepa/` (TypeScript, run from source: Node 22.18+). This page is how to drive it and how to
 read what comes back.

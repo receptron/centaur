@@ -1,8 +1,10 @@
 ---
+name: issue-draft
 description: Turn a rough idea into a well-structured GitHub issue — explore the code, enumerate design options, surface the decisions needed, then file with gh issue create. When the decisions depend on each other, it can first question the user in rounds until every decision is made or the user has explicitly left it open. Use when the user dumps a half-formed feature/bug idea and says "think this through and file an issue", "make this an issue", "turn this into an issue", "issue first", or asks to be grilled or questioned on a plan before it becomes an issue ("grill me", "詰めて"). Issue only — never start implementing.
+argument-hint: "[the idea, in your own words]"
 ---
 
-# Issue Draft
+# /issue-draft — turn a rough idea into an issue worth implementing
 
 Think a rough idea through and file it as a GitHub issue.
 

@@ -16,29 +16,9 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 /mortal issue 124              # 同じ流れを、段階ごとにあなたの了承を取りながら
 ```
 
-## 神だけど、慎重
-
-速さは止まらないことから生まれます。正確さは関門から生まれ、`/godmode` はそれを飛ばしません。
-
-- **「同じ動き」は、走らせて示す。言葉で言い張らない。** 古いコードを写して、新しいコードの横で、作った入力に対して走らせる（`/refactor-safely`）。
-- **判断はすべて一度壊す。** 条件を反転し、呼び出しを外して、テストが赤くなることを確かめる（`/mutation-check`）。
-- **レビューの指摘には証拠が要る。** 二人目のレビュー役が PR を確かめる（`/codex-cross-review`）。Codex を入れていれば Codex、入れていなければ新しく立てた Claude のサブエージェント。merge を止められるのは、証拠のある指摘だけ。証拠とは、走らせた結果、何が間違っているかの証明、破っている規則の引用のどれか。
-- **merge する PR の最新の commit で、CI が全部合格している。** 通ったレビューの回も、その同じ commit に対するもの。その間に何かが push されたら、merge は拒まれる。merge commit で取り込み、強制 push はしない。
-- **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。リポジトリに [gatecrasher](https://github.com/receptron/gatecrasher) のアクセス方針があり、gatecrasher プラグインが入っていて Node が 24 以上なら、方針を守る認証の変更はそのまま進み、アクセスを広げる変更だけが止まる。
-
-## 必要なもの
-
-| | 何 | 何のため |
-|---|---|---|
-| **必須** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)（Claude のアカウント。契約か API） | Centaur は Claude Code のプラグインで、作業するのは Claude |
-| **必須** | [GitHub CLI](https://cli.github.com/) の `gh`（ログイン済み）と、push できる GitHub のリポジトリ | issue → PR → merge の流れ |
-| **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント）と GNU の `timeout`（macOS では `brew install coreutils`） | 二人目の、別のモデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
-| **任意** | [gatecrasher](https://github.com/receptron/gatecrasher) プラグインと Node 24 以上（ログインや役割のあるアプリ向け） | `/gatecrasher:init` が、誰が何をしてよいかという意図をリポジトリに書き残す。プラグイン、Node 24 以上、その方針の三つが揃えば `/godmode` は認証や権限の変更をその方針と突き合わせ、アクセスが広がるときだけ止まる。一つでも欠ければ、そうした変更のたびに止まる |
-| **任意** | Node 22.18 以上 | `/ever-better*` の skill だけが使う。その CLI は TypeScript のソースのまま動く |
-| **任意** | Node 22.18 以上と `yarn` か `npm` | `/skill-gepa` だけが使う。その仕組みは TypeScript のソースのまま動き、一度だけパッケージを一つ入れる |
-| **任意** | Node 24 以上 | `/chaff` と、`/godmode` が変更した文書を確かめるときだけ使う |
-
 ## 入れ方
+
+Claude Code と、ログイン済みの `gh` が要ります。全体は [必要なもの](#必要なもの) にあります。
 
 ```text
 /plugin marketplace add receptron/centaur
@@ -66,6 +46,38 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `japanese-prose` | 日本語の文の途中に英単語を混ぜない |
 
 **推奨**: [Codex CLI](https://github.com/openai/codex) を入れると（`npm i -g @openai/codex` のあと `codex login`）、二つのモデルでのレビューの往復が使えます。入れない場合、`/godmode` は新しい Claude のサブエージェントにレビューさせます。エージェントから `codex` を動かすときの落とし穴（応答が返ってこない、何も返さずに終わる）は [`docs/codex-cli.md`](docs/codex-cli.md) にまとめてあります。
+
+### 更新と削除
+
+```text
+/plugin marketplace update centaur           # Claude Code の中で: 新しい版の一覧を取ってくる
+! claude plugin update centaur@centaur       # それを入れる（先頭の ! で端末のコマンドになる）。そのあと Claude Code を起動し直す
+/centaur:setup update                        # setup が写した規則を新しくする。規則はひとりでには変わらない
+```
+
+外すときは、先に `/centaur:setup remove` を実行します（setup が書いたファイルだけを、一覧を見せてから消します）。そのあと `! claude plugin uninstall centaur@centaur` です。`/skill-gepa` を使うなら、更新のたびに最初の一度だけのインストールをやり直してください。更新でプラグインのフォルダが入れ替わるためです。
+
+## 神だけど、慎重
+
+速さは止まらないことから生まれます。正確さは関門から生まれ、`/godmode` はそれを飛ばしません。
+
+- **「同じ動き」は、走らせて示す。言葉で言い張らない。** 古いコードを写して、新しいコードの横で、作った入力に対して走らせる（`/refactor-safely`）。
+- **判断はすべて一度壊す。** 条件を反転し、呼び出しを外して、テストが赤くなることを確かめる（`/mutation-check`）。
+- **レビューの指摘には証拠が要る。** 二人目のレビュー役が PR を確かめる（`/codex-cross-review`）。Codex を入れていれば Codex、入れていなければ新しく立てた Claude のサブエージェント。merge を止められるのは、証拠のある指摘だけ。証拠とは、走らせた結果、何が間違っているかの証明、破っている規則の引用のどれか。
+- **merge する PR の最新の commit で、CI が全部合格している。** 通ったレビューの回も、その同じ commit に対するもの。その間に何かが push されたら、merge は拒まれる。merge commit で取り込み、強制 push はしない。
+- **あなたにしか決められないことでは止まる。** 見た目、取り返しのつかない操作、認証や秘密情報。リポジトリに [gatecrasher](https://github.com/receptron/gatecrasher) のアクセス方針があり、gatecrasher プラグインが入っていて Node が 24 以上なら、方針を守る認証の変更はそのまま進み、アクセスを広げる変更だけが止まる。
+
+## 必要なもの
+
+| | 何 | 何のため |
+|---|---|---|
+| **必須** | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)（Claude のアカウント。契約か API） | Centaur は Claude Code のプラグインで、作業するのは Claude |
+| **必須** | [GitHub CLI](https://cli.github.com/) の `gh`（ログイン済み）と、push できる GitHub のリポジトリ | issue → PR → merge の流れ |
+| **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント）と GNU の `timeout`（macOS では `brew install coreutils`） | 二人目の、別のモデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
+| **任意** | [gatecrasher](https://github.com/receptron/gatecrasher) プラグインと Node 24 以上（ログインや役割のあるアプリ向け） | `/gatecrasher:init` が、誰が何をしてよいかという意図をリポジトリに書き残す。プラグイン、Node 24 以上、その方針の三つが揃えば `/godmode` は認証や権限の変更をその方針と突き合わせ、アクセスが広がるときだけ止まる。一つでも欠ければ、そうした変更のたびに止まる |
+| **任意** | Node 22.18 以上 | `/ever-better*` の skill だけが使う。その CLI は TypeScript のソースのまま動く |
+| **任意** | Node 22.18 以上と `yarn` か `npm` | `/skill-gepa` だけが使う。その仕組みは TypeScript のソースのまま動き、一度だけパッケージを一つ入れる |
+| **任意** | Node 24 以上 | `/chaff` と、`/godmode` が変更した文書を確かめるときだけ使う |
 
 ## スキル
 

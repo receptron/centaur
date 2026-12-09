@@ -1,8 +1,10 @@
 ---
+name: codex-cross-review
 description: Dual-reviewer loop on a GitHub PR, tuned to converge in as FEW rounds as possible. User pastes a PR URL or number; you invoke Codex under a one-pass completeness contract — every finding this round, with severity, blast radius and the smallest resolving change — then YOU evaluate the whole batch, settle disagreements with Codex inside the same round, apply every accepted fix in one push, and re-request. Exit is ONE clean round on a head nothing was pushed to; a trivial PR takes two self-review passes and no Codex round at all. The tier sets how DEEP a round is, never how many rounds you owe. Any real finding costs one more round, which is why the loop's whole job is to make each round complete. Setup proves Codex's sandbox can actually run tests, bind a socket and reach GitHub before round 1, because a reviewer that cannot run something reports no findings. Every request carries a COMPACT ledger of settled findings so Codex does not re-litigate them, round 5 folds a whole-PR direction check into the same call rather than spending a round on it, and the third finding against one symbol stops the case-by-case fixing and re-shapes the rule instead. Dispatch each Codex round the moment you push — NEVER wait for CI, since the two answer different questions and serialising them spends the longer twice; run rounds for several PRs concurrently in the background. Throughout the loop you monitor CI, sync main, and resolve conflicts. The loop can also conclude the PR should be CLOSED rather than merged. You report to the user once at the end, not every round. Merge only when both reviewers are OK and CI is green.
+argument-hint: "<PR number or URL>"
 ---
 
-# Codex Cross-Review
+# /codex-cross-review — Claude fixes, Codex reviews, until a clean round
 
 Two-reviewer convergence loop. Codex raises findings; you (Claude Code) evaluate them with full context, apply real fixes, and request a follow-up review. Both reviewers must sign off before merge.
 

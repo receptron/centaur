@@ -78,7 +78,9 @@ Centaur のスキルは `/centaur:<name>` という名前になる。他のプ�
 	<TabItem label="プラグインを更新する">
 		```text
 		/plugin marketplace update centaur
+		! claude plugin update centaur@centaur
 		```
+		一行目で新しい版の一覧を取り、二行目でそれを入れる（先頭の `!` で、Claude Code の中から端末のコマンドを実行できる）。そのあと Claude Code を起動し直す。`/skill-gepa` を使うなら、最初の一度だけのインストールをやり直す。更新でプラグインのフォルダが入れ替わるため。
 	</TabItem>
 	<TabItem label="規則を更新する">
 		```text
@@ -92,5 +94,12 @@ Centaur のスキルは `/centaur:<name>` という名前になる。他のプ�
 		/centaur:setup remove
 		```
 		一覧を見せたうえで、`setup` が書いたファイルだけを正確に消す。消す前にすべてバックアップを取る。
+	</TabItem>
+	<TabItem label="プラグインを外す">
+		```text
+		/centaur:setup remove
+		! claude plugin uninstall centaur@centaur
+		```
+		先に規則を外す。プラグインを外しても、`~/.claude/rules/` に写した規則は残るため。
 	</TabItem>
 </Tabs>

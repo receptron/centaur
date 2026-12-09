@@ -1,8 +1,9 @@
 ---
+name: harden-pure-logic
 description: Clear the untested logic out of a repository, one target at a time — survey what is untested, reach it (moving it only when it cannot be reached where it is), prove any move changed nothing, and land it with tests that go red. Use when the user says "add more tests", "extract the pure functions and test them", "raise the coverage", "harden this module", or asks for a campaign across a module rather than one change. Covers picking targets by what breaks rather than by what is easy, the four ways past a type that blocks the test, the verification ladder each tranche owes, and what goes in the public repo versus the issue tracker. For the hazards of any individual move use /refactor-safely; for the review loop use /codex-cross-review.
 ---
 
-# Harden the pure logic of a repository
+# /harden-pure-logic — put the untested logic of a repository under tests
 
 A campaign, not a change. The unit is a **tranche**: one coherent target, one PR, one review
 loop, merged before the next starts. Ten tranches run this way beat one PR that touches ten

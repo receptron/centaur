@@ -14,6 +14,50 @@ issue all the way to a merged PR whenever every gate holds — and stops for wha
 /mortal issue 124             # the same flow, stopping for your yes before every step
 ```
 
+## Install
+
+You need Claude Code and a logged-in `gh`; the full list is under [What you need](#what-you-need).
+
+```text
+/plugin marketplace add receptron/centaur
+/plugin install centaur@centaur
+/centaur:setup
+```
+
+`/centaur:setup` asks which rule modules you want, then copies them into `~/.claude/rules/`, where
+Claude Code loads them every session. Run it again to change the selection, or use
+`/centaur:setup remove` to take them away. Your own `CLAUDE.md` is never touched.
+
+| module | what it asks of the agent |
+|---|---|
+| `core` | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing |
+| `git` | feature branches from an up-to-date base, merge commits, no force push, no `git add .` |
+| `issues-prs` | issue → plan → PR, a PR body a reviewer can act on, triage every bot |
+| `testing` | mock external APIs, design for testability, aim for CI under ten minutes |
+| `code-style` | short functions, names that say what they hold, comments only for WHY |
+| `learning` | turn a repeated correction into a check, a rule or a skill |
+| `docs-maintenance` | README and docs move with the code |
+| `typescript`, `vue` | language and framework rules |
+| `package-manager` | npm, yarn, pnpm or bun — you pick |
+| `japanese-prose` | for Japanese readers: no English words dropped mid-sentence |
+
+**Recommended:** install the [Codex CLI](https://github.com/openai/codex) (`npm i -g @openai/codex`,
+then `codex login`) for the two-model review loop. Without it, `/godmode` reviews with a fresh Claude
+subagent instead. The traps of running `codex` from an agent — calls that hang or return nothing — are
+collected in [`docs/codex-cli.md`](docs/codex-cli.md).
+
+### Update or remove
+
+```text
+/plugin marketplace update centaur           # inside Claude Code: fetch the new version's listing
+! claude plugin update centaur@centaur       # install it (the `!` runs a terminal command), then restart Claude Code
+/centaur:setup update                        # refresh the rules setup copied; they do not change by themselves
+```
+
+To remove Centaur, run `/centaur:setup remove` first (it deletes exactly the files setup wrote,
+after showing the list), then `! claude plugin uninstall centaur@centaur`. If you use `/skill-gepa`,
+repeat its one-time install after an update: the update replaces the plugin's folder.
+
 ## God, but careful
 
 Speed comes from not stopping. Correctness comes from the gates, and `/godmode` never skips them:
@@ -44,36 +88,6 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 | **optional** | Node 22.18+ | only for the `/ever-better*` skills, whose CLI runs from TypeScript source |
 | **optional** | Node 22.18+ and `yarn` or `npm` | only for `/skill-gepa`: its engine runs from TypeScript source and needs one package installed once |
 | **optional** | Node 24+ | only for `/chaff`, and for `/godmode`'s check of the documents a change edits |
-
-## Install
-
-```text
-/plugin marketplace add receptron/centaur
-/plugin install centaur@centaur
-/centaur:setup
-```
-
-`/centaur:setup` asks which rule modules you want, then copies them into `~/.claude/rules/`, where
-Claude Code loads them every session. Run it again to change the selection, or use
-`/centaur:setup remove` to take them away. Your own `CLAUDE.md` is never touched.
-
-| module | what it asks of the agent |
-|---|---|
-| `core` | evidence before "done": run both versions, verify against an external ground truth, reproduce before fixing |
-| `git` | feature branches from an up-to-date base, merge commits, no force push, no `git add .` |
-| `issues-prs` | issue → plan → PR, a PR body a reviewer can act on, triage every bot |
-| `testing` | mock external APIs, design for testability, aim for CI under ten minutes |
-| `code-style` | short functions, names that say what they hold, comments only for WHY |
-| `learning` | turn a repeated correction into a check, a rule or a skill |
-| `docs-maintenance` | README and docs move with the code |
-| `typescript`, `vue` | language and framework rules |
-| `package-manager` | npm, yarn, pnpm or bun — you pick |
-| `japanese-prose` | for Japanese readers: no English words dropped mid-sentence |
-
-**Recommended:** install the [Codex CLI](https://github.com/openai/codex) (`npm i -g @openai/codex`,
-then `codex login`) for the two-model review loop. Without it, `/godmode` reviews with a fresh Claude
-subagent instead. The traps of running `codex` from an agent — calls that hang or return nothing — are
-collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 
 ## Skills
 

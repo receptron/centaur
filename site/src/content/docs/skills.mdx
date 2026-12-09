@@ -38,6 +38,7 @@ each is in [`skills/`](https://github.com/receptron/centaur/blob/main/skills).
 | skill | what it does |
 |---|---|
 | [`/ci-parity`](https://github.com/receptron/centaur/blob/main/skills/ci-parity/SKILL.md) | run locally what CI will run, with the same flags |
+| [`/ci-speedup`](https://github.com/receptron/centaur/blob/main/skills/ci-speedup/SKILL.md) | bring PR CI under ten minutes: measure queue time apart from run time and find the job that finishes last, then cancel superseded runs, take work off the PR path, run platform-independent checks once, shard the critical path and cache what repeats, proving each change with before/after run IDs. Never by checking less. Ships `ci-timing.sh` |
 | [`/ci-fix`](https://github.com/receptron/centaur/blob/main/skills/ci-fix/SKILL.md) | fix a red CI run from its log |
 | [`/issue-draft`](https://github.com/receptron/centaur/blob/main/skills/issue-draft/SKILL.md) | turn a rough idea into an issue worth implementing — on request, it first questions you in rounds, each asking only what earlier answers made askable, until every decision is made or you have left it open |
 | [`/pr-merge-tidy`](https://github.com/receptron/centaur/blob/main/skills/pr-merge-tidy/SKILL.md) | the chores after a merge: issue comment, plan filed, branch removed |

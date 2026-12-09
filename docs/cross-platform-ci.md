@@ -124,10 +124,12 @@ on:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: gh issue create --title "Windows daily failed (${GITHUB_SHA::7})" --body "$RUN_URL" --label ci
   ```
-- Defender: disabling realtime monitoring (`Set-MpPreference -DisableRealtimeMonitoring $true`)
-  fixes yarn's EPERM-on-rename, but MAY only be done in the daily job (trusted code on main).
-  NEVER in a `pull_request` workflow — that switches protection off and then runs code the PR
-  supplied.
+- Defender: GitHub-hosted Windows images already ship with real-time monitoring off
+  (`actions/runner-images`, `images/windows/scripts/build/Configure-WindowsDefender.ps1`). On a
+  self-hosted runner, disabling it (`Set-MpPreference -DisableRealtimeMonitoring $true`) can fix
+  yarn's EPERM-on-rename, but MAY only be done in the daily job (trusted code on main). NEVER in a
+  `pull_request` workflow — that switches protection off and then runs code the PR supplied. Check
+  `Get-MpPreference` in the job before adding the step.
 
 ### 5. Skip what a change cannot reach — inside the job, never in `on:`
 
@@ -151,6 +153,8 @@ A docs/plans/markdown-only PR cannot change lint, build, or a second platform's 
   (`steps.setup-node.outputs.node-version`, for native ABI) + `hashFiles('yarn.lock')`, with a
   prefix `restore-keys` so a lockfile change starts from the previous tree. Still run
   `yarn install --frozen-lockfile` — warm, it is a no-op plus postinstall.
+- `setup-node` caches automatically only for npm; when you cache `node_modules` yourself, set
+  `package-manager-cache: false` so it is not cached twice.
 - Do NOT use `setup-node`'s `cache: yarn` for a large tree: it restores the download cache and the
   install still runs in full. On Windows, restoring a yarn cache tar onto NTFS is slower than a
   fresh install.
@@ -167,7 +171,7 @@ A docs/plans/markdown-only PR cannot change lint, build, or a second platform's 
 
 ```yaml
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}   # one group per workflow, or they cancel each other
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 ```
 

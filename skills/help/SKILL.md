@@ -116,6 +116,7 @@ gets a row in the same PR.
 | PRs: answer every bot comment nobody answered | `/pr-quality-sweep` |
 | PRs: take every open PR to done, one by one | `/pr-babysit` |
 | PRs: tidy up after a merge | `/pr-merge-tidy` |
+| PRs: make the default branch accept changes only through a PR | `/repo-protect` |
 | Dependencies: upgrade a package with its breaking changes checked | `/dep-upgrade-safe` |
 | Parallel work: a JS/TS worktree that builds in seconds | `/js-worktree-setup` |
 | Quality: find what tooling a repository lacks and where to start | `/ever-better` |

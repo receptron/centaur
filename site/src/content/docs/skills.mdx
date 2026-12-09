@@ -43,6 +43,7 @@ each is in [`skills/`](https://github.com/receptron/centaur/blob/main/skills).
 | [`/pr-merge-tidy`](https://github.com/receptron/centaur/blob/main/skills/pr-merge-tidy/SKILL.md) | the chores after a merge: issue comment, plan filed, branch removed |
 | [`/pr-babysit`](https://github.com/receptron/centaur/blob/main/skills/pr-babysit/SKILL.md) | sweep every open PR to done, one at a time |
 | [`/pr-quality-sweep`](https://github.com/receptron/centaur/blob/main/skills/pr-quality-sweep/SKILL.md) | find bot comments nobody answered |
+| [`/repo-protect`](https://github.com/receptron/centaur/blob/main/skills/repo-protect/SKILL.md) | make the default branch accept changes only through a PR, via `gh api`: no force-push, no deletion, no direct push, and optionally required reviews and CI checks. Shows what is enforced now, builds the payload from it so it only tightens, applies after a yes and verifies with a fresh read. Asks who reviews first: GitHub never counts an author's own approval, so a required review would block a solo maintainer's every merge |
 | [`/dep-upgrade-safe`](https://github.com/receptron/centaur/blob/main/skills/dep-upgrade-safe/SKILL.md) | upgrade a dependency with its breaking changes researched |
 | [`/js-worktree-setup`](https://github.com/receptron/centaur/blob/main/skills/js-worktree-setup/SKILL.md) | a JS/TS worktree that builds and tests in seconds |
 

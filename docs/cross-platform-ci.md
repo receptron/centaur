@@ -171,7 +171,7 @@ A docs/plans/markdown-only PR cannot change lint, build, or a second platform's 
 
 ```yaml
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}   # one group per workflow, or they cancel each other
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 ```
 

@@ -7,7 +7,8 @@ command -v gh >/dev/null || { echo "gh CLI is required" >&2; exit 1; }
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
 
 secs='def secs(a; b): if a == null or b == null then null else ((b|fromdateiso8601) - (a|fromdateiso8601)) end;'
-median='def median: map(select(. != null)) | sort | if length == 0 then null else .[(length/2|floor)] end;'
+median='def median: map(select(. != null)) | sort | length as $n
+  | if $n == 0 then null elif $n % 2 == 1 then .[($n-1)/2] else ((.[$n/2-1] + .[$n/2]) / 2) end;'
 
 runs=$(gh api "repos/$repo/actions/workflows/$workflow/runs?event=$event&status=completed&per_page=$count" \
   --jq '[.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure") | .id]')
@@ -17,7 +18,7 @@ all_jobs='[]'
 printf '%-12s %-9s %8s %8s %8s  %s\n' run conclusion queue_s run_s total_s last_job
 for id in $(jq -r '.[]' <<<"$runs"); do
   run=$(gh api "repos/$repo/actions/runs/$id")
-  jobs=$(gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" --jq '.jobs')
+  jobs=$(gh api --paginate "repos/$repo/actions/runs/$id/jobs?per_page=100" --jq '.jobs[]' | jq -s .)
   all_jobs=$(jq -c --argjson add "$jobs" '. + $add' <<<"$all_jobs")
   jq -rn --argjson run "$run" --argjson jobs "$jobs" "$secs"'
     ($jobs | map(select(.completed_at != null)) | max_by(.completed_at)) as $last
@@ -42,10 +43,10 @@ jq -r "$secs $median"'
 echo
 echo "Runs not finished yet (seconds since each job was created):"
 now=$(date -u +%s)
-for status in queued in_progress; do
-  for id in $(gh api "repos/$repo/actions/workflows/$workflow/runs?status=$status&per_page=50" --jq '.workflow_runs[].id'); do
-    gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" \
-      | jq -r --argjson now "$now" --arg id "$id" '.jobs[] | select(.status != "completed")
+for status in requested waiting pending queued in_progress; do
+  for id in $(gh api --paginate "repos/$repo/actions/workflows/$workflow/runs?status=$status&per_page=100" --jq '.workflow_runs[].id'); do
+    gh api --paginate "repos/$repo/actions/runs/$id/jobs?per_page=100" --jq '.jobs[]' \
+      | jq -r --argjson now "$now" --arg id "$id" 'select(.status != "completed")
           | [$id, .status, ($now - (.created_at|fromdateiso8601)), .name] | @tsv'
   done
 done | awk -F'\t' 'BEGIN{n=0}{n++; printf "%-12s %-11s %8s  %s\n",$1,$2,$3,$4}END{if(n==0)print "  none"}'

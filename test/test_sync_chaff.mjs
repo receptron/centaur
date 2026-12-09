@@ -15,6 +15,11 @@ test("pins every package-spec form", () => {
     ["npx -p chaffjs -p @anthropic-ai/sdk chaffjs test", "npx -p chaffjs@1.0.0 -p @anthropic-ai/sdk chaffjs test"],
     ["npx --package chaffjs chaffjs test", "npx --package chaffjs@1.0.0 chaffjs test"],
     ["npx --package=chaffjs chaffjs test", "npx --package=chaffjs@1.0.0 chaffjs test"],
+    ["npx chaffjs@latest rules", "npx -y chaffjs@1.0.0 rules"],
+    ["npx -y chaffjs@^1 rules", "npx -y chaffjs@1.0.0 rules"],
+    ["npx -p chaffjs@next chaffjs test", "npx -p chaffjs@1.0.0 chaffjs test"],
+    ["npx --package=chaffjs@0.9.0 chaffjs test", "npx --package=chaffjs@1.0.0 chaffjs test"],
+    ["`npx chaffjs@latest`", "`npx -y chaffjs@1.0.0`"],
   ];
   cases.forEach(([input, expected]) => assert.equal(rewrite(input), expected));
 });
@@ -26,7 +31,9 @@ test("leaves prose and already pinned calls alone", () => {
 });
 
 test("refuses an unpinned call it cannot rewrite", () => {
-  assert.throws(() => rewrite("ok\nnpx --quiet chaffjs rules"), (error) => error instanceof Stop && /body line 2/.test(error.message));
+  ["ok\nnpx --quiet chaffjs rules", "ok\nnpx --quiet chaffjs@latest rules"].forEach((text) =>
+    assert.throws(() => rewrite(text), (error) => error instanceof Stop && /body line 2/.test(error.message)),
+  );
 });
 
 test("errorSummary skips warnings and prefers the error line", () => {

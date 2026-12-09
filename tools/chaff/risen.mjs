@@ -10,6 +10,8 @@ import { errorSummary, isGeneratedSkill, runMain, Stop, withTempDir } from "../.
 
 const MIN_NODE_MAJOR = 24;
 const CANNOT_RUN = 2;
+// One chaff run is a few seconds once cached; a first npx download can take longer, a hang never ends.
+const CHAFF_TIMEOUT_MS = 180_000;
 const DOC_PATTERN = /\.(md|mdx|markdown)$/;
 const RULE_LINE = /^ {10,}([a-z0-9/-]+)$/;
 const pin = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "UPSTREAM.json"), "utf8"));
@@ -50,7 +52,7 @@ const baseText = (base, file) => {
 const runChaffOn = (cwd, file) => {
   const result = (() => {
     try {
-      return { status: 0, stdout: execFileSync("npx", [...CHAFF, "--compact", file], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
+      return { status: 0, stdout: execFileSync("npx", [...CHAFF, "--compact", file], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: CHAFF_TIMEOUT_MS }) };
     } catch (error) {
       return { status: error.status, stdout: typeof error.stdout === "string" ? error.stdout : "", error };
     }

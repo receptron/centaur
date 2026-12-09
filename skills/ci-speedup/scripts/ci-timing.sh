@@ -41,10 +41,10 @@ jq -r "$secs $median"'
 
 # Completed runs hide the worst queueing: a job stuck behind the queue for hours is never "completed".
 echo
-echo "Runs not finished yet (seconds since each job was created):"
+echo "Runs not finished yet, $event only (seconds since each job was created):"
 now=$(date -u +%s)
 for status in requested waiting pending queued in_progress; do
-  for id in $(gh api --paginate "repos/$repo/actions/workflows/$workflow/runs?status=$status&per_page=100" --jq '.workflow_runs[].id'); do
+  for id in $(gh api --paginate "repos/$repo/actions/workflows/$workflow/runs?status=$status&event=$event&per_page=100" --jq '.workflow_runs[].id'); do
     gh api --paginate "repos/$repo/actions/runs/$id/jobs?per_page=100" --jq '.jobs[]' \
       | jq -r --argjson now "$now" --arg id "$id" 'select(.status != "completed")
           | [$id, .status, ($now - (.created_at|fromdateiso8601)), .name] | @tsv'

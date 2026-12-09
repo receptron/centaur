@@ -59,7 +59,8 @@ Every repository of the organisation draws on it. Past it, jobs wait, and the wa
 *every* runner type, including ubuntu jobs that used to start at once. Queue time rising on runners
 you did not touch is a hint, not proof: the organisation's load moves from week to week on its own.
 Check a control first, such as another repository of the same organisation over the same days. If
-its queues rose too, the load changed, not your workflow.
+its queues rose too, the shared load changed; that does not clear your workflow, but it means the
+rise cannot be pinned on it.
 
 **Look for a small job in front of the slowest one.** A `changes` or `setup` job that the longest
 job `needs:` makes that job queue twice: once for the small job, once for itself. On a busy day
@@ -188,7 +189,8 @@ runners you have: shards add queue time.
 - Split before and after by whether each run's code contains the change, not by date: a PR's own
   runs before the merge already have it. Then compare against a control over the same days (another
   repository of the organisation, or a workflow the change did not touch). If the control moved the
-  same way, the organisation's load changed, not your CI.
+  same way, the shared load changed, and the difference cannot be credited to or blamed on your
+  change alone.
 - Use enough runs for the tail to mean something; a few runs give a median and no p75 worth
   reading.
 - Don't put the figures in prose that outlives the PR (the rule on figures in prose: a number is true for one commit). Commit the commands
@@ -200,8 +202,9 @@ runners you have: shards add queue time.
   someone depends on, and do not add blind retries. Dropping a matrix leg is the user's decision.
 - **Prove the same checks still ran.** After a change, compare the test count, or the shard-union
   file list, with the run before it.
-- **Pick at most three changes at a time, ranked by time saved on the critical path.** A job off
-  the critical path saves nothing.
+- **Pick at most three changes at a time, ranked by their effect on the bottleneck you measured.**
+  When run time dominates, only time saved on the critical path counts. When queueing dominates, a
+  job off the critical path can still matter: taking it off PRs frees runners the others wait for.
 - **Don't let a change that cuts parallelism lengthen the critical path.** Measure it; don't argue it.
 - **The first push of a brand-new branch is not a valid test of a path filter or skip.** There is
   no earlier commit to diff against, so test with a second push.

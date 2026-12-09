@@ -35,7 +35,7 @@ for id in $(jq -r '.[]' <<<"$runs"); do
 done
 
 # A change can leave the median alone and still remove the long waits: compare the p75 as well.
-jq -r "$median $p75"' "Total, created -> last job: median \(median)s, p75 \(p75)s, max \(map(select(. != null)) | max)s over \(length) runs"' <<<"$totals"
+jq -r "$median $p75"' "Total, created -> last job: median \(median)s, p75 \(p75)s, max \(map(select(. != null)) | max)s over \(map(select(. != null)) | length) runs"' <<<"$totals"
 
 echo
 echo "Per job, median over the runs above (queue = created -> started, run = started -> completed):"

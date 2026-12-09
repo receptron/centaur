@@ -59,3 +59,9 @@ description: Centaur が同梱するすべてのスキル、使いどころ、�
 | [`/ever-better-drain`](https://github.com/receptron/centaur/blob/main/skills/ever-better-drain/SKILL.md) | 固定した残りを規則一つずつ減らし、見つかったバグにはテストを書く |
 | [`/ever-better-dry`](https://github.com/receptron/centaur/blob/main/skills/ever-better-dry/SKILL.md) | 重複を共通の関数にし、使われていないコードを消す |
 | [`/ever-better-migrate`](https://github.com/receptron/centaur/blob/main/skills/ever-better-migrate/SKILL.md) | JavaScript のリポジトリを一度に TypeScript へ移す |
+
+## 文章を確かめる
+
+| skill | 何をするか |
+|---|---|
+| [`/chaff`](https://github.com/receptron/centaur/blob/main/skills/chaff/SKILL.md) | 文章の linter である chaff で文書を確かめる。文書の種類を選び、指摘を一つずつ読み、直すか直さない理由を残し、`chaff.yaml` を調整する。版を固定した npm パッケージから写したもので、Node 24 以上が必要。`/godmode` は変更した Markdown にかけ、変更で増えた指摘だけに答える |

@@ -35,6 +35,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | **推奨** | [Codex CLI](https://github.com/openai/codex)（ChatGPT か OpenAI のアカウント）と GNU の `timeout`（macOS では `brew install coreutils`） | 二人目の、別のモデルが変更をレビューする。ない場合は新しく立てた Claude のサブエージェントがレビューする。書いた本人からは独立しているが、Claude と同じ見落としを持つ |
 | **任意** | [gatecrasher](https://github.com/receptron/gatecrasher) プラグインと Node 24 以上（ログインや役割のあるアプリ向け） | `/gatecrasher:init` が、誰が何をしてよいかという意図をリポジトリに書き残す。プラグイン、Node 24 以上、その方針の三つが揃えば `/godmode` は認証や権限の変更をその方針と突き合わせ、アクセスが広がるときだけ止まる。一つでも欠ければ、そうした変更のたびに止まる |
 | **任意** | Node 22.18 以上 | `/ever-better*` の skill だけが使う。その CLI は TypeScript のソースのまま動く |
+| **任意** | Node 24 以上 | `/chaff` と、`/godmode` が変更した文書を確かめるときだけ使う |
 
 ## 入れ方
 
@@ -84,6 +85,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `/dep-upgrade-safe` | 破壊的変更を調べたうえで依存を上げる |
 | `/js-worktree-setup` | 数秒でビルドとテストができる JS/TS の作業ツリー |
 | `/ever-better` と `/ever-better-*` | 品質の道具がほとんど無いリポジトリを、品質が上がる方向にしか動かない状態へ持っていく。足りないものを調べ、道具を入れ、今ある違反を上限として固定し、規則ごとに減らす（[ever-better](https://github.com/isamu/ever-better) から。Node 22.18 以上が必要） |
+| `/chaff` | 文章を確かめる。長すぎる文、水増し、文体の混在、合わない合計や日付。`/godmode` は変更した文書にかける（[chaff](https://www.npmjs.com/package/chaffjs) の版を固定して使う。Node 24 以上が必要） |
 
 ## どこから来たか
 

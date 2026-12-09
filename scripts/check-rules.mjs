@@ -2,6 +2,7 @@
 // module lost a placeholder that setup substitutes.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { isGeneratedSkill } from "./lib/vendor.mjs";
 
 const ROOTS = ["rules", "skills"];
 const PERSONAL = /\b(isamu|mulmoterminal|mulmoclaude|TNE_CHORE_MERGE)\b|~\/ss\//i;
@@ -13,11 +14,14 @@ const filesUnder = (dir) =>
     return statSync(full).isDirectory() ? filesUnder(full) : full.endsWith(".md") ? [full] : [];
   });
 
-const personalHits = ROOTS.flatMap(filesUnder).flatMap((file) =>
-  readFileSync(file, "utf8")
-    .split("\n")
-    .flatMap((line, index) => (PERSONAL.test(line) ? [`${file}:${index + 1}: ${line.trim()}`] : [])),
-);
+// A skill copied from upstream by scripts/sync-*.mjs carries upstream's own links; its sync check guards it.
+const personalHits = ROOTS.flatMap(filesUnder)
+  .filter((file) => !isGeneratedSkill(file, readFileSync(file, "utf8")))
+  .flatMap((file) =>
+    readFileSync(file, "utf8")
+      .split("\n")
+      .flatMap((line, index) => (PERSONAL.test(line) ? [`${file}:${index + 1}: ${line.trim()}`] : [])),
+  );
 
 const pmText = readFileSync("rules/package-manager.md", "utf8");
 const missingPlaceholders = PM_PLACEHOLDERS.filter((token) => !pmText.includes(token));

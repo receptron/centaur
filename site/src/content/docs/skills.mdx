@@ -67,3 +67,10 @@ From [ever-better](https://github.com/isamu/ever-better), copied at a pinned ups
 | skill | what it does |
 |---|---|
 | [`/chaff`](https://github.com/receptron/centaur/blob/main/skills/chaff/SKILL.md) | check a document with chaff, the prose linter: pick the genre, read each finding, fix the text or record why not, and tune `chaff.yaml`. Copied from the pinned npm package; needs Node 24+. `/godmode` runs it on the Markdown a change edits and answers only the findings the change added |
+
+## Improving a skill
+
+| skill | what it does |
+|---|---|
+| [`/skill-fixtures`](https://github.com/receptron/centaur/blob/main/skills/skill-fixtures/SKILL.md) | write or repair a skill's test cases (`tests/fixtures/*.yaml`): real inputs, text a correct answer must contain, what must not appear, a description a judge can grade. Shown to you before anything is written |
+| [`/skill-gepa`](https://github.com/receptron/centaur/blob/main/skills/skill-gepa/SKILL.md) | improve one skill with GEPA: score it on its cases, let a stronger model rewrite it from the ones it failed, keep only rewrites that beat their parent, and adopt one only if it beats the original on held-out cases. Writes candidates and a report to a separate folder and never overwrites the skill. The engine runs from TypeScript source: Node 22.18+ |

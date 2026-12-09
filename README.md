@@ -42,6 +42,7 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 | **recommended** | the [Codex CLI](https://github.com/openai/codex), with a ChatGPT or OpenAI account, and GNU `timeout` (on macOS: `brew install coreutils`) | a second, *different* model reviews every change. Without it a fresh Claude subagent reviews instead — independent of the author, but sharing Claude's blind spots |
 | **optional** | the [gatecrasher](https://github.com/receptron/gatecrasher) plugin and Node 24+, for an app with logins and roles | `/gatecrasher:init` writes the app's intended access policy into the repository. With the plugin, Node 24+ and that policy, `/godmode` holds every auth or permission change against that policy and stops only when access widens; without any of them, it stops on every such change |
 | **optional** | Node 22.18+ | only for the `/ever-better*` skills, whose CLI runs from TypeScript source |
+| **optional** | Node 22.18+ and `yarn` or `npm` | only for `/skill-gepa`: its engine runs from TypeScript source and needs one package installed once |
 | **optional** | Node 24+ | only for `/chaff`, and for `/godmode`'s check of the documents a change edits |
 
 ## Install
@@ -96,6 +97,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/js-worktree-setup` | a JS/TS worktree that builds and tests in seconds |
 | `/ever-better` and `/ever-better-*` | take a repository with little quality tooling to one whose quality can only go up: diagnose, install the tooling, freeze today's violations as a ceiling, drain it rule by rule (from [ever-better](https://github.com/isamu/ever-better); needs Node 22.18+) |
 | `/chaff` | check prose: long sentences, padding, mixed styles, totals and dates that disagree. `/godmode` runs it on the documents a change edits (from [chaff](https://www.npmjs.com/package/chaffjs), pinned; needs Node 24+) |
+| `/skill-fixtures`, `/skill-gepa` | write test cases for a skill, then improve it with GEPA: a stronger model rewrites it from the cases it failed, and a rewrite is adopted only if it beats the original on cases it never saw. Never overwrites the skill (needs Node 22.18+) |
 
 ## Where it comes from
 

@@ -128,3 +128,5 @@ gets a row in the same PR.
 | Quality: turn duplication into shared functions and dead code into deletions | `/ever-better-dry` |
 | Quality: move a JavaScript repository to TypeScript in one pass | `/ever-better-migrate` |
 | Writing: check prose — long sentences, padding, mixed styles, totals and dates that disagree | `/chaff` |
+| Skills: write the test cases that score a skill | `/skill-fixtures` |
+| Skills: improve a skill against its test cases, adopting a rewrite only if it wins on cases it never saw | `/skill-gepa` |

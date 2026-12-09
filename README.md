@@ -41,6 +41,7 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 | **required** | the [GitHub CLI](https://cli.github.com/) `gh`, logged in, and a GitHub repository you can push to | the issue → PR → merge flow |
 | **recommended** | the [Codex CLI](https://github.com/openai/codex), with a ChatGPT or OpenAI account, and GNU `timeout` (on macOS: `brew install coreutils`) | a second, *different* model reviews every change. Without it a fresh Claude subagent reviews instead — independent of the author, but sharing Claude's blind spots |
 | **optional** | the [gatecrasher](https://github.com/receptron/gatecrasher) plugin and Node 24+, for an app with logins and roles | `/gatecrasher:init` writes the app's intended access policy into the repository. With the plugin, Node 24+ and that policy, `/godmode` holds every auth or permission change against that policy and stops only when access widens; without any of them, it stops on every such change |
+| **optional** | Node 22.18+ | only for the `/ever-better*` skills, whose CLI runs from TypeScript source |
 
 ## Install
 
@@ -90,6 +91,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/pr-merge-tidy`, `/pr-babysit`, `/pr-quality-sweep` | after-merge chores, sweeping open PRs to done, unanswered bot comments |
 | `/dep-upgrade-safe` | upgrade a dependency with its breaking changes researched |
 | `/js-worktree-setup` | a JS/TS worktree that builds and tests in seconds |
+| `/ever-better` and `/ever-better-*` | take a repository with little quality tooling to one whose quality can only go up: diagnose, install the tooling, freeze today's violations as a ceiling, drain it rule by rule (from [ever-better](https://github.com/isamu/ever-better); needs Node 22.18+) |
 
 ## Where it comes from
 

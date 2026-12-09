@@ -44,3 +44,18 @@ description: Centaur が同梱するすべてのスキル、使いどころ、�
 | [`/pr-quality-sweep`](https://github.com/receptron/centaur/blob/main/skills/pr-quality-sweep/SKILL.md) | 誰も答えていないボットのコメントを見つける |
 | [`/dep-upgrade-safe`](https://github.com/receptron/centaur/blob/main/skills/dep-upgrade-safe/SKILL.md) | 依存を、破壊的な変更を調べたうえで上げる |
 | [`/js-worktree-setup`](https://github.com/receptron/centaur/blob/main/skills/js-worktree-setup/SKILL.md) | 数秒でビルドとテストができる JS/TS の作業ツリーを用意する |
+
+## リポジトリの品質を上げる
+
+[ever-better](https://github.com/isamu/ever-better) を、upstream の決まったコミットから写したもの。CLI は TypeScript のソースのまま動くので、Node 22.18 以上が必要。
+
+| skill | 何をするか |
+|---|---|
+| [`/ever-better`](https://github.com/receptron/centaur/blob/main/skills/ever-better/SKILL.md) | 入口。リポジトリに足りない道具、それぞれが無いと何が困るか、どの skill で埋めるかを示す |
+| [`/ever-better-run`](https://github.com/receptron/centaur/blob/main/skills/ever-better-run/SKILL.md) | 全体を人の手を待たずに回す。調べ、道具を入れ、固定し、規則ごとに減らして残りが無くなるまで |
+| [`/ever-better-prepare`](https://github.com/receptron/centaur/blob/main/skills/ever-better-prepare/SKILL.md) | 初回の前に、この流れが頼るエージェント向けの指示がそろっているか確かめる |
+| [`/ever-better-bootstrap`](https://github.com/receptron/centaur/blob/main/skills/ever-better-bootstrap/SKILL.md) | 足りない lint・整形・テスト・CI の道具を入れ、生成された設定を見直す |
+| [`/ever-better-freeze`](https://github.com/receptron/centaur/blob/main/skills/ever-better-freeze/SKILL.md) | 今ある違反を、下がる方向にしか動かない上限として固定し、CI で守らせる |
+| [`/ever-better-drain`](https://github.com/receptron/centaur/blob/main/skills/ever-better-drain/SKILL.md) | 固定した残りを規則一つずつ減らし、見つかったバグにはテストを書く |
+| [`/ever-better-dry`](https://github.com/receptron/centaur/blob/main/skills/ever-better-dry/SKILL.md) | 重複を共通の関数にし、使われていないコードを消す |
+| [`/ever-better-migrate`](https://github.com/receptron/centaur/blob/main/skills/ever-better-migrate/SKILL.md) | JavaScript のリポジトリを一度に TypeScript へ移す |

@@ -29,3 +29,13 @@ jobs:
         run: node scripts/check-rules.mjs
       - name: The help skill's map covers every skill
         run: node scripts/check-help.mjs
+      - name: The ever-better copy matches its pinned upstream commit
+        run: |
+          repo=$(node -p 'require("./tools/ever-better/UPSTREAM.json").repository')
+          commit=$(node -p 'require("./tools/ever-better/UPSTREAM.json").commit')
+          git init -q "$RUNNER_TEMP/ever-better"
+          git -C "$RUNNER_TEMP/ever-better" fetch -q --depth 1 "$repo" "$commit"
+          git -C "$RUNNER_TEMP/ever-better" checkout -q FETCH_HEAD
+          node scripts/sync-ever-better.mjs "$RUNNER_TEMP/ever-better" --check
+      - name: The ever-better CLI runs from source
+        run: node tools/ever-better/src/cli.ts diagnose

@@ -23,12 +23,19 @@ export type Pool = { texts: Map<string, string>; trainScores: Map<string, number
 
 const cacheKey = (id: string, fixture: Fixture) => `${id}::${fixture.id}`;
 
-function makeScorer(deps: GepaDeps, pool: Pool) {
+/** Thrown before a scored case that would pass the metric-call limit, so the limit holds inside a step too. */
+export class MetricLimitReached extends Error {}
+
+const METRIC_LIMIT_REASON = 'metric-call budget used';
+
+/** One cache shared by every scorer; `limit` caps the scored cases (the original's first scoring is not capped). */
+function makeScorers(deps: GepaDeps, pool: Pool) {
   const cache = new Map<string, ReflectionRow>();
-  return async (id: string, fixture: Fixture): Promise<ReflectionRow> => {
+  return (limit: number) => async (id: string, fixture: Fixture): Promise<ReflectionRow> => {
     const key = cacheKey(id, fixture);
     const hit = cache.get(key);
     if (hit) return hit;
+    if (pool.metricCalls >= limit) throw new MetricLimitReached(METRIC_LIMIT_REASON);
     const row = await deps.scoreCase(pool.texts.get(id) ?? '', fixture);
     pool.metricCalls += 1;
     cache.set(key, row);
@@ -70,7 +77,7 @@ async function step(deps: GepaDeps, settings: GepaSettings, pool: Pool, train: r
 }
 
 function stopReason(deps: GepaDeps, settings: GepaSettings, pool: Pool, iteration: number, unusableRun: number): string | null {
-  if (pool.metricCalls >= settings.maxMetricCalls) return 'metric-call budget used';
+  if (pool.metricCalls >= settings.maxMetricCalls) return METRIC_LIMIT_REASON;
   if (iteration >= settings.maxIterations) return 'iteration cap reached';
   if (unusableRun >= MAX_CONSECUTIVE_UNUSABLE) return 'teacher replies kept coming back unusable';
   if (deps.outOfBudget()) return 'spend cap reached';
@@ -81,13 +88,15 @@ function stopReason(deps: GepaDeps, settings: GepaSettings, pool: Pool, iteratio
 export async function runGepa(deps: GepaDeps, settings: GepaSettings, originalMd: string, train: readonly Fixture[]): Promise<Pool> {
   const originalId = candidateHash(originalMd);
   const pool: Pool = { texts: new Map([[originalId, originalMd]]), trainScores: new Map(), metricCalls: 0, stoppedBecause: '' };
-  const score = makeScorer(deps, pool);
-  pool.trainScores.set(originalId, (await scoreAll(score, originalId, train)).map((r) => r.score));
+  const scorerWithin = makeScorers(deps, pool);
+  pool.trainScores.set(originalId, (await scoreAll(scorerWithin(Number.POSITIVE_INFINITY), originalId, train)).map((r) => r.score));
+  const score = scorerWithin(settings.maxMetricCalls);
   const loop = async (iteration: number, unusableRun: number): Promise<Pool> => {
     const reason = stopReason(deps, settings, pool, iteration, unusableRun);
     if (reason !== null) return { ...pool, stoppedBecause: reason };
     // A failure mid-step (the spend cap tripping inside a call, most often) ends the run but keeps the pool.
     const outcome = await step(deps, settings, pool, train, score).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+    if (outcome instanceof MetricLimitReached) return { ...pool, stoppedBecause: METRIC_LIMIT_REASON };
     if (outcome instanceof Error) return { ...pool, stoppedBecause: `stopped by an error: ${outcome.message}` };
     return loop(iteration + 1, outcome ? 0 : unusableRun + 1);
   };

@@ -89,3 +89,11 @@ test('a child identical to a pool member is not rescored', async () => {
   assert.equal(pool.texts.size, 1);
   assert.equal(pool.metricCalls, fixtures.length);
 });
+
+test('the metric-call limit holds inside a step, not only between steps', async () => {
+  const limit = fixtures.length + 3;
+  const d = deps();
+  const pool = await runGepa(d, { maxMetricCalls: limit, minibatchSize: 2, maxIterations: 50 }, 'skill', fixtures);
+  assert.ok(pool.metricCalls <= limit, `${pool.metricCalls} scored cases, limit ${limit}`);
+  assert.equal(pool.stoppedBecause, 'metric-call budget used');
+});

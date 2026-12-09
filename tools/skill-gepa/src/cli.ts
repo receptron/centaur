@@ -117,7 +117,7 @@ async function writeResults(args: CliArgs, pool: Pool, originalId: string, heldO
 
 async function tune(args: CliArgs, originalMd: string, split: { train: Fixture[]; validation: Fixture[] }): Promise<void> {
   await mkdir(args.outDir, { recursive: true });
-  const budget = new Budget(args.maxUsd);
+  const budget = new Budget(args.maxUsd, args.perCallUsd);
   const settings = makeSettings(args, budget);
   const originalId = candidateHash(originalMd);
   const deps = {

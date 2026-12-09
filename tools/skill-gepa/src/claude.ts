@@ -6,12 +6,17 @@ const MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 
 export type ClaudeReply = { text: string; costUsd: number; turns: number };
 
-/** Total spend across every call in the run; a call that would start past the cap is refused. */
+/**
+ * Total spend across every call in the run. Each call may cost up to its own per-call cap, so a call is
+ * refused unless that whole amount still fits: the run can reach the cap but not pass it.
+ */
 export class Budget {
   private spentUsd = 0;
   readonly capUsd: number;
-  constructor(capUsd: number) {
+  readonly perCallUsd: number;
+  constructor(capUsd: number, perCallUsd: number) {
     this.capUsd = capUsd;
+    this.perCallUsd = perCallUsd;
   }
   get spent(): number {
     return this.spentUsd;
@@ -20,13 +25,21 @@ export class Budget {
     this.spentUsd += usd;
   }
   assertRoom(): void {
-    if (this.spentUsd >= this.capUsd) {
+    if (this.spentUsd + this.perCallUsd > this.capUsd) {
       throw new BudgetExceeded(`spend cap $${this.capUsd.toFixed(2)} reached ($${this.spentUsd.toFixed(2)} spent)`);
     }
   }
 }
 
 export class BudgetExceeded extends Error {}
+
+/** A failed call that reported no cost (killed, timed out) may still have spent up to its cap: charge the cap. */
+export const failedCallCost = (reportedUsd: number, perCallUsd: number): number => (reportedUsd > 0 ? reportedUsd : perCallUsd);
+
+const stdoutOf = (err: unknown): string => {
+  if (typeof err !== 'object' || err === null || !('stdout' in err)) return '';
+  return typeof err.stdout === 'string' ? err.stdout : '';
+};
 
 const readNumber = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
@@ -60,6 +73,7 @@ export async function runClaude(args: readonly string[], opts: { cwd: string; ti
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     process.stderr.write(`[skill-gepa] claude -p failed in ${opts.cwd}: ${message.slice(0, 300)}\n`);
+    opts.budget.charge(failedCallCost(parseReply(stdoutOf(err)).costUsd, opts.budget.perCallUsd));
     return { text: '', costUsd: 0, turns: 0 };
   }
 }

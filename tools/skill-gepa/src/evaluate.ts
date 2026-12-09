@@ -50,6 +50,13 @@ async function readWrittenFiles(dir: string): Promise<WrittenFile[]> {
   return read.filter((f): f is WrittenFile => f !== null);
 }
 
+/**
+ * The student may write only into its case folder: file edits are auto-accepted there and nowhere else
+ * (`acceptEdits`), and Bash runs in Claude Code's OS sandbox, which limits writes to that folder. Anything
+ * that would need approval is refused, since `-p` has no one to ask.
+ */
+const STUDENT_SETTINGS = JSON.stringify({ sandbox: { enabled: true, autoAllowBashIfSandboxed: true } });
+
 /** Each case runs in its own EMPTY folder, so a file one case wrote can neither help nor hurt the next. */
 async function runStudent(settings: EvalSettings, candidateFile: string, fixture: Fixture): Promise<string> {
   const caseDir = path.join(settings.workDir, 'sandbox', `${path.basename(candidateFile, '.md')}-${candidateHash(fixture.id)}`);
@@ -62,7 +69,8 @@ async function runStudent(settings: EvalSettings, candidateFile: string, fixture
       '--disable-slash-commands',
       '--append-system-prompt-file', candidateFile,
       '--max-budget-usd', String(settings.perCallCapUsd),
-      '--dangerously-skip-permissions',
+      '--permission-mode', 'acceptEdits',
+      '--settings', STUDENT_SETTINGS,
       prompt,
     ],
     { cwd: caseDir, timeoutMs: settings.studentTimeoutMs, budget: settings.budget },

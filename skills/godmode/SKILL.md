@@ -39,7 +39,7 @@ and win over anything here. Reply in the user's language.
 | argument | what happens |
 |---|---|
 | `issue <n>` or an issue URL | the full flow below, from Phase 1 |
-| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8 |
+| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8. When the PR changes what users see and carries no `/ui-review` report naming its current head, run `/ui-review` first (Phase 5, step 4) and add the report to the PR |
 | a quoted request | draft an issue from it with `/issue-draft`, show the draft in the Phase 2 question batch, create it on approval, then run the full flow |
 | nothing | ask which of the three |
 
@@ -58,6 +58,7 @@ This skill orchestrates; the depth lives in the skills it calls. Do not re-imple
 | a change claiming "behaves the same" | `/refactor-safely` |
 | proving the tests notice a broken decision | `/mutation-check` |
 | tidy after the merge | `/pr-merge-tidy` |
+| checking the screens a change touches against the UI design principles | `/ui-review` |
 | judging the change against the app's access policy, when `.gatecrasher/` exists | `/gatecrasher:review` (see `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`) |
 
 ## Phase 1 — Understand (no questions yet)
@@ -114,7 +115,13 @@ All of these, every time:
    goes through `/refactor-safely`.
 4. **Run the app** when the change sits on a path every request or caller passes through, or the
    issue is about behaviour a user sees. Drive the happy path and the rejection against the process
-   you started from this checkout, and name what you could not exercise.
+   you started from this checkout, and name what you could not exercise. When the change touches
+   what a user sees, run `/ui-review` on the screens it changes, against a local or test instance
+   only — it never fires an action with an effect outside the screen (send, pay, publish, delete
+   real data), and reports such an action as not checked: fix the *blocks* and *hurts*
+   findings the change introduced, record the ones that were already there, and keep the report
+   and the screenshots it took for the PR. With no working browser the report says so and lists
+   the live checks as **not checked**; that report is what goes in the PR.
 5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
    looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
 
@@ -127,7 +134,9 @@ Body, in this order:
   that **only a human can settle** with `[human]`.
 - **User Prompt** — the issue link plus the Phase 2 answers in the user's own words.
 - Approach and key decisions, and **Verification** — what was run and what it showed, naming the
-  command rather than quoting counts.
+  command rather than quoting counts. A UI change includes the `/ui-review` report and the
+  screenshots it took (or its statement that no browser could run), and the `[human]` item for how
+  it looks lists what the review marked **not checked**.
 - `Closes #<N>` only when the PR resolves the whole issue; otherwise `Refs #<N>`.
 
 Push, open the PR, and comment its link on the issue.
@@ -146,8 +155,10 @@ Push, open the PR, and comment its link on the issue.
 4. When the repository has `.gatecrasher/`, run `/gatecrasher:review <PR>` on the head that will
    merge (`${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*); a push after it needs
    another.
-5. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
-6. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
+5. A push in this phase that changes UI files makes the `/ui-review` report stale: run it again on
+   the screens that push touched, so the report names the head that will merge.
+6. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
+7. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
    the result.
 
 ## Phase 8 — Merge

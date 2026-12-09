@@ -41,7 +41,9 @@ gh run view <id> --json jobs --jq '.jobs[] | {name, startedAt, completedAt, conc
 gh run view <id> --json jobs --jq '.jobs[] | select(.name=="<job>") | .steps[] | {name, startedAt, completedAt}'
 ```
 
-Measure several runs and take the median, not the best or worst one. Write down three numbers for the
+Measure several runs and take the median and a high percentile (p75), not the best or worst one.
+Queueing lives in the tail: a change can leave the median where it was and remove the hour-long
+waits, and a median alone would call that change useless. Write down three numbers for the
 slowest run in each workflow:
 - **queue**: how long its jobs waited for a runner;
 - **critical path**: the job that finishes last, and its slowest steps;
@@ -54,8 +56,10 @@ for the run IDs a PR body cites.
 **Count the jobs one push starts.** Hosted runners have a concurrent-job limit per account or
 organisation, with a much lower one for macOS (`docs.github.com/en/actions/reference/limits`).
 Every repository of the organisation draws on it. Past it, jobs wait, and the waits show up on
-*every* runner type, including ubuntu jobs that used to start at once. That is the signature to
-look for: queue time rising on runners you did not touch.
+*every* runner type, including ubuntu jobs that used to start at once. Queue time rising on runners
+you did not touch is a hint, not proof: the organisation's load moves from week to week on its own.
+Check a control first, such as another repository of the same organisation over the same days. If
+its queues rose too, the load changed, not your workflow.
 
 **Look for a small job in front of the slowest one.** A `changes` or `setup` job that the longest
 job `needs:` makes that job queue twice: once for the small job, once for itself. On a busy day
@@ -64,8 +68,8 @@ the double wait can exceed the run. Fold the small job's check into the long job
 Decide which number dominates:
 - **Queue dominates.** Many open PRs, superseded heads still running, a scarce runner type (macOS
   on a public repo), or the organisation's concurrent-job limit. Fix the concurrency first
-  (step 2). More sharding makes this worse, and so can moving a slow OS off PRs: if the limit is
-  the bottleneck, the queue moves to the remaining runners and the total does not fall.
+  (step 2). More sharding makes this worse. Taking a scarce runner type off PRs mostly shortens the
+  tail, so judge it on the p75, not the median.
 - **Run time dominates.** Shorten the critical path (steps 3 to 6). Only the job that finishes last
   is worth speeding up.
 
@@ -108,9 +112,11 @@ concurrency:
   Recipe in the doc, §4.
 - **Docs-only changes** are skipped inside the job, never with `paths-ignore` on a required check,
   because a skipped required check never reports and blocks the merge.
-- **Moving a slow OS to main and a daily run helps only when that OS is the critical path and the
-  queue is not the limit.** Re-measure the total after the move, not just that job. The same move
-  has cut the total in one repository and raised it in another, where the queue was the real limit.
+- **Moving a slow OS to main and a daily run helps when that OS is the critical path, or when its
+  runners are the scarce ones PRs queue behind.** Re-measure the total after the move, not just that
+  job, and compare the p75 as well as the median: moving a scarce runner off PRs can leave the
+  median flat and still cut the long waits sharply. The daily run needs a failure route (see the
+  guardrails); without one, the platform is no longer checked by anyone who reads the result.
 - **Check the path filters of the other workflows** after moving a job off PRs. A smoke or
   integration workflow with a broad filter (`packages/**`) can quietly put the same runner type
   back on almost every PR.
@@ -177,7 +183,14 @@ runners you have: shards add queue time.
 ## 7. Prove the result with the same measurement
 
 - Re-run step 1 on the PR that made the change, and again on PRs after it merged.
-- Report queue, critical path and total before and after, each with the run IDs it came from.
+- Report queue, critical path and total before and after, each with the run IDs it came from. For
+  the total, give the median and the p75; the script prints both.
+- Split before and after by whether each run's code contains the change, not by date: a PR's own
+  runs before the merge already have it. Then compare against a control over the same days (another
+  repository of the organisation, or a workflow the change did not touch). If the control moved the
+  same way, the organisation's load changed, not your CI.
+- Use enough runs for the tail to mean something; a few runs give a median and no p75 worth
+  reading.
 - Don't put the figures in prose that outlives the PR (the rule on figures in prose: a number is true for one commit). Commit the commands
   instead, so the next person can re-measure.
 

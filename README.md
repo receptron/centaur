@@ -104,6 +104,7 @@ Speed comes from not stopping. Correctness comes from the gates, and `/godmode` 
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
 | `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |
 | `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |
+| `/ci-speedup` | bring PR CI under ten minutes: split queue time from run time, find the job that finishes last, fix in order of cost and risk, and prove each change with before/after runs |
 | `/issue-draft` | turn a rough idea into an issue worth implementing — on request, questions you in rounds until every decision is made or you leave it open |
 | `/pr-merge-tidy`, `/pr-babysit`, `/pr-quality-sweep` | after-merge chores, sweeping open PRs to done, unanswered bot comments |
 | `/repo-protect` | make the default branch accept changes only through a PR: no force-push or direct push, and optionally required reviews and CI checks. Only tightens, and asks who reviews before requiring a review a solo maintainer could never give |

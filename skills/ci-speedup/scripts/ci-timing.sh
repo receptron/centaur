@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Queue time and run time of a workflow's recent runs, per run and per job, with medians.
+# Usage: ci-timing.sh <owner/repo> <workflow-file> [count=10] [event=pull_request]
+set -euo pipefail
+repo=${1:?owner/repo}; workflow=${2:?workflow file}; count=${3:-10}; event=${4:-pull_request}
+command -v gh >/dev/null || { echo "gh CLI is required" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
+
+secs='def secs(a; b): if a == null or b == null then null else ((b|fromdateiso8601) - (a|fromdateiso8601)) end;'
+median='def median: map(select(. != null)) | sort | if length == 0 then null else .[(length/2|floor)] end;'
+
+runs=$(gh api "repos/$repo/actions/workflows/$workflow/runs?event=$event&status=completed&per_page=$count" \
+  --jq '[.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure") | .id]')
+[ "$(jq length <<<"$runs")" -gt 0 ] || { echo "no completed runs for $workflow ($event)" >&2; exit 1; }
+
+all_jobs='[]'
+printf '%-12s %-9s %8s %8s %8s  %s\n' run conclusion queue_s run_s total_s last_job
+for id in $(jq -r '.[]' <<<"$runs"); do
+  run=$(gh api "repos/$repo/actions/runs/$id")
+  jobs=$(gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" --jq '.jobs')
+  all_jobs=$(jq -c --argjson add "$jobs" '. + $add' <<<"$all_jobs")
+  jq -rn --argjson run "$run" --argjson jobs "$jobs" "$secs"'
+    ($jobs | map(select(.completed_at != null)) | max_by(.completed_at)) as $last
+    | [$run.id, $run.conclusion,
+       ($jobs | map(secs(.created_at; .started_at)) | max),
+       ($jobs | map(secs(.started_at; .completed_at)) | max),
+       secs($run.created_at; $last.completed_at),
+       $last.name] | @tsv' | awk -F'\t' '{printf "%-12s %-9s %8s %8s %8s  %s\n",$1,$2,$3,$4,$5,$6}'
+done
+
+echo
+echo "Per job, median over the runs above (queue = created -> started, run = started -> completed):"
+jq -r "$secs $median"'
+  group_by(.name) | map({name: .[0].name, n: length,
+    queue: (map(secs(.created_at; .started_at)) | median),
+    run: (map(secs(.started_at; .completed_at)) | median)})
+  | sort_by(-(.queue // 0) - (.run // 0))[]
+  | [.name, .n, .queue, .run] | @tsv' <<<"$all_jobs" \
+  | awk -F'\t' 'BEGIN{printf "%-50s %3s %8s %8s\n","job","n","queue_s","run_s"}{printf "%-50s %3s %8s %8s\n",$1,$2,$3,$4}'
+
+# Completed runs hide the worst queueing: a job stuck behind the queue for hours is never "completed".
+echo
+echo "Runs not finished yet (seconds since each job was created):"
+now=$(date -u +%s)
+for status in queued in_progress; do
+  for id in $(gh api "repos/$repo/actions/workflows/$workflow/runs?status=$status&per_page=50" --jq '.workflow_runs[].id'); do
+    gh api "repos/$repo/actions/runs/$id/jobs?per_page=100" \
+      | jq -r --argjson now "$now" --arg id "$id" '.jobs[] | select(.status != "completed")
+          | [$id, .status, ($now - (.created_at|fromdateiso8601)), .name] | @tsv'
+  done
+done | awk -F'\t' 'BEGIN{n=0}{n++; printf "%-12s %-11s %8s  %s\n",$1,$2,$3,$4}END{if(n==0)print "  none"}'

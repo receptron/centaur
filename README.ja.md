@@ -94,6 +94,7 @@ Claude Code と、ログイン済みの `gh` が要ります。全体は [必要
 | `/harden-pure-logic` | 判断を純粋な関数に切り出し、両方向で網羅する |
 | `/codex-cross-review` | Claude が実装し Codex がレビューする。merge する commit で指摘なしの回が出るまで（Codex CLI が要る。ない場合、`/godmode` は新しく立てた Claude のサブエージェントを使う） |
 | `/ci-parity`、`/ci-fix` | push 前に CI と同じものを走らせる。赤い CI を直す |
+| `/ci-speedup` | PR の CI を10分以内にする。待ち時間と実行時間を分け、最後に終わるジョブを見つけ、手間と危険の小さい順に直し、変更ごとに前後の実行で効果を示す |
 | `/issue-draft` | ざっくりした案を、実装に値する issue にする。頼めば、すべての判断が決まるか、あなたが保留にするまで、何回かに分けて質問する |
 | `/pr-merge-tidy`、`/pr-babysit`、`/pr-quality-sweep` | merge 後の片付け、開いている PR の一掃、放置されたボットの指摘 |
 | `/repo-protect` | 既定のブランチを PR からしか変えられないようにする。force push と直接の push を止め、必要ならレビューと CI を必須にする。締めるだけで緩めない。一人で取り込むリポジトリではレビューを必須にすると誰も取り込めなくなるので、誰がレビューするかを先に聞く |

@@ -135,6 +135,7 @@ gets a row in the same PR.
 | Prove: put untested logic under tests | `/harden-pure-logic` |
 | Review: have Codex review a PR until it is clean | `/codex-cross-review` |
 | CI: run what CI runs, before pushing | `/ci-parity` |
+| CI: make PR checks finish in under ten minutes, measured before and after | `/ci-speedup` |
 | CI: fix a red CI run | `/ci-fix` |
 | PRs: answer every bot comment nobody answered | `/pr-quality-sweep` |
 | PRs: take every open PR to done, one by one | `/pr-babysit` |

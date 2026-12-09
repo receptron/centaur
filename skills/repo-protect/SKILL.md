@@ -42,7 +42,8 @@ report — check runs (GitHub Actions and other apps), with the app that posted 
 `gh api repos/{owner}/{repo}/commits/{branch}/check-runs --jq '.check_runs[] | "\(.name)\t\(.app.id)"' | sort -u`,
 and commit statuses (older integrations):
 `gh api repos/{owner}/{repo}/commits/{branch}/status --jq '.statuses[].context' | sort -u`.
-Require only the ones the user picks, each pinned to the app that posted it. A required check that never runs on a PR (a job limited by
+Require only the ones the user picks, each check run pinned to the app that posted it; a commit
+status has no app, so its entry leaves `app_id` out. A required check that never runs on a PR (a job limited by
 `paths`, or one that runs only on `push`) blocks every PR it skips; check each picked name ran on a
 recent PR (`gh pr checks <n>`) before requiring it.
 

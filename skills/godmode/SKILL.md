@@ -33,6 +33,8 @@ and win over anything here. Reply in the user's language.
   a repository with a `.gatecrasher/` access policy. With them, an auth or permission change is held against the
   written policy and stops only when access widens; without any of them, such a change always stops. The
   whole procedure is `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`.
+- **Optional:** Node 24+ for checking the documents a change edits with chaff (Phase 5). Without it
+  that check is reported as not run.
 
 ## Route the argument
 
@@ -117,6 +119,13 @@ All of these, every time:
    you started from this checkout, and name what you could not exercise.
 5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
    looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
+6. **Check the documents it edits** when the change adds or edits Markdown (README, docs, a plan):
+   `node "${CLAUDE_PLUGIN_ROOT}/tools/chaff/risen.mjs" origin/<base>`. It runs chaff on those files
+   as they are on the branch and on the base, and lists only the rules that gained findings, with
+   every finding of those rules (the new ones are among them). Fix the
+   risen *error* and *warning* findings, or say in the PR why one is wrong for this text (`/chaff`
+   has the three choices); *info* findings are listed, not required. Findings already on the base
+   are not this change's. Exit 2 means it could not run (Node below 24, no network): say so.
 
 ## Phase 6 — The PR
 
@@ -127,7 +136,8 @@ Body, in this order:
   that **only a human can settle** with `[human]`.
 - **User Prompt** — the issue link plus the Phase 2 answers in the user's own words.
 - Approach and key decisions, and **Verification** — what was run and what it showed, naming the
-  command rather than quoting counts.
+  command rather than quoting counts. A change to Markdown includes the chaff result: the risen
+  rules and what was done about each, or that nothing rose, or why it did not run.
 - `Closes #<N>` only when the PR resolves the whole issue; otherwise `Refs #<N>`.
 
 Push, open the PR, and comment its link on the issue.

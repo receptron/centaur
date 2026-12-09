@@ -39,3 +39,5 @@ jobs:
           node scripts/sync-ever-better.mjs "$RUNNER_TEMP/ever-better" --check
       - name: The ever-better CLI runs from source
         run: node tools/ever-better/src/cli.ts diagnose
+      - name: The chaff skill matches its pinned npm package
+        run: node scripts/sync-chaff.mjs --check

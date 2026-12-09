@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.1.5 — 2026-12-09
+
+Five new skills — data design, screen review, branch protection, and tuning a skill against its own test cases — plus ever-better and chaff bundled in, gatecrasher as an optional companion, and a help skill and README that are easier to start from.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+! claude plugin update centaur@centaur
+```
+
+Then restart Claude Code. No rule changed, so `/centaur:setup update` is not needed for this release. To use `/skill-gepa`, install its one dependency once inside the plugin (the skill says how); repeat that after every update.
+
+### Added
+
+- **`/data-design`** (#34). Models an app's stored data before it is built — things and events, IDs, states, copied or computed values, value rules — into `docs/data-model.md` with an ER diagram and a `CLAUDE.md` data block, and holds later changes to it with seven data checks on a copy of the data. The reference is `docs/data-design.md`.
+- **`/ui-review`** (#26). Opens the running screens on a local or test instance and reads their code against eight UI design viewpoints from `docs/ui-design.md`; every finding carries a screenshot or `file:line`, and rules are proposed for what repeats.
+- **`/repo-protect`** (#40). Protects the default branch through `gh api` — no force-push, deletion or direct push, PRs required, optionally reviews and CI checks. Builds the payload from the current protection so it only tightens, and asks who reviews before requiring a review a solo maintainer could never give.
+- **`/skill-fixtures` and `/skill-gepa`** (#38). Write test cases for a skill, then improve it with GEPA: a stronger model rewrites it from the cases it failed, and a rewrite is adopted only if it beats the original on cases it never saw. The skill is never overwritten; the run is held to a spend cap and the model under test is confined to its folder. Needs Node 22.18+.
+- **ever-better** (#28) — eight skills and their CLI, copied at a pinned upstream commit: diagnose what quality tooling a repository lacks, install it, freeze today's violations as a ceiling, and drain it rule by rule. Needs Node 22.18+.
+- **`/chaff`** (#30) — the prose linter, pinned to `chaffjs@1.0.0`. `/godmode` runs it on the Markdown a change edits and answers only the findings the change added. Needs Node 24+.
+- **gatecrasher as an optional companion** (#24). With the gatecrasher plugin and a policy in the repository, `/godmode` holds every auth or permission change against it and stops only when access widens.
+
+### Changed
+
+- **help, skill pages and README** (#42). help shows copyable examples, reaches every skill from its first question, and answers how to install, update and remove Centaur. Every hand-written skill page opens the same way, with its name and an argument hint. Install, update and remove are at the top of both READMEs.
+- Centaur's own code is linted and CI is gated by `ever-better check` (#32).
+
+### Fixed
+
+- **`/data-design` review** (#36) reaches hard deletes (including a filter whose result is saved back), a save gate that checks nothing, and fields outside the model; its search cues are starting points, not the whole search.
+
 ## 0.1.4 — 2026-11-30
 
 A skill for what a change breaks outside its diff, a questioning phase for `/issue-draft`, and the debugging doc's missing middle: from a reproduced bug to its cause.

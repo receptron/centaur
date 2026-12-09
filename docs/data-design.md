@@ -131,11 +131,14 @@ follow it, and change it first. Template:
 | field | type | required | example | notes |
 |---|---|---|---|---|
 | id | string | yes | "r_0001" | |
+| shopId | string | yes | "shop_01" | which shop |
 | customerId | string | yes | "c_001" | a customer's id |
+| staffId | string | yes | "s_01" | a staff member's id |
 | startAt | date-time | yes | "2026-12-10T10:00:00+09:00" | with offset |
 | status | code | yes | "confirmed" | one of the states below |
 | items | list | yes | [{ "menuId": "m_cut", "name": "Cut", "price": 3300 }] | 1 or more; name and price copied at booking time |
-| createdBy / createdAt | | yes | | who and when |
+| createdBy / createdAt | | yes | "s_01" / "2026-12-01T09:12:00+09:00" | who created it and when |
+| updatedBy / updatedAt | | no | "s_02" / "2026-12-02T18:30:00+09:00" | who last changed it and when (ch. 9) |
 | version | integer | yes | 1 | 1 on create, +1 on every save (ch. 19) |
 
 ## Booking states

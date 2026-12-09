@@ -1,7 +1,7 @@
 ---
 name: data-design
 description: Model an app's stored data before it is built, and hold changes to that model. Design mode works back from the screens and the questions the app must answer to things and events, IDs, relationships, states and their allowed moves, copied-versus-current values, computed values, ownership and value rules (integer money, date-times with an offset, string IDs, one way to say "none"), and writes docs/data-model.md with an ER diagram and the CLAUDE.md data block. Review mode checks a change or PR against the model — the document moved with the shape, every write goes through one save gate, the stored data was migrated, deletion, safe writes, concurrency — and runs the seven data checks (counts, filled fields, listed values, broken references, duplicates, impossible combinations, stale computed values) on a copy of the data or the samples, each finding with file:line or a check's output. Review mode reports only. Use when the user asks to design or model data, a schema or a data model ("データ設計して", "データの形を決めて", "モデリングして"), to review a change that alters what is stored, or from /godmode when a change touches the shape of stored data.
-argument-hint: "[design [feature or app] | review [PR number | branch] — default: design when the repository has no docs/data-model.md, review otherwise]"
+argument-hint: "[design [feature or app] | review [PR number | branch] — default: what the request asks for; otherwise design when there is no docs/data-model.md, review when there is]"
 ---
 
 # What gets stored, and in what shape?
@@ -16,6 +16,10 @@ Reply in the user's language. Never paste real personal data into the conversati
 site or a PR: work from the shape, counts, and sample or anonymised records.
 
 ## 0. Choose the mode and find what exists
+
+What the user asked decides the mode: designing or modelling something (a new app, a new
+feature's data) is `design`; checking a change, a PR or the data is `review`. The repository's
+state decides only when the request does not:
 
 - `design` (default when there is no data model document): a new app, a new feature that stores
   something, or an app whose shape was never written down.

@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "[install | update | remove | status]"
 ---
 
-# Set up Centaur's rules
+# /centaur:setup — install, update, check or remove Centaur's rules
 
 A Claude Code plugin cannot load rules by itself, so this skill puts the rules the user chooses where
 Claude Code reads them every session: `~/.claude/rules/`. Nothing is written until the user has said

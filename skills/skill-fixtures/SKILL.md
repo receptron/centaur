@@ -1,9 +1,10 @@
 ---
 name: skill-fixtures
 description: Write or repair the test fixtures of one Claude Code skill (tests/fixtures/*.yaml) so they can actually score it — real inputs, concrete expected text, things the output must not say, and a description a judge can grade against. Drafts them from the skill's own text, shows them to the user in plain words, and writes them only after approval. Use before /skill-gepa when it reports fewer than 4 usable fixtures, when fixtures are TODO placeholders, or when the user asks to add tests / fixtures for a skill.
+argument-hint: "<skill folder>"
 ---
 
-# skill-fixtures — fixtures that can tell a better skill from a worse one
+# /skill-fixtures — fixtures that can tell a better skill from a worse one
 
 A fixture is a claim about what the skill must do on one input. The `/skill-gepa` tuner optimises
 exactly what fixtures reward. So a vague fixture produces a skill that is good at being vague, and a

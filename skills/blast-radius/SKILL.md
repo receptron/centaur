@@ -4,7 +4,7 @@ description: Find what a change can break outside its diff, before it ships — 
 argument-hint: "[PR number, branch, or commit range — default: the current branch against its base]"
 ---
 
-# What does this change break somewhere else?
+# /blast-radius — what does this change break somewhere else?
 
 Listing the callers takes one grep, and it is not the job. The job is the breakage a grep does not
 show: the JSON another service parses, the column a report reads, the flag that turns the path on

@@ -1,8 +1,10 @@
 ---
+name: pr-merge-tidy
 description: After a PR merges, sweep up the trailing chores — comment on the linked issue with a final summary, decide whether to close it or just leave a progress note, and move any plan file the PR introduced from `plans/` to `plans/done/`. Reduces the "merged the PR but the issue is still open and the plan still says 'pending'" backlog.
+argument-hint: "[PR number or URL] — default: the PR of the current branch"
 ---
 
-# PR Merge Tidy — close the loop after a merge
+# /pr-merge-tidy — close the loop after a merge
 
 ## When to use
 

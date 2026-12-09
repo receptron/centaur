@@ -3,7 +3,7 @@ name: js-worktree-setup
 description: Create a git worktree for a JavaScript/TypeScript repository that is ready to build and test in seconds, by cloning node_modules with copy-on-write instead of reinstalling or symlinking, then clean it up afterwards. Use when running several agents or branches of one repo in parallel, when the user says "make a worktree", "parallel worktrees", "set up a worktree for this branch", or when a worktree with symlinked node_modules fails with Vite "Denied ID" / "outside of Vite serving allow list" or an EPERM on node_modules/.vite-temp.
 ---
 
-# A JavaScript worktree that works on the first run
+# /js-worktree-setup — a JavaScript worktree that works on the first run
 
 Running several branches of one repository side by side means several working trees. A fresh git
 worktree has no `node_modules`, and the two quick fixes both go wrong:

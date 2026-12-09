@@ -1,8 +1,9 @@
 ---
+name: pr-babysit
 description: Sweep ALL open PRs of a repo to done — CI, bot comments, fixes, merge — one by one. Use when the user says "merge the open PRs one by one", "go through all the PRs", "watch CI, merge, then move on to the next", "clear out the PR queue". For post-merge cleanup use /pr-merge-tidy.
 ---
 
-# PR Babysit
+# /pr-babysit — take every open PR to done, one by one
 
 Iterate over every open PR in the repo until the queue is empty.
 

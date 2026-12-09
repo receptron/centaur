@@ -1,8 +1,10 @@
 ---
+name: dep-upgrade-safe
 description: Upgrade one or a few npm packages safely with breaking-change research and code migration. Use when the user pastes outdated-package rows (`npm outdated`, `yarn upgrade-interactive`, `pnpm outdated`: "name 2.1.4 ❯ 3.1.4"), names a package to bump ("I want to upgrade X — any breaking changes?", "is it safe to update X?", "check the changelog for X"), especially major-version bumps. For a bulk minor/patch refresh plus audit, run the package manager's own update and audit commands instead.
+argument-hint: "<package name, or rows pasted from npm/yarn/pnpm outdated>"
 ---
 
-# Safe Dependency Upgrade
+# /dep-upgrade-safe — upgrade a package with its breaking changes checked
 
 Research-first upgrade of specific packages, with migration and runtime verification.
 

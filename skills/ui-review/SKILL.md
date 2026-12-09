@@ -4,7 +4,7 @@ description: Check screens against the UI design principles before a human looks
 argument-hint: "[URL | PR number | screen file or route — default: the screens the current branch changes]"
 ---
 
-# Is this screen usable without explanation?
+# /ui-review — is this screen usable without explanation?
 
 An agent builds screens one at a time, and each is right on its own: the drift shows only side by
 side — "Register" here, "Save" there. And "looks fine" is not a review. This skill holds screens to

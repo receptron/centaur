@@ -1,8 +1,10 @@
 ---
+name: ci-fix
 description: Fix a failing GitHub Actions run. Use when the user pastes an Actions run / PR URL with a failure, or says "CI failed", "CI is red", "the build is broken", "the deploy failed", "why did CI fail". Fetches the failing log, root-causes the FIRST real error, fixes on the PR branch, pushes, and watches the re-run until green.
+argument-hint: "[Actions run URL | PR number or URL] — default: the failing run of the current branch"
 ---
 
-# CI Fix
+# /ci-fix — make a red CI run green from its log
 
 Diagnose and fix a red GitHub Actions run, then watch it back to green.
 

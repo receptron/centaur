@@ -27,6 +27,7 @@ uncommitted work:
 | Codex CLI (optional) | `command -v codex` | `/godmode` and `/mortal` review with a fresh Claude instead of a second model; `/codex-cross-review` needs it. Fine to start without |
 | gatecrasher (optional) | `.gatecrasher/` exists in the repository, `/gatecrasher:review` is among the skills this session can invoke, and Node is 24 or newer (the predicate in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *What is available*) | only matters for apps with logins and roles. Without all three, `/godmode` stops on every auth or permission change; with them, only when access widens. On an older Node, say that upgrading it is what is missing. `/plugin install gatecrasher@gatecrasher` after `/plugin marketplace add receptron/gatecrasher`, then `/gatecrasher:init` once per repository. Fine to start without |
 | Node 22.18 or newer (for ever-better) | `node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a*1000+b>=22018?0:1)'` | only the `/ever-better*` skills need it: their CLI runs from TypeScript source. Say that upgrading Node is what is missing. Fine to start without |
+| Node 24 or newer (for chaff) | `node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 24 ? 0 : 1)'` | only `/chaff` and `/godmode`'s check of edited documents need it; without it that check is reported as not run. Fine to start without |
 | uncommitted work | `git status --porcelain`, current branch | not a failure: say it is there and that nothing will touch it without asking |
 
 Never install, log in or run `/centaur:setup` for them — say what to type. Put blocking gaps
@@ -123,3 +124,4 @@ gets a row in the same PR.
 | Quality: fix one frozen rule at a time, with tests for the bugs it exposes | `/ever-better-drain` |
 | Quality: turn duplication into shared functions and dead code into deletions | `/ever-better-dry` |
 | Quality: move a JavaScript repository to TypeScript in one pass | `/ever-better-migrate` |
+| Writing: check prose — long sentences, padding, mixed styles, totals and dates that disagree | `/chaff` |

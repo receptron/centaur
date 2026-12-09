@@ -31,7 +31,8 @@ same flow but waits for your yes before every phase, commit, push and merge.
    directions.
 5. **Prove it.** Format, lint, build, typecheck and the full suite. Every decision is broken once
    to show a test notices. Any "behaves the same" claim goes through `/refactor-safely`. The app is
-   run when the change sits on a path every request passes through.
+   run when the change sits on a path every request passes through. Edited Markdown is checked
+   with chaff, and the findings the change added are fixed or answered.
 6. **Open the PR.** Summary, Items to Confirm (anything only a human can settle is marked
    `[human]`), the user's prompt, and what was verified.
 7. **Review and CI.** The review loop — with Codex when installed, otherwise a fresh Claude subagent —

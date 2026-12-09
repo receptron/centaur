@@ -39,7 +39,7 @@ node "${CLAUDE_PLUGIN_ROOT}/tools/skill-gepa/src/cli.ts" --skill <skill folder> 
 | `--fixtures <dir>` | `<skill>/tests/fixtures` | where the YAML fixtures are |
 | `--out <dir>` | `~/.cache/skill-gepa/<name>-<timestamp>` | everything the run writes |
 | `--student` / `--judge` / `--teacher` | `sonnet` / `sonnet` / `opus` | `claude --model` aliases for each role |
-| `--max-usd` | 15 | total spend cap. A call starts only if its whole `--per-call-usd` still fits, and a failed call that reports no cost is charged that whole amount, so the run cannot pass the cap. The search stops at 70% of it so the held-out check can still run |
+| `--max-usd` | 15 | total spend cap. A call starts only if its whole `--per-call-usd` still fits, and a failed call that reports no cost is charged that whole amount, so the run cannot pass the cap. Before the search, the run keeps back enough for the held-out check of the original and one rewrite, estimated from what scoring the original actually cost; the search stops before it would spend that |
 | `--per-call-usd` | 2 | `--max-budget-usd` for each single call |
 | `--max-metric-calls` | 40 | scored (candidate, fixture) cases during the search; checked before every case, so a round can end part-way |
 | `--max-iterations` | 20 | teacher rounds |
@@ -125,12 +125,14 @@ repository, that is a normal change there: a branch and a PR, following that rep
   match it.
 - **Fixtures are the ceiling.** GEPA optimises exactly what the fixtures and the judge reward. Thin
   fixtures produce a skill that is good at thin fixtures. Improve them with `/skill-fixtures`.
-- **The student is confined to its case folder,** not trusted. It runs with `--permission-mode
-  acceptEdits`, so file edits are accepted only inside that folder, and with Claude Code's sandbox on,
-  so Bash can write only there; anything else needs an approval `-p` cannot give, and is refused. A
-  skill whose job is outside its folder (deploys, pushes, network calls, other repositories) cannot be
-  scored this way. The sandbox needs macOS, or `bubblewrap` on Linux; without it Bash is refused rather
-  than run unconfined.
+- **The student is confined to its case folder,** not trusted. Its file tools refuse writes outside
+  it (`permissions.blockWritesOutsideWorkingDirectories`, Claude Code v2.1.314 or later), file edits
+  inside it are accepted without asking (`--permission-mode acceptEdits`), and Bash runs only in
+  Claude Code's OS sandbox, never retried outside it. The sandbox can also write to a per-user temp
+  folder. Anything else needs an approval `-p` cannot give. A skill whose job is outside its folder
+  (deploys, pushes, network calls, other repositories) cannot be scored this way. The sandbox needs
+  macOS, or `bubblewrap` on Linux; where it cannot start, each student call exits and scores 0, so
+  check `/sandbox` before a run.
 - **Cost is reported by `claude -p`** (`total_cost_usd`). On a subscription that figure is an
   equivalent, not a charge, but it is still what the caps are measured in.
 

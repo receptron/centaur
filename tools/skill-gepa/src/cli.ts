@@ -17,11 +17,10 @@ import { chooseFinal, rankByMean, seededRandom } from './selection.ts';
 import { MIN_USABLE_FIXTURES, splitFixtures } from './split.ts';
 import type { ReflectionRow } from './teacher.ts';
 import { buildTeacherPrompt, extractCandidate, frontmatterName } from './teacher.ts';
+import { heldOutReserveUsd, searchMustStop } from './reserve.ts';
 
 const STUDENT_TIMEOUT_MS = 600_000;
 const EXIT_NOT_ENOUGH_FIXTURES = 2;
-/** The search stops at this share of the spend cap, so the held-out check that decides the result can still run. */
-const SEARCH_SHARE_OF_BUDGET = 0.7;
 const log = (line: string): void => {
   process.stdout.write(`${line}\n`);
 };
@@ -120,15 +119,18 @@ async function tune(args: CliArgs, originalMd: string, split: { train: Fixture[]
   const budget = new Budget(args.maxUsd, args.perCallUsd);
   const settings = makeSettings(args, budget);
   const originalId = candidateHash(originalMd);
+  // First asked right after the original is scored on training, so that spend is the original's cost alone.
+  const reserve: { usd?: number } = {};
+  const reserveFor = (): number => (reserve.usd ??= heldOutReserveUsd(budget.spent, split.train.length, split.validation.length));
   const deps = {
     scoreCase: (md: string, fixture: Fixture) => scoreCase(settings, md, fixture),
     propose: makePropose(settings, frontmatterName(originalMd)),
     random: seededRandom(args.seed),
     log,
-    outOfBudget: () => budget.spent >= budget.capUsd * SEARCH_SHARE_OF_BUDGET,
+    outOfBudget: () => searchMustStop(budget.spent, budget.perCallUsd, reserveFor(), budget.capUsd),
   };
   const pool = await runGepa(deps, { maxMetricCalls: args.maxMetricCalls, minibatchSize: args.minibatch, maxIterations: args.maxIterations }, originalMd, split.train);
-  log(`search stopped: ${pool.stoppedBecause}`);
+  log(`search stopped: ${pool.stoppedBecause} (held-out reserve $${reserveFor().toFixed(2)}, spent $${budget.spent.toFixed(2)})`);
   const heldOut = await scoreHeldOut(settings, pool, originalId, split.validation, args.finalists);
   const choice = chooseFinal(heldOut.means, originalId, args.minMargin);
   await writeResults(args, pool, originalId, heldOut, choice, budget.spent);

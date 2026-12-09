@@ -13,7 +13,7 @@ same flow but waits for your yes before every phase, commit, push and merge.
 | you type | what happens |
 |---|---|
 | `/godmode issue 124` | the full flow below |
-| `/godmode pr 88` | review loop, bot comments and CI on an existing PR, then the merge phase — with `/ui-review` first when the PR changes what users see and has no review report for its current head |
+| `/godmode pr 88` | review loop, bot comments and CI on an existing PR, then the merge phase — with `/ui-review` first when the PR changes what users see, and `/data-design review` first when it changes the shape of stored data, unless the PR already has that report for its current head |
 | `/godmode "fix the login page"` | drafts an issue from the request, shows it with the questions, then the full flow |
 
 ## The phases
@@ -34,7 +34,9 @@ same flow but waits for your yes before every phase, commit, push and merge.
    run when the change sits on a path every request passes through. A change to what users see goes
    through `/ui-review` — on a local or test instance, never pressing an action that sends, pays,
    publishes or deletes real data — and its report and the screenshots it took go into the PR (with
-   no working browser, the report says so and lists the live checks as not checked). Edited
+   no working browser, the report says so and lists the live checks as not checked). A change to
+   the shape of stored data updates `docs/data-model.md` first and goes through
+   `/data-design review`, whose report goes into the PR. Edited
    Markdown is checked with chaff, and the findings the change added are fixed or answered.
 6. **Open the PR.** Summary, Items to Confirm (anything only a human can settle is marked
    `[human]`), the user's prompt, and what was verified.

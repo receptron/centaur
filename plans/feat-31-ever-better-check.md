@@ -6,9 +6,10 @@ ever-better but did not hold its own code to it.
 ## Scope: minimal
 
 - Root `package.json` (private): ESLint, `@eslint/js`, `globals`; scripts `ever-better`, `lint`, `test`.
-- `eslint.config.mjs`: `@eslint/js` recommended over the hand-written `.mjs` only — `scripts/`,
-  `tools/chaff/`, `test/`. Ignored: `tools/ever-better/` (generated, held by its sync check) and
-  `site/` (its own package).
+- `eslint.config.mjs`: `@eslint/js` recommended over every JavaScript file ESLint finds (`.js`,
+  `.mjs`, `.cjs`), so hand-written JS added anywhere later is linted too; Node globals and module
+  syntax are set for `.mjs`. Today that is `scripts/`, `tools/chaff/`, `test/`. Ignored:
+  `tools/ever-better/` (generated, held by its sync check) and `site/` (its own package).
 - `ever-better freeze` → `.ever-better/state.json`, `eslint-suppressions.json`, `QUALITY.md`.
   The baseline is zero: the code had no violations under the recommended set.
 - `diagnose --write` records the diagnosis in the same files.

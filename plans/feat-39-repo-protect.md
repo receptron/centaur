@@ -10,7 +10,8 @@ enforced by GitHub rather than only stated.
 - Rewritten from the personal copy rather than copied, because the copy could loosen protection:
   classic protection is one whole-object `PUT`, and its example sent `required_status_checks: null`,
   which drops checks already required. The page maps the `GET` shape to the `PUT` shape field by
-  field and sends the stricter of current and wanted.
+  field and sends the stricter of current and wanted, keeping required checks pinned to their app
+  and the review dismissal restrictions and bypass allowances.
 - Classic protection only, stated as such; rulesets are shown, not edited (the copy said "prefer
   rulesets" with no ruleset example).
 - Two profiles chosen by who reviews: a required review blocks a solo maintainer's every merge,

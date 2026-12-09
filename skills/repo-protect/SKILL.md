@@ -37,9 +37,12 @@ to stop. Ask who reviews, then propose:
 Every profile also sets: force-push off, deletion off. Do not turn on required linear history: it
 forbids merge commits, and centaur merges with a merge commit.
 
-**CI checks:** list candidates from the default branch's latest commit —
-`gh api repos/{owner}/{repo}/commits/{branch}/check-runs --jq '.check_runs[].name' | sort -u` — and
-require only the ones the user picks. A required check that never runs on a PR (a job limited by
+**CI checks:** list candidates from the default branch's latest commit, from both places a check can
+report — check runs (GitHub Actions and other apps), with the app that posted each:
+`gh api repos/{owner}/{repo}/commits/{branch}/check-runs --jq '.check_runs[] | "\(.name)\t\(.app.id)"' | sort -u`,
+and commit statuses (older integrations):
+`gh api repos/{owner}/{repo}/commits/{branch}/status --jq '.statuses[].context' | sort -u`.
+Require only the ones the user picks, each pinned to the app that posted it. A required check that never runs on a PR (a job limited by
 `paths`, or one that runs only on `push`) blocks every PR it skips; check each picked name ran on a
 recent PR (`gh pr checks <n>`) before requiring it.
 
@@ -54,12 +57,13 @@ The read and the write use different shapes:
 
 | current state (`GET`) | payload (`PUT`) |
 |---|---|
-| `required_status_checks.strict`, `.checks[].context` | `required_status_checks: {"strict": …, "contexts": [union of current and picked]}` (`null` only when neither has any) |
+| `required_status_checks.strict`, `.checks[]` (`context`, `app_id`) | `required_status_checks: {"strict": …, "checks": [current entries as they are, plus the picked ones with their app_id]}` — never `contexts`, which drops the app pin (`null` only when neither has any) |
 | `required_pull_request_reviews.required_approving_review_count`, `.dismiss_stale_reviews`, `.require_code_owner_reviews`, `.require_last_push_approval` | the same keys inside `required_pull_request_reviews`; the count is the larger one |
+| `required_pull_request_reviews.dismissal_restrictions` and `.bypass_pull_request_allowances`, each with `users[].login`, `teams[].slug`, `apps[].slug` | the same two objects inside `required_pull_request_reviews`, as `{"users": […], "teams": […], "apps": […]}`; left out only when they were absent |
 | `enforce_admins.enabled` | `enforce_admins: true` |
 | `restrictions.users[].login`, `.teams[].slug`, `.apps[].slug` | `restrictions: {"users": […], "teams": […], "apps": […]}`, or `null` when there were none |
 | `allow_force_pushes.enabled`, `allow_deletions.enabled` | `false`, `false` |
-| `required_linear_history.enabled`, `required_conversation_resolution.enabled`, `lock_branch.enabled`, `block_creations.enabled` | carried over as they are |
+| `required_linear_history.enabled`, `required_conversation_resolution.enabled`, `lock_branch.enabled`, `block_creations.enabled`, `allow_fork_syncing.enabled` | carried over as they are |
 
 Show the user the final JSON and what each line will enforce, and apply only after a yes:
 
@@ -77,5 +81,7 @@ Then say what this does not cover:
 
 - rulesets, organisation-level rules and the repository's merge-button settings (`allow_squash_merge`
   and the like) are separate settings;
+- so are the protection settings with endpoints of their own — required signed commits, the merge
+  queue, required deployments — which the `PUT` neither sets nor clears;
 - protection binds pushes through GitHub; it does not stop someone with admin rights from changing
   the protection itself.

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { candidateHash } from '../src/evaluate.ts';
 import type { Fixture } from '../src/fixtures.ts';
 import type { GepaDeps } from '../src/gepa.ts';
-import { MAX_CONSECUTIVE_UNUSABLE, runGepa } from '../src/gepa.ts';
+import { MAX_CONSECUTIVE_UNUSABLE, ORIGINAL_UNSCORED, runGepa } from '../src/gepa.ts';
 import { seededRandom } from '../src/selection.ts';
 import type { ReflectionRow } from '../src/teacher.ts';
 
@@ -96,4 +96,11 @@ test('the metric-call limit holds inside a step, not only between steps', async 
   const pool = await runGepa(d, { maxMetricCalls: limit, minibatchSize: 2, maxIterations: 50 }, 'skill', fixtures);
   assert.ok(pool.metricCalls <= limit, `${pool.metricCalls} scored cases, limit ${limit}`);
   assert.equal(pool.stoppedBecause, 'metric-call budget used');
+});
+
+test('a failure while scoring the original ends the run with a reason instead of throwing', async () => {
+  const d = deps({ scoreCase: async () => Promise.reject(new Error('sandbox could not start')) });
+  const pool = await runGepa(d, settings, 'skill', fixtures);
+  assert.ok(pool.stoppedBecause.startsWith(ORIGINAL_UNSCORED), pool.stoppedBecause);
+  assert.equal(pool.trainScores.size, 0);
 });

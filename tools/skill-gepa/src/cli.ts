@@ -66,23 +66,25 @@ function makePropose(settings: EvalSettings, expectedName: string | null) {
   };
 }
 
-type HeldOut = { means: Map<string, number>; rows: Map<string, ReflectionRow[]> };
+/** `stoppedBecause`: why held-out scoring ended before every finalist was scored; null when none was cut short. */
+type HeldOut = { means: Map<string, number>; rows: Map<string, ReflectionRow[]>; stoppedBecause: string | null };
 
 /** Score the original and the best few candidates on the items GEPA never saw. */
 async function scoreHeldOut(settings: EvalSettings, pool: Pool, originalId: string, validation: readonly Fixture[], finalists: number): Promise<HeldOut> {
   const ids = [originalId, ...rankByMean(pool.trainScores).filter((id) => id !== originalId).slice(0, finalists)];
   const means = new Map<string, number>();
   const rows = new Map<string, ReflectionRow[]>();
+  if (!pool.trainScores.has(originalId)) return { means, rows, stoppedBecause: 'skipped: the original was never scored on training' };
   for (const id of ids) {
-    const scored = await scoreCandidate(settings, pool.texts.get(id) ?? '', validation).catch((err: unknown) => {
-      log(`  held-out scoring of ${id} stopped: ${err instanceof Error ? err.message : String(err)}`);
-      return null;
-    });
-    if (scored === null) break;
+    const scored = await scoreCandidate(settings, pool.texts.get(id) ?? '', validation).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+    if (scored instanceof Error) {
+      log(`  held-out scoring of ${id} stopped: ${scored.message}`);
+      return { means, rows, stoppedBecause: `held-out scoring of ${id} stopped: ${scored.message}` };
+    }
     rows.set(id, scored);
     means.set(id, mean(scored.map((r) => r.score)));
   }
-  return { means, rows };
+  return { means, rows, stoppedBecause: null };
 }
 
 function reportMarkdown(args: CliArgs, pool: Pool, originalId: string, heldOut: HeldOut, choice: FinalChoice, spentUsd: number): string {
@@ -90,6 +92,7 @@ function reportMarkdown(args: CliArgs, pool: Pool, originalId: string, heldOut: 
     `# skill-gepa report: ${path.basename(path.dirname(args.skillFile))}`,
     '',
     `- Stopped because: ${pool.stoppedBecause || 'finished'}`,
+    `- Held-out check: ${heldOut.stoppedBecause ?? 'every finalist scored'}`,
     `- Scored cases: ${pool.metricCalls}; spend: $${spentUsd.toFixed(2)} of $${args.maxUsd}`,
     `- Verdict: ${choice.adopt ? `ADOPT ${choice.id} (held-out lift ${choice.margin.toFixed(3)})` : `KEEP THE ORIGINAL — ${choice.reason}`}`,
     '',
@@ -110,7 +113,7 @@ async function writeResults(args: CliArgs, pool: Pool, originalId: string, heldO
   await mkdir(finalistDir, { recursive: true });
   await Promise.all([...heldOut.means.keys()].map((id) => writeFile(path.join(finalistDir, `${id}.md`), pool.texts.get(id) ?? '', 'utf8')));
   if (choice.adopt) await writeFile(path.join(args.outDir, 'best.SKILL.md'), pool.texts.get(choice.id) ?? '', 'utf8');
-  const json = { args, stoppedBecause: pool.stoppedBecause, metricCalls: pool.metricCalls, spentUsd, choice, heldOut: Object.fromEntries(heldOut.rows), trainScores: Object.fromEntries(pool.trainScores) };
+  const json = { args, stoppedBecause: pool.stoppedBecause, heldOutStoppedBecause: heldOut.stoppedBecause, metricCalls: pool.metricCalls, spentUsd, choice, heldOut: Object.fromEntries(heldOut.rows), trainScores: Object.fromEntries(pool.trainScores) };
   await writeFile(path.join(args.outDir, 'report.json'), `${JSON.stringify(json, null, 2)}\n`, 'utf8');
   await writeFile(path.join(args.outDir, 'report.md'), reportMarkdown(args, pool, originalId, heldOut, choice, spentUsd), 'utf8');
 }

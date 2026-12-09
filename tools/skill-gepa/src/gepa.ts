@@ -27,6 +27,8 @@ const cacheKey = (id: string, fixture: Fixture) => `${id}::${fixture.id}`;
 export class MetricLimitReached extends Error {}
 
 const METRIC_LIMIT_REASON = 'metric-call budget used';
+/** Prefix of the stop reason when the original could not be scored on training: there is nothing to compare against. */
+export const ORIGINAL_UNSCORED = 'could not score the original on training:';
 
 /** One cache shared by every scorer; `limit` caps the scored cases (the original's first scoring is not capped). */
 function makeScorers(deps: GepaDeps, pool: Pool) {
@@ -89,7 +91,9 @@ export async function runGepa(deps: GepaDeps, settings: GepaSettings, originalMd
   const originalId = candidateHash(originalMd);
   const pool: Pool = { texts: new Map([[originalId, originalMd]]), trainScores: new Map(), metricCalls: 0, stoppedBecause: '' };
   const scorerWithin = makeScorers(deps, pool);
-  pool.trainScores.set(originalId, (await scoreAll(scorerWithin(Number.POSITIVE_INFINITY), originalId, train)).map((r) => r.score));
+  const originalRows = await scoreAll(scorerWithin(Number.POSITIVE_INFINITY), originalId, train).catch((err: unknown) => (err instanceof Error ? err : new Error(String(err))));
+  if (originalRows instanceof Error) return { ...pool, stoppedBecause: `${ORIGINAL_UNSCORED} ${originalRows.message}` };
+  pool.trainScores.set(originalId, originalRows.map((r) => r.score));
   const score = scorerWithin(settings.maxMetricCalls);
   const loop = async (iteration: number, unusableRun: number): Promise<Pool> => {
     const reason = stopReason(deps, settings, pool, iteration, unusableRun);

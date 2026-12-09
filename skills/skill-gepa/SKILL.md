@@ -44,7 +44,7 @@ node "${CLAUDE_PLUGIN_ROOT}/tools/skill-gepa/src/cli.ts" --skill <skill folder> 
 | `--max-metric-calls` | 40 | scored (candidate, fixture) cases during the search; checked before every case, so a round can end part-way |
 | `--max-iterations` | 20 | teacher rounds |
 | `--minibatch` | 3 | fixtures shown to the teacher per round |
-| `--finalists` | 3 | best training candidates re-scored on held-out fixtures |
+| `--finalists` | 3 | best training candidates re-scored on held-out fixtures, as far as the spend cap allows: the reserve covers the original and one of them, so later finalists can be skipped |
 | `--min-margin` | 0.05 | held-out lift needed to adopt a candidate over the original |
 | `--seed` | skill name | fixes the split and parent sampling, so a run can be repeated |
 
@@ -72,7 +72,8 @@ and read `report.md` when it ends.
      parent there; it is then scored on every training fixture.
 5. The search stops on any of: the metric-call limit, the iteration limit, three unusable teacher
    replies in a row, the spend cap, less what is kept back for the held-out check, or an error. **The pool survives an error.**
-6. The original and the top `--finalists` are scored on the held-out fixtures. A candidate is
+6. The original and the top `--finalists` are scored on the held-out fixtures, until the spend cap
+   stops it; `report.md` says if it stopped early, and why. A candidate is
    adopted only if it beats the **original** there by more than `--min-margin`.
 
 ## 3. Read the result

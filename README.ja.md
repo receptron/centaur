@@ -83,6 +83,7 @@ Centaur は、それをソフトウェア開発に持ち込む Claude Code の�
 | `/ci-parity`、`/ci-fix` | push 前に CI と同じものを走らせる。赤い CI を直す |
 | `/issue-draft` | ざっくりした案を、実装に値する issue にする。頼めば、すべての判断が決まるか、あなたが保留にするまで、何回かに分けて質問する |
 | `/pr-merge-tidy`、`/pr-babysit`、`/pr-quality-sweep` | merge 後の片付け、開いている PR の一掃、放置されたボットの指摘 |
+| `/repo-protect` | 既定のブランチを PR からしか変えられないようにする。force push と直接の push を止め、必要ならレビューと CI を必須にする。締めるだけで緩めない。一人で取り込むリポジトリではレビューを必須にすると誰も取り込めなくなるので、誰がレビューするかを先に聞く |
 | `/dep-upgrade-safe` | 破壊的変更を調べたうえで依存を上げる |
 | `/js-worktree-setup` | 数秒でビルドとテストができる JS/TS の作業ツリー |
 | `/ever-better` と `/ever-better-*` | 品質の道具がほとんど無いリポジトリを、品質が上がる方向にしか動かない状態へ持っていく。足りないものを調べ、道具を入れ、今ある違反を上限として固定し、規則ごとに減らす（[ever-better](https://github.com/isamu/ever-better) から。Node 22.18 以上が必要） |

@@ -91,6 +91,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/ci-parity`, `/ci-fix` | run what CI runs before pushing; fix a red run |
 | `/issue-draft` | turn a rough idea into an issue worth implementing — on request, questions you in rounds until every decision is made or you leave it open |
 | `/pr-merge-tidy`, `/pr-babysit`, `/pr-quality-sweep` | after-merge chores, sweeping open PRs to done, unanswered bot comments |
+| `/repo-protect` | make the default branch accept changes only through a PR: no force-push or direct push, and optionally required reviews and CI checks. Only tightens, and asks who reviews before requiring a review a solo maintainer could never give |
 | `/dep-upgrade-safe` | upgrade a dependency with its breaking changes researched |
 | `/js-worktree-setup` | a JS/TS worktree that builds and tests in seconds |
 | `/ever-better` and `/ever-better-*` | take a repository with little quality tooling to one whose quality can only go up: diagnose, install the tooling, freeze today's violations as a ceiling, drain it rule by rule (from [ever-better](https://github.com/isamu/ever-better); needs Node 22.18+) |

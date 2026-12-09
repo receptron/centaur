@@ -62,7 +62,9 @@ is written.
 - Several values of one kind are a list, not a comma-separated string or `phone1`, `phone2`.
 - What keeps growing and is looked at on its own is a separate record pointing back by ID, not
   nested inside its parent.
-- Many-to-many is one link table, written in one place — not a list on each side.
+- Many-to-many is one link table, written in one place — not a list on each side. A small app
+  that only ever looks one way may keep a one-sided list (`menuIds` on staff); move to a link
+  table when it starts looking both ways.
 
 ### 5. One fact in one place (normalisation) — [ch. 5](https://singularitysociety.github.io/societys_statement/development/data_design/05-normalization.html)
 
@@ -97,8 +99,10 @@ rebuild it. What was actually paid is not derived — it belongs to the payment 
 
 For each kind of record decide who created it, who may see it, who may change or delete it, and
 write the owner into the record (`customerId`, `createdBy`, `createdAt`, and a tenant such as
-`shopId` even while there is only one). These are the hardest fields to add later. Who may do
-what is a table enforced on the data side, not by hiding buttons. `updatedBy` is not a history;
+`shopId` even while there is only one). These are the hardest fields to add later. A local app
+only one person uses needs no permission mechanism yet — only the owner fields. Once the app is
+public or has several users, who may do what is a table enforced on the server or database side,
+not by hiding buttons. `updatedBy` is not a history;
 if the history matters, keep a change log.
 
 ## Part 2 — Write the shape down and hold to it

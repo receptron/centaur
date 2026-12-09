@@ -41,7 +41,7 @@ and win over anything here. Reply in the user's language.
 | argument | what happens |
 |---|---|
 | `issue <n>` or an issue URL | the full flow below, from Phase 1 |
-| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8. When the PR changes what users see and carries no `/ui-review` report naming its current head, run `/ui-review` first (Phase 5, step 4) and add the report to the PR |
+| `pr <n>` or a PR URL | Phase 7 onward on that PR: review loop, bot comments, CI, then Phase 8. When the PR changes what users see and carries no `/ui-review` report naming its current head, run `/ui-review` first (Phase 5, step 4) and add the report to the PR. Likewise, when the PR changes the shape of stored data and carries no `/data-design review` report naming its current head, run it first |
 | a quoted request | draft an issue from it with `/issue-draft`, show the draft in the Phase 2 question batch, create it on approval, then run the full flow |
 | nothing | ask which of the three |
 

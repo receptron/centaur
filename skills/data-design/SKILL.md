@@ -46,7 +46,8 @@ one round, each with the default you would pick.
 3. **Identity** (ch. 3). An ID for every kind of record: format, prefix, never changed, never
    reused, random when made in more than one place (ch. 19). Names and emails are never keys.
 4. **Relationships** (ch. 4). Each link: one-to-one, one-to-many or many-to-many, and therefore
-   nested, pointed at by ID, or a link table. Repeating values are lists, never `x1`, `x2`.
+   nested, pointed at by ID, or a link table (a one-sided list is fine while the app only looks
+   one way). Repeating values are lists, never `x1`, `x2`.
 5. **One fact, one place** (ch. 5). Every fact has one home. Any copy states its source and when
    it is refreshed.
 6. **States** (ch. 6). For each event with a lifecycle: the list of stored codes, the table of
@@ -56,7 +57,8 @@ one round, each with the default you would pick.
 8. **Store or compute** (ch. 8). Totals, ages, counts are computed. A stored computed value has a
    named source and a rebuild.
 9. **Ownership** (ch. 9). `createdBy`, `createdAt`, the owner, a tenant key (`shopId`) from the
-   start, and a who-may-do-what table.
+   start, and a who-may-do-what table — enforced on the server or database side once the app is
+   public or has several users; a local single-user app keeps only the owner fields.
 10. **Values** (ch. 11). Money, date-times, IDs, absent — the rules from the reference, unless
     the project already has others; then use those and write them down.
 11. **Lifecycle decisions** (ch. 16–19). For each kind: deleted or marked (`deletedAt`); which

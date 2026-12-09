@@ -13,7 +13,7 @@ same flow but waits for your yes before every phase, commit, push and merge.
 | you type | what happens |
 |---|---|
 | `/godmode issue 124` | the full flow below |
-| `/godmode pr 88` | review loop, bot comments and CI on an existing PR, then the merge phase — with `/ui-review` first when the PR changes what users see and has no review report for its current head |
+| `/godmode pr 88` | review loop, bot comments and CI on an existing PR, then the merge phase — with `/ui-review` first when the PR changes what users see, and `/data-design review` first when it changes the shape of stored data, unless the PR already has that report for its current head |
 | `/godmode "fix the login page"` | drafts an issue from the request, shows it with the questions, then the full flow |
 
 ## The phases

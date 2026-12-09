@@ -41,3 +41,5 @@ jobs:
         run: node tools/ever-better/src/cli.ts diagnose
       - name: The chaff skill matches its pinned npm package
         run: node scripts/sync-chaff.mjs --check
+      - name: Unit tests for the sync scripts
+        run: node --test "test/*.mjs"

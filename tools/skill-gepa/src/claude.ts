@@ -44,19 +44,17 @@ const stdoutOf = (err: unknown): string => {
 
 const readNumber = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-function parseReply(stdout: string): ClaudeReply {
+/** The JSON envelope `claude -p` prints. Anything that is not an object with a string `result` is a failed call. */
+export function parseReply(stdout: string): ClaudeReply {
+  const failedReply = (costUsd: number): ClaudeReply => ({ text: '', costUsd, turns: 0, failed: true });
   try {
     const parsed: unknown = JSON.parse(stdout);
-    if (typeof parsed !== 'object' || parsed === null) return { text: '', costUsd: 0, turns: 0, failed: false };
+    if (typeof parsed !== 'object' || parsed === null) return failedReply(0);
     const record: Record<string, unknown> = { ...parsed };
-    return {
-      text: typeof record.result === 'string' ? record.result : '',
-      costUsd: readNumber(record.total_cost_usd),
-      turns: readNumber(record.num_turns),
-      failed: false,
-    };
+    if (typeof record.result !== 'string') return failedReply(readNumber(record.total_cost_usd));
+    return { text: record.result, costUsd: readNumber(record.total_cost_usd), turns: readNumber(record.num_turns), failed: false };
   } catch {
-    return { text: '', costUsd: 0, turns: 0, failed: false };
+    return failedReply(0);
   }
 }
 
@@ -70,7 +68,7 @@ export async function runClaude(args: readonly string[], opts: { cwd: string; ti
       maxBuffer: MAX_BUFFER_BYTES,
     });
     const reply = parseReply(stdout);
-    opts.budget.charge(reply.costUsd);
+    opts.budget.charge(reply.failed ? failedCallCost(reply.costUsd, opts.budget.perCallUsd) : reply.costUsd);
     return reply;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

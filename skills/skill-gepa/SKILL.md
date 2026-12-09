@@ -133,7 +133,7 @@ repository, that is a normal change there: a branch and a PR, following that rep
   folder. Anything else needs an approval `-p` cannot give. A skill whose job is outside its folder
   (deploys, pushes, network calls, other repositories) cannot be scored this way. The sandbox needs
   macOS, or `bubblewrap` on Linux; where it cannot start, every student call fails. Three student
-  failures in a row stop the run (each failed call is charged its whole `--per-call-usd`), so check
+  failures in a row stop the run (a failed call that reports no cost is charged its whole `--per-call-usd`), so check
   `/sandbox` before a run.
 - **Cost is reported by `claude -p`** (`total_cost_usd`). On a subscription that figure is an
   equivalent, not a charge, but it is still what the caps are measured in.

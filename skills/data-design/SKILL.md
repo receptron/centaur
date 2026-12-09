@@ -111,9 +111,9 @@ is **not checked**, with why.
 | a write outside the gate | every write site from section 0 that does not go through the gate | 12 |
 | the gate checks nothing, stops at the first problem, or has no test that refuses bad records | the gate and its tests | 12 |
 | the shape changed and stored data was not migrated | a migration program, safe to run twice, with a before/after check | 16 |
-| a hard delete of something pointed at; `isDeleted` booleans; deleted-filters per screen | delete sites — `DELETE`, `.remove(`, `.delete(`, `unlink`, and in a file store a `.filter(` or `.splice(` whose result is written back — against the document's deletion rules | 17 |
+| a hard delete of something pointed at; `isDeleted` booleans; deleted-filters per screen | delete sites — SQL `DELETE`, `.remove(`, `.delete(`, `.destroy(`, `deleteOne` / `deleteMany`, `unlink` / `rm`, the `delete` operator, and in a file store a collection that is narrowed (`.filter(`) or mutated (`.splice(`, `.pop(`, `.shift(`) and then saved — against the document's deletion rules | 17 |
 | a direct overwrite of the data file | writes not going through temp file, `fsync`, `rename` | 18 |
-| read-modify-write with no version check; check-then-write outside the gate; repeatable requests with no key; sequential IDs from two places | save paths | 19 |
+| read-modify-write with no version check; check-then-write outside the gate; repeatable requests with no key; sequential IDs from two places | save paths: a save with no `version` compared; a read, an `if` on what was read, then a write, outside the gate's one-at-a-time section; request handlers that create records with no request key (`idempotencyKey` or similar); IDs from `max + 1`, a counter or `Date.now()` | 19 |
 | personal data or keys committed; real data in samples, fixtures or the PR | `git diff --name-only`, `.gitignore`, sample contents | 20 |
 
 ### Check the data

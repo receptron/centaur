@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.7 — 2026-12-10
+
+`/ci-speedup` corrected: a finding in 0.1.6 did not survive a fuller measurement, and the skill now measures the way that caught it.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+! claude plugin update centaur@centaur
+```
+
+Then restart Claude Code. No `/centaur:setup update` is needed: no rule or doc changed.
+
+### Fixed
+
+- **`/ci-speedup`** (#48). 0.1.6 said that moving a slow OS off PRs had raised the total in one repository. Measured over every run in the same window, the median was flat and the p75 fell sharply, and the queue rise appeared in a control repository too. The claim is gone, and moving an OS off PRs is credited when it is on the critical path *or* when its runners are the scarce ones PRs queue behind. The skill now asks for the p75 beside the median, a before/after split by whether each run contains the change, and a control before a queue change is attributed. Changes are ranked by their effect on the measured bottleneck. `ci-timing.sh` prints the total's median, p75 and max.
+
 ## 0.1.6 — 2026-12-09
 
 A skill for making PR CI fast without checking less, built from what worked — and what did not — in two real repositories' CI history.

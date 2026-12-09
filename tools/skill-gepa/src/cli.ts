@@ -50,6 +50,7 @@ function makeSettings(args: CliArgs, budget: Budget): EvalSettings {
     budget,
     studentTimeoutMs: STUDENT_TIMEOUT_MS,
     perCallCapUsd: args.perCallUsd,
+    studentFailures: { streak: 0 },
   };
 }
 

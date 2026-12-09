@@ -8,6 +8,7 @@ import type { Fixture } from './fixtures.ts';
 import { combineScore, parseJudgeReply, scoreMechanically } from './score.ts';
 import type { ReflectionRow } from './teacher.ts';
 import type { WrittenFile } from './written.ts';
+import { StudentKeepsFailing, nextFailureStreak, streakIsFatal } from './failures.ts';
 import { MAX_FILE_CHARS, outputWithFiles } from './written.ts';
 
 export type Models = { student: string; judge: string; teacher: string };
@@ -18,6 +19,8 @@ export type EvalSettings = {
   budget: Budget;
   studentTimeoutMs: number;
   perCallCapUsd: number;
+  /** Student calls that have failed in a row; shared across the run. */
+  studentFailures: { streak: number };
 };
 
 export const candidateHash = (md: string): string => createHash('sha256').update(md).digest('hex').slice(0, 10);
@@ -77,6 +80,10 @@ async function runStudent(settings: EvalSettings, candidateFile: string, fixture
     ],
     { cwd: caseDir, timeoutMs: settings.studentTimeoutMs, budget: settings.budget },
   );
+  settings.studentFailures.streak = nextFailureStreak(settings.studentFailures.streak, reply.failed);
+  if (streakIsFatal(settings.studentFailures.streak)) {
+    throw new StudentKeepsFailing(`${settings.studentFailures.streak} student calls failed in a row; if Bash is involved, check that the sandbox can start (/sandbox)`);
+  }
   return outputWithFiles(reply.text, await readWrittenFiles(caseDir));
 }
 

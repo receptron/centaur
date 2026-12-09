@@ -4,7 +4,8 @@ import { promisify } from 'node:util';
 const execFileP = promisify(execFile);
 const MAX_BUFFER_BYTES = 64 * 1024 * 1024;
 
-export type ClaudeReply = { text: string; costUsd: number; turns: number };
+/** `failed`: the process exited non-zero, timed out or could not start — not the same as an empty answer. */
+export type ClaudeReply = { text: string; costUsd: number; turns: number; failed: boolean };
 
 /**
  * Total spend across every call in the run. Each call may cost up to its own per-call cap, so a call is
@@ -46,15 +47,16 @@ const readNumber = (v: unknown): number => (typeof v === 'number' && Number.isFi
 function parseReply(stdout: string): ClaudeReply {
   try {
     const parsed: unknown = JSON.parse(stdout);
-    if (typeof parsed !== 'object' || parsed === null) return { text: '', costUsd: 0, turns: 0 };
+    if (typeof parsed !== 'object' || parsed === null) return { text: '', costUsd: 0, turns: 0, failed: false };
     const record: Record<string, unknown> = { ...parsed };
     return {
       text: typeof record.result === 'string' ? record.result : '',
       costUsd: readNumber(record.total_cost_usd),
       turns: readNumber(record.num_turns),
+      failed: false,
     };
   } catch {
-    return { text: '', costUsd: 0, turns: 0 };
+    return { text: '', costUsd: 0, turns: 0, failed: false };
   }
 }
 
@@ -74,6 +76,6 @@ export async function runClaude(args: readonly string[], opts: { cwd: string; ti
     const message = err instanceof Error ? err.message : String(err);
     process.stderr.write(`[skill-gepa] claude -p failed in ${opts.cwd}: ${message.slice(0, 300)}\n`);
     opts.budget.charge(failedCallCost(parseReply(stdoutOf(err)).costUsd, opts.budget.perCallUsd));
-    return { text: '', costUsd: 0, turns: 0 };
+    return { text: '', costUsd: 0, turns: 0, failed: true };
   }
 }

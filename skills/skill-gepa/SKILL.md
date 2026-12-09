@@ -71,7 +71,7 @@ and read `report.md` when it ends.
    - The child is scored on the same minibatch. It joins the pool only if it strictly beats the
      parent there; it is then scored on every training fixture.
 5. The search stops on any of: the metric-call limit, the iteration limit, three unusable teacher
-   replies in a row, the spend share, or an error. **The pool survives an error.**
+   replies in a row, the spend cap, less what is kept back for the held-out check, or an error. **The pool survives an error.**
 6. The original and the top `--finalists` are scored on the held-out fixtures. A candidate is
    adopted only if it beats the **original** there by more than `--min-margin`.
 
@@ -131,8 +131,9 @@ repository, that is a normal change there: a branch and a PR, following that rep
   Claude Code's OS sandbox, never retried outside it. The sandbox can also write to a per-user temp
   folder. Anything else needs an approval `-p` cannot give. A skill whose job is outside its folder
   (deploys, pushes, network calls, other repositories) cannot be scored this way. The sandbox needs
-  macOS, or `bubblewrap` on Linux; where it cannot start, each student call exits and scores 0, so
-  check `/sandbox` before a run.
+  macOS, or `bubblewrap` on Linux; where it cannot start, every student call fails. Three student
+  failures in a row stop the run (each failed call is charged its whole `--per-call-usd`), so check
+  `/sandbox` before a run.
 - **Cost is reported by `claude -p`** (`total_cost_usd`). On a subscription that figure is an
   equivalent, not a charge, but it is still what the caps are measured in.
 

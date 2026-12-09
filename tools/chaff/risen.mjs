@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isGeneratedSkill, runMain, Stop, withTempDir } from "../../scripts/lib/vendor.mjs";
+import { errorSummary, isGeneratedSkill, runMain, Stop, withTempDir } from "../../scripts/lib/vendor.mjs";
 
 const MIN_NODE_MAJOR = 24;
 const CANNOT_RUN = 2;
@@ -19,13 +19,11 @@ const cannotRun = (reason) => {
   throw new Stop(`chaff not run: ${reason}`, CANNOT_RUN);
 };
 
-const firstLine = (error) => String(error.stderr || error.stdout || error.message).trim().split("\n")[0];
-
 const git = (args) => {
   try {
     return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (error) {
-    return cannotRun(`git ${args.join(" ")} failed: ${firstLine(error)}`);
+    return cannotRun(`git ${args.join(" ")} failed: ${errorSummary(error)}`);
   }
 };
 
@@ -59,7 +57,7 @@ const runChaffOn = (cwd, file) => {
   })();
   const checked = result.stdout.split("\n").some((line) => line.startsWith(`${file} `));
   if ((result.status === 0 || result.status === 1) && checked) return result.stdout.split("\n");
-  return cannotRun(`npx ${CHAFF.join(" ")} did not check ${file}: ${result.error ? firstLine(result.error) : "no report"}`);
+  return cannotRun(`npx ${CHAFF.join(" ")} did not check ${file}: ${result.error ? errorSummary(result.error) : "no report"}`);
 };
 
 const countByRule = (lines) =>

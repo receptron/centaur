@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { fail, runMain, treeDifferences, withNameAndNotice, withTempDir } from "./lib/vendor.mjs";
+import { errorSummary, fail, runMain, treeDifferences, withNameAndNotice, withTempDir } from "./lib/vendor.mjs";
 
 const PIN_FILE = "tools/chaff/UPSTREAM.json";
 const SKILL = "chaff";
@@ -25,7 +25,7 @@ const packOrFail = (spec, dir) => {
     const args = ["pack", spec, "--json", "--pack-destination", dir];
     return JSON.parse(execFileSync("npm", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }))[0];
   } catch (error) {
-    return fail(`npm pack ${spec} failed: ${String(error.stderr ?? error.message).trim().split("\n")[0]}`);
+    return fail(`npm pack ${spec} failed: ${errorSummary(error)}`);
   }
 };
 
@@ -33,7 +33,11 @@ const fetchTarball = (pin, dir) => {
   const spec = `${pin.package}@${pin.version}`;
   const packed = packOrFail(spec, dir);
   if (packed.integrity !== pin.integrity) fail(`${spec} has integrity ${packed.integrity}, the pin says ${pin.integrity}`);
-  execFileSync("tar", ["xzf", path.join(dir, packed.filename), "-C", dir]);
+  try {
+    execFileSync("tar", ["xzf", path.join(dir, packed.filename), "-C", dir], { stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    fail(`tar could not unpack ${packed.filename}: ${errorSummary(error)}`);
+  }
   return path.join(dir, "package");
 };
 

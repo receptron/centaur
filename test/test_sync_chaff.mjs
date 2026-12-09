@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pinCalls } from "../scripts/sync-chaff.mjs";
-import { Stop } from "../scripts/lib/vendor.mjs";
+import { errorSummary, Stop } from "../scripts/lib/vendor.mjs";
 
 const pin = { package: "chaffjs", version: "1.0.0" };
 const rewrite = pinCalls(pin);
@@ -27,4 +27,14 @@ test("leaves prose and already pinned calls alone", () => {
 
 test("refuses an unpinned call it cannot rewrite", () => {
   assert.throws(() => rewrite("ok\nnpx --quiet chaffjs rules"), (error) => error instanceof Stop && /body line 2/.test(error.message));
+});
+
+test("errorSummary skips warnings and prefers the error line", () => {
+  const error = {
+    status: 1,
+    stderr: "(node:1) Warning: The 'NO_COLOR' env is ignored\nnpm warn something\nnpm error code EPERM\nnpm error path /x",
+  };
+  assert.equal(errorSummary(error), "npm error code EPERM (exit 1)");
+  assert.equal(errorSummary({ message: "spawn tar ENOENT" }), "spawn tar ENOENT");
+  assert.equal(errorSummary({ status: 2, stderr: "" }), "no output (exit 2)");
 });

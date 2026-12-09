@@ -61,6 +61,7 @@ This skill orchestrates; the depth lives in the skills it calls. Do not re-imple
 | proving the tests notice a broken decision | `/mutation-check` |
 | tidy after the merge | `/pr-merge-tidy` |
 | checking the screens a change touches against the UI design principles | `/ui-review` |
+| deciding or checking the shape of stored data a change touches | `/data-design` |
 | checking the prose of the documents a change edits | `/chaff` (through `tools/chaff/risen.mjs`) |
 | judging the change against the app's access policy, when `.gatecrasher/` exists | `/gatecrasher:review` (see `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md`) |
 
@@ -103,6 +104,9 @@ conservative reading and recorded as an Item to Confirm in the PR.
 
 - Put the decision the issue is about into a pure function in its own file and route the caller
   through it. Test it in both directions: normal inputs, and empty / malformed / boundary / thrown.
+- When the change touches the shape of stored data (a new field or kind of record, how something
+  is saved, deleted or migrated), run `/data-design design` on what it adds and change
+  `docs/data-model.md` first, in the same PR.
 - Commit after each meaningful step, adding files one by one.
 - Update README and the docs that describe the changed behaviour, in the same PR.
 
@@ -124,7 +128,10 @@ All of these, every time:
    real data), and reports such an action as not checked: fix the *blocks* and *hurts*
    findings the change introduced, record the ones that were already there, and keep the report
    and the screenshots it took for the PR. With no working browser the report says so and lists
-   the live checks as **not checked**; that report is what goes in the PR.
+   the live checks as **not checked**; that report is what goes in the PR. When the change touches
+   the shape of stored data, run `/data-design review` on the branch: fix the *breaks data* and
+   *drifts* findings the change introduced, record the ones that were already there, and keep the
+   report for the PR.
 5. **Hold it against the access policy** when the repository has `.gatecrasher/`, whatever the change
    looks like: one of the three cases in `${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*.
 6. **Check the documents it edits** when the change adds or edits Markdown (README, docs, a plan):
@@ -146,7 +153,8 @@ Body, in this order:
 - Approach and key decisions, and **Verification** — what was run and what it showed, naming the
   command rather than quoting counts. A UI change includes the `/ui-review` report and the
   screenshots it took (or its statement that no browser could run), and the `[human]` item for how
-  it looks lists what the review marked **not checked**. A change to Markdown includes the chaff
+  it looks lists what the review marked **not checked**. A change to the shape of stored data
+  includes the `/data-design review` report. A change to Markdown includes the chaff
   result: the risen rules and what was done about each, or that nothing rose, or why it did not run.
 - `Closes #<N>` only when the PR resolves the whole issue; otherwise `Refs #<N>`.
 
@@ -167,7 +175,8 @@ Push, open the PR, and comment its link on the issue.
    merge (`${CLAUDE_PLUGIN_ROOT}/docs/gatecrasher.md` → *In `/godmode`*); a push after it needs
    another.
 5. A push in this phase that changes UI files makes the `/ui-review` report stale: run it again on
-   the screens that push touched, so the report names the head that will merge.
+   the screens that push touched, so the report names the head that will merge. The same holds
+   for the `/data-design review` report and a push that changes the shape of stored data.
 6. CI must be green on the head that will merge. A red check goes through `/ci-fix`.
 7. If the default branch moved, merge it into the feature branch (never rebase) and let CI run on
    the result.

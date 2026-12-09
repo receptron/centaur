@@ -84,6 +84,7 @@ collected in [`docs/codex-cli.md`](docs/codex-cli.md).
 | `/mutation-check` | prove the tests notice when a decision is broken |
 | `/blast-radius` | find what a change can break outside its diff, and prove the fact it is safe because of with a run |
 | `/ui-review` | open the running screens and read their code against eight UI design viewpoints; findings with screenshots, and rules proposed for what repeats |
+| `/data-design` | design the stored data from the screens and questions (`docs/data-model.md`, an ER diagram, the `CLAUDE.md` data block), or review a change against it and run the seven data checks |
 | `/decompose-function` | split a long function safely |
 | `/harden-pure-logic` | pull a decision into a pure function and cover it in both directions |
 | `/codex-cross-review` | Claude implements, Codex reviews, until one clean round on the commit that merges (needs the Codex CLI; without it `/godmode` uses a fresh Claude subagent) |

@@ -107,6 +107,7 @@ gets a row in the same PR.
 | Prove: check the tests notice when a decision is broken | `/mutation-check` |
 | Prove: find what a change can break outside its diff | `/blast-radius` |
 | Prove: check a screen is usable without explanation, before a human looks | `/ui-review` |
+| Design: decide what an app stores and in what shape, and check changes against it | `/data-design` |
 | Prove: split a function that is too long | `/decompose-function` |
 | Prove: put untested logic under tests | `/harden-pure-logic` |
 | Review: have Codex review a PR until it is clean | `/codex-cross-review` |

@@ -109,9 +109,9 @@ is **not checked**, with why.
 | a move not in the state table | status assignments, against the table | 6 |
 | a value that should have been copied, followed (or the reverse) | the event reading the thing's current value for history | 7 |
 | a write outside the gate | every write site from section 0 that does not go through the gate | 12 |
-| the gate stops at the first problem, or has no test that refuses bad records | the gate and its tests | 12 |
+| the gate checks nothing, stops at the first problem, or has no test that refuses bad records | the gate and its tests | 12 |
 | the shape changed and stored data was not migrated | a migration program, safe to run twice, with a before/after check | 16 |
-| a hard delete of something pointed at; `isDeleted` booleans; deleted-filters per screen | delete sites, against the document's deletion rules | 17 |
+| a hard delete of something pointed at; `isDeleted` booleans; deleted-filters per screen | delete sites — `DELETE`, `.remove(`, `.delete(`, `unlink`, and in a file store a `.filter(` or `.splice(` whose result is written back — against the document's deletion rules | 17 |
 | a direct overwrite of the data file | writes not going through temp file, `fsync`, `rename` | 18 |
 | read-modify-write with no version check; check-then-write outside the gate; repeatable requests with no key; sequential IDs from two places | save paths | 19 |
 | personal data or keys committed; real data in samples, fixtures or the PR | `git diff --name-only`, `.gitignore`, sample contents | 20 |
@@ -121,7 +121,8 @@ is **not checked**, with why.
 When there is data — a copy of `data/`, never the live files — or samples, run the seven
 questions from ch. 15:
 
-1. count per kind; 2. how many records fill each field; 3. values outside their lists;
+1. count per kind; 2. how many records fill each field, and any field the model does not list
+(a renamed field shows up here); 3. values outside their lists;
 4. references to nothing; 5. duplicates of what must be unique; 6. impossible combinations;
 7. stored computed values that disagree with their source.
 

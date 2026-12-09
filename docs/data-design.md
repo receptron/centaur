@@ -205,7 +205,7 @@ A machine asks the same seven questions of every record:
 | # | question | catches |
 |---|---|---|
 | 1 | how many records of each kind | too many, too few, vanished records |
-| 2 | how many records fill each field | missing required fields |
+| 2 | how many records fill each field, and which fields the model does not list | missing required fields, a renamed field |
 | 3 | any value outside its list | `"Confirmed"` next to `"confirmed"` |
 | 4 | does every reference point at something that exists | a booking for a deleted customer |
 | 5 | anything duplicated that must be unique | double registration, a double-booked slot |

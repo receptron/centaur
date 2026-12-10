@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.8 — 2026-12-10
+
+A debugging rule for reading someone else's report: the symptom first, the reporter's diagnosis after, then an answer-check between the two.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+! claude plugin update centaur@centaur
+```
+
+Then restart Claude Code and run `/centaur:setup update`: it refreshes `~/.claude/rules/centaur-core.md` and `~/.claude/centaur/docs/debugging-methodology.md`, which changed.
+
+### Added
+
+- **Symptom first, then answer-check** (#51). `rules/core.md` → *Debugging*: a report from someone else — a user, an engineer, a reviewer human or model — is investigated from the reported symptom alone; their suspected cause, guessed file or proposed fix is read only after reaching your own conclusion, and the two are then compared: where they were right, where they were wrong, what they could not have seen. `docs/debugging-methodology.md` → *Is the report real?* gives the reasons: a diagnosis read first anchors the search, and the reporter's wrong guess marks where the product misled them.
+
 ## 0.1.7 — 2026-12-10
 
 `/ci-speedup` corrected: a finding in 0.1.6 did not survive a fuller measurement, and the skill now measures the way that caught it.

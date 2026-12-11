@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.9 — 2026-12-12
+
+`/ui-review` judges as the least-informed person a screen is for, and walks screens that change while they are used, state by state.
+
+### Update
+
+```text
+/plugin marketplace update centaur
+! claude plugin update centaur@centaur
+```
+
+Then restart Claude Code and run `/centaur:setup update`: it refreshes `~/.claude/centaur/docs/ui-design.md`, which changed.
+
+### Changed
+
+- **`/ui-review` for guided and changing screens** (#54). `docs/ui-design.md` gains a section, *Screens that change as the user works*: keep the frame still (disabled in place, not hidden per state), an always-visible next step naming the place and a reason, a marked next target, pointers that lead to something real in every state, the user's own actions in the shared history, disclosures that open under their trigger with one open at a time, kept selection and scroll, alarms shown by more than colour, plain meaning for raw data — with checklist lines. `/ui-review` now names the least-informed intended user first and judges as them; the three-second look lists every visible word as known or not known to that person and compares the most prominent element with the first action needed; a new step walks a changing screen state by state and opens and closes every disclosure. Measured with an exam built from a real UI PR: a blind review now finds most of the points the real user raised on the pre-fix screen, where it found almost none, and no longer praises hiding controls (the runs are in #54).
+
 ## 0.1.8 — 2026-12-10
 
 A debugging rule for reading someone else's report: the symptom first, the reporter's diagnosis after, then an answer-check between the two.

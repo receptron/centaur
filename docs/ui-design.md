@@ -141,12 +141,60 @@ Try it, on every screen, as a first-time user: *Where am I? What do I do next? C
 | a forced password change every 90 days | change only when a compromise is suspected |
 | "Wrong password" (reveals which half was wrong) | do not reveal whether the name or the password was wrong |
 
+## Screens that change as the user works
+
+*Additions beyond the source series.* They come from comparing a review against what a real
+first-time user stumbled over, on a screen that changes while it is used — a tutorial, a guided
+exercise, a wizard, a live dashboard, a game. The eight viewpoints still apply; these say what
+they mean once the screen moves.
+
+**Read as the least-informed person it is for.** Decide who that is before judging anything: the
+beginner mode's user, the customer rather than the operator. Someone who knows the domain reads
+an abbreviation ("Qty", "Cfg"), a short label or a raw log line as plain; the person the screen is for does not. Every
+word counts — headings, display labels, status text and data shown on screen, not only buttons.
+Data shown raw to that person carries its meaning in plain words beside it: a log line that
+records a failure or an intrusion is marked as one and says what it means.
+
+**Keep the frame still.** The set of tabs, panels and controls, and their places, stay the same as
+the task moves on. A control that cannot be used yet stays where it is, disabled, and says why
+when pressed or focused; it does not disappear and reappear. Hick's law (viewpoint 5) is about
+designing fewer options — not about hiding the ones that exist, one state at a time: a screen that
+rearranges itself is a hidden mode (viewpoint 7).
+
+**Always say the next step — where, and why.** A guided flow shows one line, always in the same
+place: what to do next, naming the place exactly ("the Billing tab, then Add card"), with a short reason.
+When there is nothing to do, it says so and what to watch. The place it names is marked (a
+highlight on the next tab or button). The first action is the most obvious thing on the screen.
+
+**Keep every promise the screen makes.** A pointer ("check the logs", "see History") leads to
+something that is there when followed. The next-step line is right in every state — the second
+round, the retry, the path where something went wrong — not only on the first run through.
+
+**Show the user's own hand.** What the user did appears in the same history, log or timeline as
+what others and the system did, at its time, so cause and effect can be followed. A press that is
+too early is answered beside the control with what is still missing — never silently ignored.
+
+**Open things where they were asked for.** A disclosure ("Show details") opens right below its
+trigger, which then says it can close it ("Hide details") and exposes its state
+(`aria-expanded`). One work area is open at a time: starting another action closes the first.
+
+**Do not lose their place.** A selection, an open tab, an expanded row or a scroll position
+survives an update to the data around it.
+
+**Make what demands action unmistakable.** A state that needs action now (an alarm, an outage, a
+deadline) stands out by more than colour — an effect on the display itself, a word, a shape — and
+any motion respects the user's reduced-motion setting.
+
+**Explain controls a newcomer cannot guess.** Where a control's purpose is not evident to that
+person, a short description appears on hover *and* on keyboard focus. Prefer a better label first
+(viewpoint 2); a description is for what a label cannot carry.
+
 ## The checklist
 
 **Words**
 - [ ] Buttons are verbs that say what happens
 - [ ] Setting labels are all positive ("Do X")
-- [ ] No technical or internal terms on screen
+- [ ] No technical or internal terms anywhere on screen — buttons, headings, labels, status text, data — read as the least-informed person it is for
 - [ ] Field labels sit above the field; no placeholder standing in for one
 
 **Look and layout**
@@ -171,6 +219,17 @@ Try it, on every screen, as a first-time user: *Where am I? What do I do next? C
 - [ ] State is never shown by colour alone
 - [ ] The whole flow works with the Tab key alone
 - [ ] Images and icons have a text alternative
+- [ ] Motion respects the reduced-motion setting
+
+**Screens that change as the user works**
+- [ ] Tabs, panels and controls keep their set and place in every state; unavailable ones stay, disabled, and say why
+- [ ] A next-step line is always visible, naming the place and a reason — also when there is nothing to do
+- [ ] The place the next step names is marked; the first action is the most obvious thing on screen
+- [ ] Every pointer the screen gives leads to something that is there; the next step is right in every state, not only the first run
+- [ ] The user's own actions appear in the same history as everyone else's; a too-early press is answered beside the control
+- [ ] A disclosure opens below its trigger, shows open/closed, and only one work area is open at a time
+- [ ] A selection, open tab or scroll position survives an update
+- [ ] A state that demands action stands out by more than colour; raw data shown to a newcomer says what it means
 
 ## Rules worth writing down — a `CLAUDE.md` block
 

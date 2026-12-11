@@ -119,7 +119,7 @@ For each screen, in this order:
     - press the main control of the *next* step too early: something must say what is missing;
     - after each of your actions, look for it in the screen's history or log;
     - **open and close every disclosure.** First list, at every stop, each control that makes an
-      area appear or disappear — whatever it is called ("Open the code", "Details", a panel that
+      area appear or disappear — whatever it is called ("Edit address", "Details", a panel that
       shows on press, an editor that appears); a control that reveals something *is* a
       disclosure. For each: screenshot it open and note whether the area appeared directly below
       the trigger or somewhere else; whether the trigger's label or `aria-expanded` changed; press
